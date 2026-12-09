@@ -16,7 +16,7 @@ import {
   setWaiting, writeVerdict, busy, localToday,
 } from "../plugins/lure/scripts/metrics.mts";
 import { windows } from "../plugins/lure/scripts/measure.mts";
-import { inspect, LureError as GoogleError } from "../plugins/lure/scripts/search-console.mts";
+import { inspect, pull, LureError as GoogleError } from "../plugins/lure/scripts/search-console.mts";
 
 // Synthetic data only: example.com URLs and made-up numbers. Nothing here touches the network,
 // the real ~/.lure or launchctl: every dependency of the check is a fake.
@@ -1344,4 +1344,13 @@ test("F15: `check run --workspace` never prints the access token, nor writes it 
   const everything = [...bad.out, ...bad.err, ...ok.out, ...ok.err, ...files].join("\n");
   assert.ok(!everything.includes(SECRET_TOKEN));
   assert.ok(!everything.includes("SECRET"));
+});
+
+test("a property with no Search Console data yet (a new site) is not an error", async () => {
+  writeWorkspace(ws);
+  rmSync(join(ws, "search-console"), { recursive: true, force: true });
+  const empty = (async () => new Response(JSON.stringify({}), { status: 200 })) as unknown as typeof fetch;
+  const report = await checkWorkspace(ws, deps({ pull: (t, p, w, d) => pull(t, p, w, d, empty) }));
+  assert.deepEqual(report.errors, []);
+  assert.ok(existsSync(join(ws, "search-console", "pages-daily.csv")));
 });

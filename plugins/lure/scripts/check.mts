@@ -665,6 +665,12 @@ export async function main(argv: string[], deps: Partial<Deps> = {}): Promise<nu
   }
 }
 
+// No top-level await here: `run --all` loads notify.mts, which imports this module back, and that
+// import waits until this module has finished evaluating. Awaiting main() at the top level would
+// keep it unfinished for good, and the run would end with last-run.json never written.
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  process.exitCode = await main(process.argv.slice(2));
+  main(process.argv.slice(2)).then(
+    (code) => { process.exitCode = code; },
+    (e) => { console.error(e); process.exitCode = 1; },
+  );
 }

@@ -197,6 +197,38 @@ test("accessToken says to run auth again on invalid_grant", async () => {
   await assert.rejects(accessToken(ACCOUNT, g.f), (e: any) => e instanceof LureError && /run auth again/.test(e.message));
 });
 
+test("accessToken refreshes with the client the account signed in with", async () => {
+  signIn();
+  writeFileSync(clientPath("client.work.json"), JSON.stringify({ installed: { client_id: "work-cid", client_secret: "work-sec" } }));
+  writeSecret(tokenPath(ACCOUNT), { account: ACCOUNT, refresh_token: REFRESH, client: "client.work.json" });
+  const g = fakeGoogle();
+  assert.equal(await accessToken(ACCOUNT, g.f), ACCESS);
+  const form = new URLSearchParams(g.calls[0].body);
+  assert.equal(form.get("client_id"), "work-cid");
+  assert.equal(form.get("client_secret"), "work-sec");
+});
+
+test("accessToken without a remembered client uses client.json", async () => {
+  signIn();
+  const g = fakeGoogle();
+  await accessToken(ACCOUNT, g.f);
+  assert.equal(new URLSearchParams(g.calls[0].body).get("client_id"), "cid");
+});
+
+test("clientPath takes only a bare .json file name in the google folder", () => {
+  assert.equal(clientPath(), join(home, "google", "client.json"));
+  assert.equal(clientPath("client.work.json"), join(home, "google", "client.work.json"));
+  for (const bad of ["../client.json", "a/b.json", "a\\b.json", ".hidden.json", "client.txt", "", "..json"]) {
+    assert.throws(() => clientPath(bad), LureError, bad);
+  }
+});
+
+test("a token naming a client path outside the folder is refused", async () => {
+  signIn();
+  writeSecret(tokenPath(ACCOUNT), { account: ACCOUNT, refresh_token: REFRESH, client: "../../x.json" });
+  await assert.rejects(accessToken(ACCOUNT, fakeGoogle().f), /not a client file name/);
+});
+
 test("accessToken fails for an account that never signed in", async () => {
   signIn();
   await assert.rejects(accessToken("other@example.com", fakeGoogle().f), /not signed in/);
@@ -410,12 +442,12 @@ function idToken(email: string): string {
   return `${b({ alg: "none" })}.${b({ email })}.sig`;
 }
 
-async function startAuth(t: any, minutes = 1) {
+async function startAuth(t: any, minutes = 1, clientName?: string) {
   process.env.LURE_NO_BROWSER = "1";
   t.after(() => { delete process.env.LURE_NO_BROWSER; });
-  const p = clientPath();
+  const p = clientPath(clientName);
   mkdirSync(join(p, ".."), { recursive: true });
-  writeFileSync(p, JSON.stringify({ installed: { client_id: "cid", client_secret: CLIENT_SECRET } }));
+  writeFileSync(p, JSON.stringify({ installed: { client_id: clientName ? "work-cid" : "cid", client_secret: CLIENT_SECRET } }));
   const lines: string[] = [];
   t.mock.method(console, "log", (...a: unknown[]) => { lines.push(a.join(" ")); });
   const tokenBodies: string[] = [];
@@ -426,7 +458,7 @@ async function startAuth(t: any, minutes = 1) {
       scope: "openid https://www.googleapis.com/auth/webmasters.readonly email",
     }), { status: 200, headers: { "content-type": "application/json" } });
   }) as typeof fetch;
-  const done = auth(minutes, f);
+  const done = auth(minutes, f, clientName);
   let url: URL | undefined;
   for (let i = 0; i < 200 && !url; i++) {
     const line = lines.find((l) => l.startsWith("https://accounts.google.com/"));
@@ -464,6 +496,28 @@ test("auth listens on 127.0.0.1, rejects a wrong state, and saves the token on t
   for (const l of lines) {
     assert.ok(!l.includes(REFRESH) && !l.includes(ACCESS) && !l.includes(CLIENT_SECRET), "secret printed");
   }
+});
+
+test("auth --client signs in with that client and the token remembers it", async (t) => {
+  const { done, url, tokenBodies } = await startAuth(t, 1, "client.work.json");
+  assert.equal(url.searchParams.get("client_id"), "work-cid");
+  const redirect = new URL(url.searchParams.get("redirect_uri")!);
+  const ok = await fetch(`${redirect.origin}/?code=c&state=${encodeURIComponent(url.searchParams.get("state")!)}`);
+  await ok.text();
+  await done;
+  assert.equal(new URLSearchParams(tokenBodies[0]).get("client_id"), "work-cid");
+  const saved = JSON.parse(readFileSync(tokenPath("me@example.com"), "utf8"));
+  assert.equal(saved.client, "client.work.json");
+});
+
+test("auth without --client saves no client name", async (t) => {
+  const { done, url } = await startAuth(t);
+  const redirect = new URL(url.searchParams.get("redirect_uri")!);
+  const ok = await fetch(`${redirect.origin}/?code=c&state=${encodeURIComponent(url.searchParams.get("state")!)}`);
+  await ok.text();
+  await done;
+  const saved = JSON.parse(readFileSync(tokenPath("me@example.com"), "utf8"));
+  assert.equal(saved.client, undefined);
 });
 
 test("auth refuses a timeout that is not a number from 1 to 60", async () => {

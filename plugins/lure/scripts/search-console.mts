@@ -1,12 +1,16 @@
 // Lure's Search Console port: sign in with the person's own OAuth client, list their
 // properties, and pull daily history into a workspace. Read-only. Node built-ins only.
 //
-//   node search-console.mts auth [--timeout-minutes 10]
+//   node search-console.mts auth [--timeout-minutes 10] [--client <file>]
 //   node search-console.mts sites --account <email>
 //   node search-console.mts pull  --account <email> --property <url> --workspace <dir>
 //
 // Secrets live under ~/.lure/google/ (LURE_HOME overrides ~/.lure). Nothing secret is ever
 // printed: output is the account e-mail and summaries only.
+//
+// One client, ~/.lure/google/client.json, serves every account. An account whose organisation
+// keeps its own client (a Workspace-internal one) signs in with --client <file>, a file next to
+// client.json; its sign-in remembers that file and is refreshed with it from then on.
 
 import { createHash, randomBytes } from "node:crypto";
 import { spawn } from "node:child_process";
@@ -54,8 +58,13 @@ export function googleDir(): string {
   return join(lureHome(), "google");
 }
 
-export function clientPath(): string {
-  return join(googleDir(), "client.json");
+export function clientPath(name = "client.json"): string {
+  // A bare file name next to client.json, never a path: the name is stored in a token file
+  // and read back, so it must not be able to point anywhere else.
+  if (!/^[A-Za-z0-9][A-Za-z0-9._-]*\.json$/.test(name) || name.includes("..")) {
+    throw new LureError(`not a client file name: ${name} — give a file name in ${googleDir()}, like client.work.json`);
+  }
+  return join(googleDir(), name);
 }
 
 export function tokenPath(account: string): string {
@@ -133,11 +142,11 @@ function openBrowser(url: string): void {
   }
 }
 
-export async function auth(timeoutMinutes = 10, f: Fetch = fetch): Promise<string> {
+export async function auth(timeoutMinutes = 10, f: Fetch = fetch, clientName?: string): Promise<string> {
   if (!Number.isFinite(timeoutMinutes) || timeoutMinutes <= 0 || timeoutMinutes > 60) {
     throw new LureError("--timeout-minutes must be a number from 1 to 60");
   }
-  const client = readClient();
+  const client = readClient(clientPath(clientName));
   const verifier = randomBytes(32).toString("base64url");
   const challenge = createHash("sha256").update(verifier).digest("base64url");
   const state = randomBytes(16).toString("base64url");
@@ -216,6 +225,7 @@ export async function auth(timeoutMinutes = 10, f: Fetch = fetch): Promise<strin
     account,
     refresh_token: tokens.refresh_token,
     scope: tokens.scope,
+    ...(clientName ? { client: clientName } : {}),
     created: new Date().toISOString(),
   });
   return account;
@@ -231,7 +241,8 @@ export async function accessToken(account: string, f: Fetch = fetch): Promise<st
     // Never echo the parser's message: it quotes the file, and the file is a secret.
     throw new LureError(`the saved sign-in of ${account} is damaged; delete ${path} and run auth again`);
   }
-  const client = readClient();
+  // A refresh token works only with the client that issued it.
+  const client = readClient(clientPath(saved.client ?? undefined));
   try {
     const t = await postForm(f, TOKEN_URL, {
       client_id: client.client_id,
@@ -408,12 +419,13 @@ export async function main(argv: string[], f: Fetch = fetch): Promise<number> {
       property: { type: "string" },
       workspace: { type: "string" },
       "timeout-minutes": { type: "string" },
+      client: { type: "string" },
     },
   });
   try {
     switch (positionals[0]) {
       case "auth": {
-        const account = await auth(Number(values["timeout-minutes"] ?? 10), f);
+        const account = await auth(Number(values["timeout-minutes"] ?? 10), f, values.client);
         console.log(`signed in: ${account}`);
         return 0;
       }
@@ -433,7 +445,7 @@ export async function main(argv: string[], f: Fetch = fetch): Promise<number> {
         return 0;
       }
       default:
-        console.error("usage: search-console.mts auth | sites --account <e-mail> | pull --account <e-mail> --property <url> --workspace <dir>");
+        console.error("usage: search-console.mts auth [--client <file>] | sites --account <e-mail> | pull --account <e-mail> --property <url> --workspace <dir>");
         return 2;
     }
   } catch (e) {

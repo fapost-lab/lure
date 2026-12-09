@@ -60,6 +60,14 @@ machine or in WSL it will not. Wait for the background command to finish; it pri
 account's organisation forbids unverified apps: say so and stop — a service account is the way
 around it, and Lure does not offer it yet.
 
+**An account whose organisation keeps its own client.** A Google Workspace may forbid outside
+apps or let them sign in with no Search Console permission — "Search Console access was not
+granted" although the person saw nothing to tick. If the organisation has its own Desktop app
+client (an Internal one in its Google Cloud project), put that client's JSON next to
+`client.json` under another name, as in §2 (`~/.lure/google/client.<org>.json`), and run
+`auth --client client.<org>.json`. That account's sign-in remembers the file and is refreshed
+with it; every other account keeps using `client.json`.
+
 ## 4. Choose the property
 
 Run `sites --account <e-mail>`. Show the list. A site often has both a Domain property

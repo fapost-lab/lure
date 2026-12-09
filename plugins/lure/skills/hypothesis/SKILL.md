@@ -21,6 +21,10 @@ account in `.lure/search-console.yaml`:
 
 `node "${CLAUDE_PLUGIN_ROOT}/scripts/search-console.mts" pull --account <e-mail> --property <property> --workspace <dir>`
 
+If the pull finds nothing and `window` says the history is empty, the site has no search data
+yet (often a new site). Say so plainly: a hypothesis cannot be measured until Google shows the
+site in search, and the daily check keeps pulling until it does.
+
 If the workspace has active hypotheses, run `node "${CLAUDE_PLUGIN_ROOT}/scripts/check.mts" status
 --workspace <dir>` too. On macOS also run `node "${CLAUDE_PLUGIN_ROOT}/scripts/schedule.mts" show`.
 Tell the person and offer `/lure:check` in either case:

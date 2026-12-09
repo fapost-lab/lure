@@ -343,6 +343,13 @@ export function lastDate(path: string): string | null {
 
 // Append whole new rows at once: the file is rewritten to a temporary file and renamed, so an
 // interrupted pull leaves the previous file intact and never half a day.
+function writeAtomicText(path: string, text: string): void {
+  mkdirSync(dirname(path), { recursive: true });
+  const tmp = `${path}.part`;
+  writeFileSync(tmp, text);
+  renameSync(tmp, path);
+}
+
 export function appendRows(path: string, header: string[], rows: (string | number)[][]): void {
   if (rows.length === 0) return;
   mkdirSync(dirname(path), { recursive: true });
@@ -392,6 +399,9 @@ export async function pull(
       .sort((a, b) => a.keys.join("\t").localeCompare(b.keys.join("\t")))
       .map((r) => [...r.keys, r.clicks, r.impressions, r.ctr, r.position]);
     appendRows(file.path, file.header, out);
+    // A property with no data yet (a new site) still leaves the file with its header: the
+    // history is then known to be empty, which the check reads as no data rather than an error.
+    if (!existsSync(file.path)) writeAtomicText(file.path, csvLine(file.header));
     if (out.length > 0) {
       result.push({ file: file.path, from: out[0][0] as string, to: out[out.length - 1][0] as string, rows: out.length });
     }

@@ -112,7 +112,7 @@ export const isDate = (s: unknown) =>
 
 // The default window: WINDOW_DAYS days ending on the last day the pages file holds.
 export function defaultWindow(rows: PageRow[]): { from: string; to: string } {
-  if (rows.length === 0) throw new LureError("the Search Console history is empty — pull first");
+  if (rows.length === 0) throw new LureError("the Search Console history is empty: pull first, or, if a pull found nothing, Google has no data for this site yet and there is nothing to measure");
   const to = rows.reduce((m, r) => (r.date > m ? r.date : m), rows[0].date);
   return { from: addDays(to, -(WINDOW_DAYS - 1)), to };
 }

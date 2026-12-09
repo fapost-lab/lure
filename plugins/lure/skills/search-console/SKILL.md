@@ -84,7 +84,9 @@ Show the change, then write it:
 
 Run `pull --account <e-mail> --property <property> --workspace <dir>` (the account from
 `.lure/search-console.yaml`). The first pull takes everything Google keeps (about 16 months);
-later pulls add only the days that became final since. Show what it printed.
+later pulls add only the days that became final since. Show what it printed. If it prints "nothing new"
+on a first pull, the property has no data yet (often a new site): say that nothing can be measured
+until Google shows the site in search, and that the daily check keeps pulling until it does.
 
 ## 6. What was collected before
 

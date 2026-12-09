@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, readdirSync, statSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { readPages } from "../plugins/lure/scripts/metrics.mts";
 
 import {
   LureError, nodeTooOld, tokenPath, writeSecret, readClient, emailFromIdToken, accessToken, query,
@@ -416,10 +417,13 @@ test("pull refuses a folder without lure.yaml", async () => {
   assert.equal(existsSync(join(ws, "search-console")), false);
 });
 
-test("pull of a property with no data writes nothing", async () => {
+test("pull of a property with no data leaves both files with their header and no rows", async () => {
   const g = fakeGoogle();
   assert.deepEqual(await pull(ACCESS, PROPERTY, ws, "2026-03-02", g.f), []);
-  assert.equal(existsSync(siteCsv()), false);
+  assert.equal(readFileSync(siteCsv(), "utf8").trim().split(/\r?\n/).length, 1);
+  const pages = join(ws, "search-console", "pages-daily.csv");
+  assert.equal(readFileSync(pages, "utf8").trim().split(/\r?\n/).length, 1);
+  assert.deepEqual(readPages(ws), []);
 });
 
 // ---- main ---------------------------------------------------------------------------------

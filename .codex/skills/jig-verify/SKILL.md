@@ -34,6 +34,11 @@ task back to verify. A check that says `full set left to CI` is that, not a gap 
 filter (`php artisan test`, `phpunit`, `pytest`, `npm test`, `tests/run.sh`) — unless the person
 asks for it.
 
+In either mode, a change no check reads — documentation, knowledge, anything every active
+profile and the project map send to no check — passes in one line, `verify: no check reads what
+changed since <base>: <paths>`, without running the checks. That line is the evidence too; do
+not follow it with `--full` or the stack's runner.
+
 `jig verify --files <files>` is the tool for iteration: only the tests mapped to the files
 named, and never a full set — so it is never this stage's evidence. `jig verify --changed`
 narrows to the whole diff regardless of `verify.full_run`, and each profile reports whether
@@ -88,7 +93,8 @@ It refuses while a P0 or P1 review finding is open or fixed but not re-reviewed
 (`jig task findings <id> --blocking` lists them), and when the code, the design or the
 findings changed after the review (`jig task receipt <id> --check` names what), and while a
 stage of the task's route left no record — the gate's approval, a review receipt — which it names
-as `the route of <id> is missing: …`. That is not a failure to work around: send
+as `the route of <id> is missing: …`, and while a risk test of a T2 task or above was never seen red
+(`red first: …`: back to implement; `jig task red <id>` lists them). That is not a failure to work around: send
 the task back to implementation or to re-review, or ask the human about dismissing it
 ([findings](../jig-review/references/findings.md)).
 

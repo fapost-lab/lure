@@ -313,6 +313,9 @@ take that draft with it, so say it is there and settle it first.
 A spec with an open epic is edited only on the epic — filing included: switch to the epic
 first. Anywhere else `jig spec list` says `progress is on the epic`.
 
+A roadmap with an `Issue: <issue>` line shares that tracker card among its items: every task id
+starts with the issue; `jig spec item file`, `spec link` and `task new --from` refuse an id without it.
+
 Rewriting `roadmap.md` here is editing the spec: it happens on `spec/<id>` (or the epic),
 never straight on the default branch — the reason §1 resumes the spec before this step is
 ever reached, not after.
@@ -326,7 +329,21 @@ item is checked later by `jig spec done`, called from consolidation — never by
 
 ## 11. Moving or dropping a spec
 
-- **Finishing an epic**, when the human says every phase is in: merge the latest default branch
+- **No human reviewer on each item is not no review.** When the person says the epic will be reviewed whole, or
+  tells you to merge the items into it yourself, each item still goes through its route and reaches the epic only by
+  `jig task ship` — never by a `git merge` of your own: the route is also where you get the project's rules for the files
+  you touch. Say so to the person in those words. At `agent.git: pr` the person merges each item's pull request, or
+  raises the level. `--finish` and `spec ship` refuse an epic carrying work no item's route reviewed, and then only the
+  task that finishes it, reviewing the whole epic, takes it further (adr-20261216-an-epic-is-finished-only-over-reviewed-work).
+
+- **Finishing an epic on the staging flow** (`git.flow: staging`): a task does it, so that the epic is
+  tested on staging first; `--finish` and `spec ship` refuse anywhere else. File it
+  (`jig task new finish-<id> --class T1`; T2 when `--finish` says the epic carries work no item's route reviewed — its review then reads the whole epic) with a `Spec: .ai/specs/<id>/` line in `task.md`, and start it with
+  `jig task start finish-<id> --finish-epic`. On its branch merge the latest default branch, run `--finish` and decide the leftovers as below,
+  stage the removal (and, on a release epic, the bump), then go on with the task's route: `jig task ship`, never
+  `jig spec ship`. A fault the test finds is fixed in this task. "Prepare for prod" is the person's, unattended too.
+
+- **Finishing an epic** otherwise, when the human says every phase is in: merge the latest default branch
   into the epic and run `jig spec epic <id> --finish` on it (or on a branch cut from it: the
   epic may be protected like the default branch, and nothing here pushes to it). It removes the spec — its decisions are
   knowledge by now — and first lists what knowledge does not hold: unchecked items, fog, open
@@ -341,8 +358,12 @@ item is checked later by `jig spec done`, called from consolidation — never by
   epic merges, its release is `jig-release`'s. If review needs a fix,
   `jig spec epic <id> --reopen` on the epic brings the spec back from git; fix it as an ordinary
   task, finish again and ship again: the open pull request is reported, not duplicated.
+  When `--finish` or `spec ship` refuses because the epic carries work no item's route reviewed, finish it by a task
+  as on the staging flow: file it with the `Spec:` line at class T2 or higher, `jig task start <task> --finish-epic`, merge
+  the latest default branch, run `--finish` on its branch, review the whole epic there (`jig-review`), record its
+  knowledge decision, then run `jig spec ship <id>` from that branch — never `jig task ship`.
 
-- **Finishing an epic unattended** (`autopilot.unattended: true`, nobody to ask): finish only
+- **Finishing an epic unattended** (`autopilot.unattended: true`, nobody to ask; on the staging flow with the task above): finish only
   when every roadmap item that is not `fog:` is checked — otherwise report "the epic is not
   finished" and stop there. Drop fog, open questions, what was set aside and untested assumptions with
   `--leftovers-handled`, and quote each one verbatim in the pull request body under

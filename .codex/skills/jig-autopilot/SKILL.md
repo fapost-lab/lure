@@ -18,7 +18,7 @@ Classify, file and start the task with `jig-task` (or resume one that is filed).
 .ai/scripts/jig task autopilot <id> start
 ```
 
-It prints `autopilot: on (unattended)` when this clone set `autopilot.unattended: true`: then
+Add the `--runner` a set's coordinator named in your brief (§7). It prints `autopilot: on (unattended)` when this clone set `autopilot.unattended: true`: then
 the run asks nothing, and §5 replaces §3. Say in one line what will happen: the class, the
 route and its depth as `jig task route <id>` names them, any stage its `delegate:` lines hand to
 a helper, and where the run will end by the `autopilot git:` lines `start` printed (a second,
@@ -40,10 +40,18 @@ Exit 4 from `stage`, or from the stage's `jig context resolve`, means a person a
 entered. End the session there — say the task is paused at their request and how to resume
 (`jig task resume <id>`, then a new session); this is not a stop, so record none.
 
+- **Check before the review.** The implementer — you or the helper — runs the self-check of
+  [jig-implement](../jig-implement/SKILL.md) §5 before the review stage is marked: part of
+  implement, not a stage.
+- **Check the plan before the code.** At T2 (full depth) the plan stage ends with
+  [plan check](../jig-task/references/plan-check.md): one fresh reader, its report pasted into
+  `plan.md`. It is part of plan, not a stage: it spends no repair, adds no stop, and a reader that
+  cannot start is one line in `plan.md`.
 - **Review in a fresh context.** Review and architecture review go to a reader who has not seen
   the implementation, briefed as [jig-review](../jig-review/SKILL.md) §1 says. A code review is two
   readers at either depth, Behaviour then Standards, never side by side; only a `narrow` re-review
   is one. They record findings and sign the receipt; you fix, set `fixed`, and a new reviewer does the re-review.
+  Each reader starts as the `jig-reviewer` agent ([delegation](../jig-task/references/delegation.md), "The reader agent").
 - **A `delegate:` line for this session's runtime hands a stage to a helper** on the model it names — implement, review or
   both ([delegation](../jig-task/references/delegation.md)). Without one, you implement, and the
   review subagent runs on the session's model.
@@ -58,7 +66,7 @@ entered. End the session there — say the task is paused at their request and h
   runtime may refuse to start a session in a turn the person did not begin, leaving only a card
   for them to click. An `executor:` process (above) is not a session either. Without subagents,
   see phase-run.md, "A runtime without subagents". The one session the app may open is a set
-  run's task, which is a run and not a helper (§7, "A session per task").
+  run's task when §7 runs it in a session (`autopilot.runner`, or the person's words).
 - **The full set is CI's under `verify.full_run: ci`.** Verify with `jig verify`, never with
   `--full` or the stack's runner unfiltered; `full set left to CI` is not a gap to fill.
 - **Each repair costs one attempt.** A repair is one loop of fixing after a blocking finding or
@@ -69,6 +77,20 @@ entered. End the session there — say the task is paused at their request and h
   ```
 
   Exit 3 means the limit (2 per run) is used up and the run is stopped. Do not try again.
+- **Jig notices circles.** A `stuck:` line — after `repair`, or on stderr after a refusal — is Jig's
+  advice, from its own record of the run: change the approach. Reread the refusal or the failure from
+  its first line, question the assumption behind the step, look one layer away; never the same step
+  again. A third identical refusal stops the run (`going in circles` in its stop reason): treat it
+  like the repair limit, §3 and §5.
+- **Every finding is fixed in the task, and none waits for a person**
+  ([findings](../jig-review/references/findings.md), "Decided in the task"). A P2 or P3 fix spends
+  no repair and asks for no review round: fix it in the same pass as anything else, or in one pass
+  of its own, then close a P2 with `jig task receipt <id> --fixes … --evidence …` on the task's
+  tests. A P3 is in the review's report, not the ledger: its fix rides in that evidence, or, with no
+  P2, in `jig task receipt <id> --evidence …`. A repair is for a P0/P1 or a red verification; a deliberate red of a new risk test is not one.
+  Dismiss a P2 or P3 only when the task cannot fix it (`future: X`, `out of scope: <why>`); each
+  dismissal goes into the pull request with its reason and into **Decided without you**
+  (`decide --reason`). No finding is handed to a task of its own.
 - **The gates are not obstacles.** When `status ready`, the knowledge decision or `task ship`
   refuses, the refusal is the process working: go back to the stage it names. A refusal that
   says `the route of <id> is missing:` names a stage of the route that left no record — the
@@ -89,7 +111,8 @@ In an unattended run there are no stops: §5. Otherwise, on a stop, record it, t
 | Stop | What you ask |
 |---|---|
 | The human gate of a T3/T4 task | Approve or answer the design, with its `## Gate questions` written (`jig-task`, human gate) — shown as [show the document](../jig-task/references/show-the-document.md) says. The person may answer at the gate from their board: that answers the stop too, and `resume` brings back `gate approved` or `gate answered: <their words>` — rework the design and stop at the gate again on the second |
-| `repair` exited 3 | How to proceed: another approach, dismissing the finding (a P0/P1 only with them), dropping the task, or taking it over (§5, "A person takes the task over") |
+| Jig stopped the run for going in circles (a refusal three times the same way, or `going in circles` in a repair-limit stop) | How to proceed: what the repeated step was, and another approach, taking it over (§5, "A person takes the task over"), or dropping the task |
+| `repair` exited 3 on a P0/P1 | How to proceed: another approach, dismissing the finding (only with them), dropping the task, or taking it over (§5, "A person takes the task over") |
 | Re-classification to T3 or T4 | The gate for the new design. Up to T2, continue and say so in the report |
 | A decision nobody made | The decision: a product choice not settled in `task.md`, the spec or knowledge. Never guess one |
 | A gate hook refused and the task's work cannot satisfy it | A waiver with their reason (`jig task waive <id> <gate> <path> --reason <text>`), or a fix to the hook |
@@ -97,7 +120,7 @@ In an unattended run there are no stops: §5. Otherwise, on a stop, record it, t
 
 A reason says **what you need from the human**, and nothing about the state of the task. It is
 read on a phone: when the person set up Telegram messages, `stop`, `approve`, `decide` and `end`
-send their `--reason` there as it is. `approve` and `decide` reach the pull request too: write those
+send their `--reason` there as it is. `approve`, `decide` and `pickup` reach the pull request too: write those
 in English. `stop` and `end` reach only the person: write those in their language. One short
 sentence — what is needed, what was chosen, how it ended — never a log line like
 `repair limit reached`.
@@ -139,7 +162,7 @@ A `not merged` ship does not finish the run: it stays on until you ship again on
 
 Hand back the pull request link (or "ready for your commit", or the pushed branch CI lands) and the
 report. The pull request body — in the commit message when `external` leaves no pull request — is short and in English: what changed and why, the review result, the verify result, and the
-report's blocks as they are — never its stage and repair lines, never a task artifact. Its
+report's blocks (**Tests not seen red first** and **Finished by the coordinator** included, like **Decided without you**) as they are — never its stage and repair lines, never a task artifact. Its
 **Changed linked sources — need your review** block, when there is one, goes into the body as it
 is: a file a stub links was edited, and only a human approves the new text (`jig-accept`). It never
 stops the run. A person's answer quoted in **Resumed on an answer** or **Taken over by a person**
@@ -156,11 +179,12 @@ request or its body, write it in the commit message and the hand-back instead.
 
 | Stop | Instead |
 |---|---|
-| The gate of a T3/T4 task, or a re-classification into one | Write the design as usual, its `## Gate questions` included and each one taken as recommended, then `jig task gate <id> approved --by agent`, `jig task autopilot <id> approve --reason "<what was approved>"`, and in `task.md` (`jig task artifact append <id> task --from -`): "Human gate — approved by the agent (unattended)". The approve reason, in English, says what was approved and names the ADR or knowledge holding the detail; it is the design's only trace in the pull request, which never carries `design.md` |
+| The gate of a T3/T4 task, or a re-classification into one | Write the design as usual, its `## Gate questions` holding every question only the human can answer, however many and never in the design's body, each taken as recommended, then `jig task gate <id> approved --by agent`, `jig task autopilot <id> approve --reason "<what was approved>"`, and in `task.md` (`jig task artifact append <id> task --from -`): "Human gate — approved by the agent (unattended)". The approve reason, in English, says what was approved and names the ADR or knowledge holding the detail; it is the design's only trace in the pull request, which never carries `design.md` |
 | A decision nobody made | The most cautious option that is easiest to undo. `jig task autopilot <id> decide --reason "<what you chose, and why>"` |
 | A destructive operation | Never. Find another way or leave that part out, and say so with `decide --reason` |
 | A gate hook refused and the task's work cannot satisfy it | Never waive. `stop --reason` naming the hook, then `jig task ship <id> --message-file <file> --draft` (a draft runs no hook), its body starting `Not finished: hooks.<gate> refused: <why>`. The run stays `stopped`; a person waives it and resumes with `--by human` |
-| `repair` exited 3 | The run ends unfinished: stage what there is and run `jig task ship <id> --message-file <file> --draft`. The body starts with `Not finished: <why>`, in English like the rest of it. A draft is never merged — under `git.staging_land: external` it is committed and not pushed, since CI lands whatever is pushed; the run stays `stopped`, and the status page shows it waiting. `resume` is refused after the repair limit, including with `--by human`; a person who takes the task on is the one other ending (below) |
+| Jig stopped the run for going in circles | As for the repair limit: the run ends unfinished in a draft, its body starting `Not finished: <why>`, naming the step that went in circles. `resume --by human` needs a person's actual answer |
+| `repair` exited 3 on a P0/P1 | The run ends unfinished: stage what there is and run `jig task ship <id> --message-file <file> --draft`. The body starts with `Not finished: <why>`, in English like the rest of it. A draft is never merged — under `git.staging_land: external` it is committed and not pushed, since CI lands whatever is pushed; the run stays `stopped`, and the status page shows it waiting. `resume` is refused after the repair limit, including with `--by human`; a person who takes the task on is the one other ending (below) |
 | The class turns out lower | Lower it with `jig task set <id> class <Tn> --reason "<why>"`, except out of T3/T4 below T3: the script refuses that unattended, so keep the route. `end` comes after the knowledge decision, never to start a fresh run |
 
 If a person independently answers a run that is already `stopped` in an unattended clone,
@@ -189,7 +213,7 @@ Never hand over on your own, or without their words: a run nobody takes over end
 
 What never changes: a P0/P1 is never dismissed, the gates are never worked around, and nothing
 is merged but by `task ship`. Before shipping, put `jig task autopilot <id> report`'s
-**Decided without you**, **Approved by the agent, not a human** and **Changed linked sources —
+**Decided without you**, **Approved by the agent, not a human**, **Finished by the coordinator** and **Changed linked sources —
 need your review** blocks in the pull request body as they are. At the run's level `merge`, `task ship` merges once CI passed or prints
 `not merged: <why>` — both are a finished run; say which. After `merged`, close the task
 (`jig-consolidate` §6) without asking, then `end`. On the staging flow the ship lands on the
@@ -255,23 +279,40 @@ ask:
 - **A task it names as taken by another session** is not free, in the set or out of it: never
   start it; skip it and name it when you hand back.
 
-**A session per task (Claude Code desktop only).** Where the runtime can open a session, and the
-person asked in words for the set to run in sessions (`start_session`, `initiation: user_asked`),
-each task of a set may get one. Per task: `jig task start <id> --worktree`, then a fresh session
-with `cwd` the task's worktree, `use_worktree: false` and `wake_when_done: true`, briefed with the
-task id and "run it on autopilot": it begins at §1 itself. Count the sessions you opened as
-building, since `slots:` sees a run only once its session has started it. The coordinator keeps
-§7's queue reading; the sidebar shows who waits, and a stopped session's last message is its
-question. Such a session executes a filed Jig task with its route, workspace and consolidation, so
-it does not break the `spawn_task` row of `AGENTS.md`.
+**Where each task runs.** The `runner:` line of `jig queue next` (which you run before each
+start) is the person's setting; their words for this set win over it.
 
-- **Only the turn the person began may open sessions.** A start the app refuses stays a card for
-  the person: do not start that task's run; name it when you hand back.
-- **An answer goes into the session that holds the run.** The person answers in the session, or you
-  forward their answer there (`send_message`) and the session runs `resume`. Do not record `answer`
-  for it yourself, and if `resume first:` lists it anyway, forward the answer, do not resume it here.
+- **`subagent`** (the default): a background subagent in the task's worktree (`jig task start <id>
+  --worktree`), as a phase run does, briefed with the task id and "run it on autopilot, starting
+  with `jig task autopilot <id> start --runner subagent`".
+- **`session`**: a fresh session of the runtime per task, where the runtime can open one. In Claude
+  Code desktop that is the session-start tool: look for it among the tools, do not decide by the
+  runtime's name. Per task: `jig task start <id> --worktree`, then a session with `cwd` the worktree,
+  `use_worktree: false`, `wake_when_done: true` and `initiation: user_asked` in the turn the person
+  began, briefed with the task id and "run it on autopilot, starting with `jig task autopilot <id>
+  start --runner session`": it begins at §1 itself. Count the
+  sessions you opened as building, since `slots:` sees a run only once its session has started it.
+  The sidebar shows who waits, and a stopped session's last message is its question. It executes a
+  filed Jig task with its route, workspace and consolidation, so it does not break the `spawn_task`
+  row of `AGENTS.md`.
+- **No session can be opened** (Codex, a CLI without the app): subagent, and one line in the
+  hand-back saying why.
+- **A start the app turns into a card** (a turn an event began) is withdrawn with `dismiss_task`
+  (not yet seen in a run). On "Not withdrawn" the session holds the run: start nothing for it.
+  Once withdrawn, run that task as a subagent and say why in one line.
+- **An answer goes into the session that holds the run.** The person answers there, or you forward
+  their answer (`send_message`) and the session runs `resume`. Do not record `answer` for it
+  yourself, and if `resume first:` lists it anyway, forward the answer, do not resume it here.
 - **Archive its session once the task is `consolidated`**, when the person asked for that: the app
   asks them on each call. Otherwise, and at `pr`, where the set is handed back before the merge,
   name the session when you hand back.
 
-Other runtimes, and phase runs (phase-run.md), ignore this: subagents, one session.
+Every runner's brief names `jig task autopilot <id> start --runner <subagent|session>` as the run's
+first command, so `jig metrics` can compare the two. When the run's agent hands back and the run is
+not finished (not merged, closed or ended as its level allows), record `jig task autopilot <id>
+pickup --reason "<what was left>"` (in English) before you finish it yourself, and mark no stage
+after it: a stage mark would make your transcript, and every task agent you started, the task's in
+metrics (adr-20261216-task-metrics-are-captured-at-stage-ends). Run what the run left (ship, close,
+`end`) without one.
+
+Other runtimes ignore `autopilot.runner`, and so does a phase run (phase-run.md): always subagents.

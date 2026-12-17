@@ -14,12 +14,13 @@ external-process contract in the same reference, then complete this stage's chec
 ## 1. Know what binds you
 
 ```
-.ai/scripts/jig context resolve --task <id> --stage implement --catalog
+.ai/scripts/jig context resolve --task <id> --stage implement --catalog --files <the files the plan names>
 ```
 
 Read every `required:` document before writing code. Conventions and invariants are not
 suggestions: a change that violates one is wrong even when it works. A `catalog:` line is
 metadata only — decide whether it matters, and pull it in with `--ids <id>` when it does.
+A `finding:` line names what review found before in a file you touch (only for files given with `--files` or already changed): re-check each against the plan's What can break table.
 
 Then say what you read:
 
@@ -80,14 +81,36 @@ the whole suite after each edit or start another copy while a run is still activ
 An unproven claim is not done. If a check cannot run, say so plainly instead of
 declaring success.
 
+A new test for a row of the *what can break* table comes first: write it, run it alone with
+`jig verify --files <test>` while it fails, read why it fails, then write the code. Jig records that
+run, and `status ready` asks for it (T2 and up); a test that cannot fail is skipped with
+`jig task red <id> --skip <file> --reason <text>`. A red run you chose is no repair.
+
 For UI criteria, follow the [state inventory](../jig-task/references/ui-states.md) and
 retain UI evidence for applicable failure states as well as the happy path.
 
-## 5. Report
+## 5. Check it as the reviewer will
+
+Before handing the change to review (T2 and above) or to verify, read your own diff
+(`jig task changes <id> --base <ref>`) against [jig-review](../jig-review/SKILL.md) §2 — both
+axes, Behaviour then Standards, each written rule in turn — and against the *what can
+break* rows beside the acceptance map: each named test exists and goes red without the change
+(`jig task red <id>` lists what Jig saw).
+Two more checks, questions 2 and 8 of [likely findings](../jig-task/references/likely-findings.md):
+each path a test compares is normalised by the code's own helper, and each test pinning a shape
+the change extends — grep a neighbouring key — is updated in the same change.
+Fix what you find before the review starts.
+
+This is not a stage and not a review: it records nothing in the findings ledger, signs no
+receipt, marks no autopilot stage, and never replaces the fresh reader.
+
+## 6. Report
 
 Update the single acceptance map with real evidence and unresolved checks. Use the
 [handoff](../jig-task/references/handoff.md) when the executor/session changes.
-Say what changed, in which files, and what the evidence is. For each review finding you
-fixed, set it `fixed` (`jig task finding set <id> <F-id> fixed`); closing it is the
-re-review's, never yours ([findings](../jig-review/references/findings.md)). Then move to review for T2
-and above, or straight to `jig-verify` for T0 and T1.
+Say what changed, in which files, what the evidence is, and what the self-check found and
+fixed. For each review finding you fixed, set it `fixed`
+(`jig task finding set <id> <F-id> fixed`): a P0 or P1 is closed by the re-review, a P2 by you with
+`jig task receipt <id> --fixes`; a P3 the review named is in no ledger, so fix it in the same pass
+and let the task's tests prove it ([findings](../jig-review/references/findings.md)). Then move
+to review for T2 and above, or straight to `jig-verify` for T0 and T1.

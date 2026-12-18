@@ -86,6 +86,12 @@ A new test for a row of the *what can break* table comes first: write it, run it
 run, and `status ready` asks for it (T2 and up); a test that cannot fail is skipped with
 `jig task red <id> --skip <file> --reason <text>`. A red run you chose is no repair.
 
+On the hotfix route (`depth: hotfix` in `jig task route`) there is no red-first proof: write one test
+that reproduces the bug — or, on a red `main`, take the test that failed in CI — and name it in
+backticks in a *What can break* table (in `task.md`, `discovery.md`, `plan.md` or `design.md`), and
+run it passing alone with `jig verify --files <test>`.
+`status ready` refuses a hotfix without that run.
+
 For UI criteria, follow the [state inventory](../jig-task/references/ui-states.md) and
 retain UI evidence for applicable failure states as well as the happy path.
 
@@ -110,7 +116,7 @@ Update the single acceptance map with real evidence and unresolved checks. Use t
 [handoff](../jig-task/references/handoff.md) when the executor/session changes.
 Say what changed, in which files, what the evidence is, and what the self-check found and
 fixed. For each review finding you fixed, set it `fixed`
-(`jig task finding set <id> <F-id> fixed`): a P0 or P1 is closed by the re-review, a P2 by you with
-`jig task receipt <id> --fixes`; a P3 the review named is in no ledger, so fix it in the same pass
-and let the task's tests prove it ([findings](../jig-review/references/findings.md)). Then move
+(`jig task finding set <id> <F-id> fixed`): a P0 or P1 is closed by the re-review, a P2 or P3 by
+you with `jig task receipt <id> --fixes`. Fix a P2 or P3 only when it is cheap and in the same
+pass; set the rest `deferred` for the sweep ([findings](../jig-review/references/findings.md)). Then move
 to review for T2 and above, or straight to `jig-verify` for T0 and T1.

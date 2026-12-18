@@ -82,15 +82,14 @@ entered. End the session there — say the task is paused at their request and h
   its first line, question the assumption behind the step, look one layer away; never the same step
   again. A third identical refusal stops the run (`going in circles` in its stop reason): treat it
   like the repair limit, §3 and §5.
-- **Every finding is fixed in the task, and none waits for a person**
-  ([findings](../jig-review/references/findings.md), "Decided in the task"). A P2 or P3 fix spends
-  no repair and asks for no review round: fix it in the same pass as anything else, or in one pass
-  of its own, then close a P2 with `jig task receipt <id> --fixes … --evidence …` on the task's
-  tests. A P3 is in the review's report, not the ledger: its fix rides in that evidence, or, with no
-  P2, in `jig task receipt <id> --evidence …`. A repair is for a P0/P1 or a red verification; a deliberate red of a new risk test is not one.
-  Dismiss a P2 or P3 only when the task cannot fix it (`future: X`, `out of scope: <why>`); each
-  dismissal goes into the pull request with its reason and into **Decided without you**
-  (`decide --reason`). No finding is handed to a task of its own.
+- **Only a P0 or P1 stops the run, and no finding waits for a person**
+  ([findings](../jig-review/references/findings.md), "Only a defect blocks"). A repair is for a
+  P0/P1 or a red verification; a deliberate red of a new risk test is not one. A P2 or P3 spends no
+  repair and asks for no review round: fix it only when cheap, in the same pass as the P0/P1 fixes,
+  and close it with `jig task receipt <id> --fixes … --evidence …`; leave the rest `deferred` —
+  `task ship` defers what is still `open` and lists them in the pull request. Dismiss one only when
+  it is wrong or out of scope; each dismissal goes into the pull request with its reason and into
+  **Decided without you** (`decide --reason`). No finding is handed to a task of its own.
 - **The gates are not obstacles.** When `status ready`, the knowledge decision or `task ship`
   refuses, the refusal is the process working: go back to the stage it names. A refusal that
   says `the route of <id> is missing:` names a stage of the route that left no record — the
@@ -162,7 +161,7 @@ A `not merged` ship does not finish the run: it stays on until you ship again on
 
 Hand back the pull request link (or "ready for your commit", or the pushed branch CI lands) and the
 report. The pull request body — in the commit message when `external` leaves no pull request — is short and in English: what changed and why, the review result, the verify result, and the
-report's blocks (**Tests not seen red first** and **Finished by the coordinator** included, like **Decided without you**) as they are — never its stage and repair lines, never a task artifact. Its
+report's blocks (**Tests not seen red first**, **Hotfix route** and **Finished by the coordinator** included, like **Decided without you**) as they are — never its stage and repair lines, never a task artifact. Its
 **Changed linked sources — need your review** block, when there is one, goes into the body as it
 is: a file a stub links was edited, and only a human approves the new text (`jig-accept`). It never
 stops the run. A person's answer quoted in **Resumed on an answer** or **Taken over by a person**
@@ -260,6 +259,9 @@ ask:
 .ai/scripts/jig queue next
 ```
 
+- **A live hotfix runs alone.** A `hotfix: <id> runs alone` line means no slot is free while it lasts:
+  the runs in flight finish, nothing new starts, and you say so when you hand back. A hotfix stopped
+  for a person holds no slot, like any stopped run.
 - **`slots:` says whether a slot is free.** A run that stopped for a person holds none: record the
   stop, put its question to the person, and go on with the next task. Nothing waiting is ever a
   reason to stop the set, however many wait.

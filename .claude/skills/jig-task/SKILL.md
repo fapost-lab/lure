@@ -218,6 +218,11 @@ analysis is a few lines in `task.md`, at T2 the plan is part of the analysis and
 [plan check](references/plan-check.md), from T2 up one review round. Lean never trims tests on changed files, CI before a merge, consolidation, the
 gate or architecture review of T3/T4, or the class itself.
 
+**Hotfix.** An urgent fix — a user's bug, or a red `main` — whose class by the risk test is T0 to T2
+is filed with `jig task new <id> --hotfix` and priority 0 — at filing: a started task is never switched to it. Its route drops the plan and the review;
+the floor is one test that reproduces the bug, named in a *What can break* table, and CI. Jig refuses
+it on T3/T4: a fix that big runs its full route. While it is live it runs alone (`jig queue next`).
+
 Exit 4 from a stage's `jig context resolve` means a person asked the task to pause: Jig paused
 it and the stage was not entered. End the session and say so; `jig task resume <id>` continues it.
 
@@ -325,6 +330,26 @@ this gate use the [handoff](references/handoff.md); continuous work needs no ext
 `jig task artifacts <id>` reports input facts, not approval or the next stage. If an input
 lives in conversation, locate/read it before using `--provided <kind>`; never invent a
 provided claim to silence a missing input.
+
+## A rule the person states
+
+When the person says how the project works from now on — "epics skip review", "merge X before Y" —
+follow it in the work at hand and keep it in knowledge, never in your runtime's memory. Write it
+where [jig-consolidate](../jig-consolidate/SKILL.md) §2 routes it: a new document created
+`--proposed`, with the `--domains` or `--paths` it binds, then ask them to accept it now
+(`jig-accept`) — until then no agent receives it; or the section of `RULES.md`, `ARCHITECTURE.md` or
+`GLOSSARY.md` it belongs in, shown to them verbatim ([show the
+document](references/show-the-document.md)) before it is committed. A rule that changes an accepted
+document — `RULES.md`, `ARCHITECTURE.md` and `GLOSSARY.md` included — is proposed as that change,
+never as a second document beside it: an ADR is replaced by a new ADR, and once the person accepts
+it, `jig knowledge supersede <old-id> --by <new-id>` retires the old one; any other document is
+edited, shown to them verbatim. A rule in your memory that differs from knowledge is not followed:
+follow the knowledge, name the difference to the person, and propose the change the same way. A run
+that cannot ask edits no accepted document for such a rule: it leaves a `--proposed` document, or
+only the text, and names it in its hand-back with the document it would change and, for an ADR, the
+`supersede` to run once it is accepted — unattended, also with `jig task autopilot <id> decide
+--reason`, so it reaches the pull request. A preference of their own is not a project rule:
+`jig-setup`.
 
 ## Artifacts
 

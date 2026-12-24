@@ -45,8 +45,9 @@ entered. End the session there — say the task is paused at their request and h
   implement, not a stage.
 - **Check the plan before the code.** At T2 (full depth) the plan stage ends with
   [plan check](../jig-task/references/plan-check.md): one fresh reader, its report pasted into
-  `plan.md`. It is part of plan, not a stage: it spends no repair, adds no stop, and a reader that
-  cannot start is one line in `plan.md`.
+  `plan.md`. A T3/T4 design is read the same way, at either depth, before its gate, and its report
+  goes into `design.md`. It is not a stage: it spends no repair, adds no stop, and a reader that
+  cannot start is one line in the document.
 - **Review in a fresh context.** Review and architecture review go to a reader who has not seen
   the implementation, briefed as [jig-review](../jig-review/SKILL.md) §1 says. A code review is two
   readers at either depth, Behaviour then Standards, never side by side; only a `narrow` re-review
@@ -76,6 +77,8 @@ entered. End the session there — say the task is paused at their request and h
   .ai/scripts/jig task autopilot <id> repair --reason "<what failed>"
   ```
 
+  A repair of a P0/P1 fixes its cause wherever it sits, not only the line named
+  ([jig-implement](../jig-implement/SKILL.md) §6).
   Exit 3 means the limit (2 per run) is used up and the run is stopped. Do not try again.
 - **Jig notices circles.** A `stuck:` line — after `repair`, or on stderr after a refusal — is Jig's
   advice, from its own record of the run: change the approach. Reread the refusal or the failure from
@@ -85,11 +88,13 @@ entered. End the session there — say the task is paused at their request and h
 - **Only a P0 or P1 stops the run, and no finding waits for a person**
   ([findings](../jig-review/references/findings.md), "Only a defect blocks"). A repair is for a
   P0/P1 or a red verification; a deliberate red of a new risk test is not one. A P2 or P3 spends no
-  repair and asks for no review round: fix it only when cheap, in the same pass as the P0/P1 fixes,
-  and close it with `jig task receipt <id> --fixes … --evidence …`; leave the rest `deferred` —
+  repair and asks for no review round: fix a P2 only when cheap (findings says what that is), in the
+  same pass as the P0/P1 fixes, and close it with `jig task receipt <id> --fixes … --evidence …`;
+  leave a P3, and any other P2, `deferred` —
   `task ship` defers what is still `open` and lists them in the pull request. Dismiss one only when
-  it is wrong or out of scope; each dismissal goes into the pull request with its reason and into
-  **Decided without you** (`decide --reason`). No finding is handed to a task of its own.
+  it is wrong or out of scope ([jig-implement](../jig-implement/SKILL.md) §3 says when); each
+  dismissal goes into the pull request with its reason and into **Decided without you**
+  (`decide --reason`). No other review finding is handed to a task of its own.
 - **The gates are not obstacles.** When `status ready`, the knowledge decision or `task ship`
   refuses, the refusal is the process working: go back to the stage it names. A refusal that
   says `the route of <id> is missing:` names a stage of the route that left no record — the
@@ -109,7 +114,7 @@ In an unattended run there are no stops: §5. Otherwise, on a stop, record it, t
 
 | Stop | What you ask |
 |---|---|
-| The human gate of a T3/T4 task | Approve or answer the design, with its `## Gate questions` written (`jig-task`, human gate) — shown as [show the document](../jig-task/references/show-the-document.md) says. The person may answer at the gate from their board: that answers the stop too, and `resume` brings back `gate approved` or `gate answered: <their words>` — rework the design and stop at the gate again on the second |
+| The human gate of a T3/T4 task | Approve or answer the design, with its `## Gate questions` written and its design check appended (`jig-task`, human gate) — shown as [show the document](../jig-task/references/show-the-document.md) says. The person may answer at the gate from their board: that answers the stop too, and `resume` brings back `gate approved` or `gate answered: <their words>` — rework the design and stop at the gate again on the second |
 | Jig stopped the run for going in circles (a refusal three times the same way, or `going in circles` in a repair-limit stop) | How to proceed: what the repeated step was, and another approach, taking it over (§5, "A person takes the task over"), or dropping the task |
 | `repair` exited 3 on a P0/P1 | How to proceed: another approach, dismissing the finding (only with them), dropping the task, or taking it over (§5, "A person takes the task over") |
 | Re-classification to T3 or T4 | The gate for the new design. Up to T2, continue and say so in the report |
@@ -164,9 +169,11 @@ report. The pull request body — in the commit message when `external` leaves n
 report's blocks (**Tests not seen red first**, **Hotfix route** and **Finished by the coordinator** included, like **Decided without you**) as they are — never its stage and repair lines, never a task artifact. Its
 **Changed linked sources — need your review** block, when there is one, goes into the body as it
 is: a file a stub links was edited, and only a human approves the new text (`jig-accept`). It never
-stops the run. A person's answer quoted in **Resumed on an answer** or **Taken over by a person**
-stays in their words; when it is not in English, add an English gloss after it. Closing the task
-after the merge stays as `jig-consolidate` §6 says.
+stops the run. The plan's `## Found and fixed outside the scope` section, when there is one, goes
+into the body as it is too — the one exception to "never a task artifact"
+([jig-implement](../jig-implement/SKILL.md) §3). A person's answer quoted in **Resumed on an
+answer** or **Taken over by a person** stays in their words; when it is not in English, add an
+English gloss after it. Closing the task after the merge stays as `jig-consolidate` §6 says.
 
 ## 5. Unattended: ask nothing
 
@@ -178,7 +185,7 @@ request or its body, write it in the commit message and the hand-back instead.
 
 | Stop | Instead |
 |---|---|
-| The gate of a T3/T4 task, or a re-classification into one | Write the design as usual, its `## Gate questions` holding every question only the human can answer, however many and never in the design's body, each taken as recommended, then `jig task gate <id> approved --by agent`, `jig task autopilot <id> approve --reason "<what was approved>"`, and in `task.md` (`jig task artifact append <id> task --from -`): "Human gate — approved by the agent (unattended)". The approve reason, in English, says what was approved and names the ADR or knowledge holding the detail; it is the design's only trace in the pull request, which never carries `design.md` |
+| The gate of a T3/T4 task, or a re-classification into one | Write the design as usual, its `## Gate questions` holding every question only the human can answer, however many and never in the design's body, each taken as recommended. Then the design check ([plan check](../jig-task/references/plan-check.md)), each rejected finding also a `decide --reason`; then `jig task gate <id> approved --by agent`, `jig task autopilot <id> approve --reason "<what was approved>"`, and in `task.md` (`jig task artifact append <id> task --from -`): "Human gate — approved by the agent (unattended)". The approve reason, in English, says what was approved and names the ADR or knowledge holding the detail; it is the design's only trace in the pull request, which never carries `design.md` |
 | A decision nobody made | The most cautious option that is easiest to undo. `jig task autopilot <id> decide --reason "<what you chose, and why>"` |
 | A destructive operation | Never. Find another way or leave that part out, and say so with `decide --reason` |
 | A gate hook refused and the task's work cannot satisfy it | Never waive. `stop --reason` naming the hook, then `jig task ship <id> --message-file <file> --draft` (a draft runs no hook), its body starting `Not finished: hooks.<gate> refused: <why>`. The run stays `stopped`; a person waives it and resumes with `--by human` |
@@ -213,7 +220,8 @@ Never hand over on your own, or without their words: a run nobody takes over end
 What never changes: a P0/P1 is never dismissed, the gates are never worked around, and nothing
 is merged but by `task ship`. Before shipping, put `jig task autopilot <id> report`'s
 **Decided without you**, **Approved by the agent, not a human**, **Finished by the coordinator** and **Changed linked sources —
-need your review** blocks in the pull request body as they are. At the run's level `merge`, `task ship` merges once CI passed or prints
+need your review** blocks in the pull request body as they are, and the plan's **Found and fixed
+outside the scope** section with them. At the run's level `merge`, `task ship` merges once CI passed or prints
 `not merged: <why>` — both are a finished run; say which. After `merged`, close the task
 (`jig-consolidate` §6) without asking, then `end`. On the staging flow the ship lands on the
 staging branch instead: exit 5 is a conflict you resolve as `jig-consolidate` §5 says, attended or
@@ -297,6 +305,22 @@ start) is the person's setting; their words for this set win over it.
   The sidebar shows who waits, and a stopped session's last message is its question. It executes a
   filed Jig task with its route, workspace and consolidation, so it does not break the `spawn_task`
   row of `AGENTS.md`.
+  A worktree outside the main checkout's `.claude/worktrees/` may make the app ask a person to
+  trust the folder. Before the set's first start check that the effective `git.worktree_root`
+  (`jig config keys --json`; by default beside the repository) is under it, written relative, with
+  `./` or absolute; set and start from the main checkout, which a relative root is read from.
+  Attended, in the turn the person began: if it is not, offer once
+  `jig config set git.worktree_root .claude/worktrees --local`, name the cost and write it only on
+  a yes; if git does not ignore that folder, offer the `.gitignore` line. The cost: test runners,
+  type checkers and IDE indexers that ignore `.gitignore` may find the nested copy twice; Jig no
+  longer removes worktrees made under the old root; Claude Code's own periodic sweep may reach
+  that folder (its docs say it keeps uncommitted and unpushed work).
+
+  Before each session check the task's real worktree (what `jig task start` printed, or
+  `worktree=` in `jig task list`): the setting does not move a task already started. Outside that
+  folder, open the session as before and say the app may ask. With `autopilot.unattended: true`,
+  ask and change nothing: run such a task as a subagent and say why at hand-back, where you also
+  name a missing ignore line.
 - **No session can be opened** (Codex, a CLI without the app): subagent, and one line in the
   hand-back saying why.
 - **A start the app turns into a card** (a turn an event began) is withdrawn with `dismiss_task`

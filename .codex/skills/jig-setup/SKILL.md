@@ -108,7 +108,10 @@ their own file is answered by `config unset` too — say that the key then answe
    background agents (subagents), or in a session of its own?" `subagent` (default): the agent runs
    each task out of sight and brings back the result. `session`: each task gets its own session in the
    sidebar that you can open and watch; it costs more context at the start of each task. Recommend the
-   default. Say that `jig metrics` compares the two.
+   default. Say that `jig metrics` compares the two. On `session`, unless their worktrees are
+   already under `.claude/worktrees/`, also put `git.worktree_root` `.claude/worktrees` in the dry
+   run, say why and what it costs, and check that git ignores that folder
+   ([jig-autopilot](../jig-autopilot/SKILL.md) §7).
 10. **Process** (`route.depth`). "How much process should your tasks get?" `full` — each risk
    class's whole route (default); `lean` — a shorter analysis, the plan folded into it, one
    review round where the class allows it. Say what never changes: tests on changed files, CI
@@ -125,7 +128,7 @@ their own file is answered by `config unset` too — say that the key then answe
    made is deleted once its work has landed (`git.delete_merged_branches`, true — `false` keeps
    every branch). Recommend the defaults.
 12. **Worktrees** (`git.worktree_root`) — only if they run several agents at once and want the
-    task folders somewhere other than `../<project>.worktrees`.
+    task folders somewhere other than `../<project>.worktrees`; not after `session` in question 9.
 13. **Where the checks run** (`run.exec`). First run `.ai/scripts/jig verify --explain` and read
     its `verify: checks run in …` or `verify: refused: …` line: it names what Jig detected, or
     the signs of a container it could not place. Ask: "Where do this project's tests run — here,
@@ -137,8 +140,8 @@ their own file is answered by `config unset` too — say that the key then answe
     the folder that holds it.
 14. **Helpers** (`claude.implement_model`, `claude.review_model`, `codex.implement_model`,
     `codex.review_model`) — ask only about the runtime this session uses. Explain that the
-    agent can hand implementation (with the fresh read of a T2 plan) and review to a helper on a
-    chosen model; Jig still checks findings, the review receipt and verification. One review setting covers every review,
+    agent can hand implementation (with the fresh read of a T2 plan) and review (with the fresh read
+    of a T3/T4 design before its gate) to a helper on a chosen model; Jig still checks findings, the review receipt and verification. One review setting covers every review,
     including architecture review. Ask: "Should helpers do the coding and reviews, and on which
     model?" Options: no helpers (default), one model for both, or a different model for each.
     Write the name exactly as the person gives it: Jig does not validate vendor model names. In
@@ -210,9 +213,9 @@ words. Ask for a yes. A change of mind goes back to its question and to a new dr
 yes, run the same command without `--dry-run`. A refusal names the key and why; fix the answer
 with the person, never by editing the file yourself.
 
-If it warns that the file is not ignored by git, say so and offer `jig init`, which adds the
-line to `.gitignore`. End with `.ai/scripts/jig status`: its `config.local:` lines are what
-took effect.
+If it warns that the file is not ignored by git, say so and offer `.ai/scripts/jig init`, which
+adds the line to `.gitignore`; what it changed is to be committed, since `jig upgrade` refuses a
+dirty tree. End with `.ai/scripts/jig status`: its `config.local:` lines are what took effect.
 
 ## 4. The team's git flow, when `jig doctor` offers it
 

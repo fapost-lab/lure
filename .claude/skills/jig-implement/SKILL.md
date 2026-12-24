@@ -57,8 +57,19 @@ Match the surrounding style, the naming in `GLOSSARY.md`, and the patterns the
 conventions describe. Prefer the boring solution that fits the existing shape over a
 better one that does not. Where you must introduce a new pattern, say why.
 
-Scope discipline: implement the task, not the improvements you notice on the way. Note
-those separately and let the user decide.
+Scope discipline: implement the task, not the improvements you notice on the way. A defect found
+on the way — wrong behaviour, not an improvement — is fixed in this task: with a test that fails
+without the fix (red first, §4), under the task's review when its route has one, and written down
+for the pull request, in English: `jig task artifact append <id> plan --from -` with a
+`## Found and fixed outside the scope` section — what was wrong, where (`path:line`), which test.
+An improvement without wrong behaviour is not made and gets no task: record it for the sweep,
+`jig task finding add <id> --severity P2|P3 --where <path:line> --summary "<one line>"` (in an
+autopilot run Jig takes the finder from the stage).
+
+A defect gets a task of its own only when its fix needs a person's decision, is riskier than the
+task (rights, money, data — or it would raise the class), or is about as big as the task. When a
+task in progress is changing that place (`jig status` lists them), hand the finding to it — its
+session, its coordinator or the person — instead of fixing it in parallel.
 
 ## 4. Prove it as you go
 
@@ -125,8 +136,24 @@ receipt, marks no autopilot stage, and never replaces the fresh reader.
 Update the single acceptance map with real evidence and unresolved checks. Use the
 [handoff](../jig-task/references/handoff.md) when the executor/session changes.
 Say what changed, in which files, what the evidence is, and what the self-check found and
-fixed. For each review finding you fixed, set it `fixed`
-(`jig task finding set <id> <F-id> fixed`): a P0 or P1 is closed by the re-review, a P2 or P3 by
-you with `jig task receipt <id> --fixes`. Fix a P2 or P3 only when it is cheap and in the same
-pass; set the rest `deferred` for the sweep ([findings](../jig-review/references/findings.md)). Then move
-to review for T2 and above, or straight to `jig-verify` for T0 and T1.
+fixed.
+
+**A P0 or P1 is fixed at its cause**, not only where the finding points: the same mistake often sits
+elsewhere too. Before editing:
+
+1. Name the cause in one line — the mistake, not the place ("runs git in another repository under
+   that repository's config", not "status.ts:40").
+2. Search the repository for every place it sits: other calls of the same function, copies of the
+   same pattern, siblings missing the same check.
+3. Fix them all, or route them through one helper and fix that. For a place you leave, say why it is
+   not the same mistake.
+4. Write it down for the re-review: `jig task artifact append <id> plan --from -` with
+   `## Repair <F-id>`, the cause, the search you ran, and each place as `path:line` — fixed, or left
+   and why.
+
+For each review finding you fixed, set it `fixed`
+(`jig task finding set <id> <F-id> fixed`): a P0 or P1 is closed by the re-review, a P2 by
+you with `jig task receipt <id> --fixes`. Fix a P2 only when it is cheap
+([findings](../jig-review/references/findings.md), "Only a defect blocks") and in the same pass;
+set a P3, and any other P2, `deferred` for the sweep. Then move to
+review for T2 and above, or straight to `jig-verify` for T0 and T1.

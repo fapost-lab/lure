@@ -322,11 +322,11 @@ function systemClock(env) {
   checkJigNow(env);
   const pinned = env["JIG_NOW"] ?? "";
   if (pinned === "") return { epoch: /* @__PURE__ */ __name(() => Math.floor(Date.now() / 1e3), "epoch") };
-  const seconds2 = Number(pinned);
-  return { epoch: /* @__PURE__ */ __name(() => seconds2, "epoch") };
+  const seconds3 = Number(pinned);
+  return { epoch: /* @__PURE__ */ __name(() => seconds3, "epoch") };
 }
-function fixedClock(seconds2) {
-  return { epoch: /* @__PURE__ */ __name(() => seconds2, "epoch") };
+function fixedClock(seconds3) {
+  return { epoch: /* @__PURE__ */ __name(() => seconds3, "epoch") };
 }
 function pad(n, width2 = 2) {
   return String(n).padStart(width2, "0");
@@ -576,13 +576,13 @@ function sleepMs(ms) {
   Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 }
 function renameWithRetry(from, to, opts) {
-  for (let attempt = 0; ; attempt++) {
+  for (let attempt2 = 0; ; attempt2++) {
     try {
       opts.rename(from, to);
       return;
     } catch (e) {
       const code = e.code;
-      const wait = WAITS[attempt];
+      const wait = WAITS[attempt2];
       if (opts.platform !== "win32" || code === void 0 || !TRANSIENT.has(code) || wait === void 0) throw e;
       opts.sleep(wait);
     }
@@ -844,6 +844,26 @@ function cloneRoot(root) {
   if (common === void 0 || paths.basename(common) !== ".git") return root;
   return paths.dirname(common);
 }
+function cloneCheckouts(root) {
+  const out5 = /* @__PURE__ */ new Set();
+  const add2 = /* @__PURE__ */ __name((p2) => {
+    out5.add(p2);
+    const physical3 = physicalDir(p2);
+    if (physical3 !== void 0) out5.add(physical3);
+  }, "add");
+  add2(root);
+  add2(cloneRoot(root));
+  const gitdir = gitdirOf(root);
+  const common = gitdir === void 0 ? paths.join(root, ".git") : commondirOf(gitdir) ?? gitdir;
+  const linked = paths.join(common, "worktrees");
+  for (const name of readDir(linked) ?? []) {
+    const line = firstLine(paths.join(linked, name, "gitdir"));
+    if (line === void 0 || line === "") continue;
+    const file2 = paths.fromOs(line);
+    add2(paths.dirname(paths.isAbsolute(file2) ? file2 : paths.join(linked, name, file2)));
+  }
+  return [...out5];
+}
 function oddCommon(root) {
   const gitdir = gitdirOf(root);
   if (gitdir === void 0) return void 0;
@@ -994,6 +1014,7 @@ var init_revision = __esm({
     __name(gitdirOf, "gitdirOf");
     __name(commondirOf, "commondirOf");
     __name(cloneRoot, "cloneRoot");
+    __name(cloneCheckouts, "cloneCheckouts");
     __name(oddCommon, "oddCommon");
     __name(revisionDir, "revisionDir");
     __name(ownTreeRecordFile, "ownTreeRecordFile");
@@ -1629,7 +1650,7 @@ var require_anchors = __commonJS({
 var require_applyReviver = __commonJS({
   "node_modules/yaml/dist/doc/applyReviver.js"(exports) {
     "use strict";
-    function applyReviver(reviver, obj, key2, val) {
+    function applyReviver(reviver, obj3, key2, val) {
       if (val && typeof val === "object") {
         if (Array.isArray(val)) {
           for (let i = 0, len = val.length; i < len; ++i) {
@@ -1669,7 +1690,7 @@ var require_applyReviver = __commonJS({
           }
         }
       }
-      return reviver.call(obj, key2, val);
+      return reviver.call(obj3, key2, val);
     }
     __name(applyReviver, "applyReviver");
     exports.applyReviver = applyReviver;
@@ -2134,14 +2155,14 @@ var require_Collection = __commonJS({
 var require_stringifyComment = __commonJS({
   "node_modules/yaml/dist/stringify/stringifyComment.js"(exports) {
     "use strict";
-    var stringifyComment = /* @__PURE__ */ __name((str2) => str2.replace(/^(?!$)(?: $)?/gm, "#"), "stringifyComment");
+    var stringifyComment = /* @__PURE__ */ __name((str5) => str5.replace(/^(?!$)(?: $)?/gm, "#"), "stringifyComment");
     function indentComment(comment, indent) {
       if (/^\n+$/.test(comment))
         return comment.substring(1);
       return indent ? comment.replace(/^(?! *$)/gm, indent) : comment;
     }
     __name(indentComment, "indentComment");
-    var lineComment = /* @__PURE__ */ __name((str2, indent, comment) => str2.endsWith("\n") ? indentComment(comment, indent) : comment.includes("\n") ? "\n" + indentComment(comment, indent) : (str2.endsWith(" ") ? "" : " ") + comment, "lineComment");
+    var lineComment = /* @__PURE__ */ __name((str5, indent, comment) => str5.endsWith("\n") ? indentComment(comment, indent) : comment.includes("\n") ? "\n" + indentComment(comment, indent) : (str5.endsWith(" ") ? "" : " ") + comment, "lineComment");
     exports.indentComment = indentComment;
     exports.lineComment = lineComment;
     exports.stringifyComment = stringifyComment;
@@ -2297,16 +2318,16 @@ var require_stringifyString = __commonJS({
       lineWidth: ctx.options.lineWidth,
       minContentWidth: ctx.options.minContentWidth
     }), "getFoldOptions");
-    var containsDocumentMarker = /* @__PURE__ */ __name((str2) => /^(%|---|\.\.\.)/m.test(str2), "containsDocumentMarker");
-    function lineLengthOverLimit(str2, lineWidth, indentLength) {
+    var containsDocumentMarker = /* @__PURE__ */ __name((str5) => /^(%|---|\.\.\.)/m.test(str5), "containsDocumentMarker");
+    function lineLengthOverLimit(str5, lineWidth, indentLength) {
       if (!lineWidth || lineWidth < 0)
         return false;
       const limit = lineWidth - indentLength;
-      const strLen = str2.length;
+      const strLen = str5.length;
       if (strLen <= limit)
         return false;
       for (let i = 0, start2 = 0; i < strLen; ++i) {
-        if (str2[i] === "\n") {
+        if (str5[i] === "\n") {
           if (i - start2 > limit)
             return true;
           start2 = i + 1;
@@ -2324,11 +2345,11 @@ var require_stringifyString = __commonJS({
       const { implicitKey } = ctx;
       const minMultiLineLength = ctx.options.doubleQuotedMinMultiLineLength;
       const indent = ctx.indent || (containsDocumentMarker(value) ? "  " : "");
-      let str2 = "";
+      let str5 = "";
       let start2 = 0;
       for (let i = 0, ch = json2[i]; ch; ch = json2[++i]) {
         if (ch === " " && json2[i + 1] === "\\" && json2[i + 2] === "n") {
-          str2 += json2.slice(start2, i) + "\\ ";
+          str5 += json2.slice(start2, i) + "\\ ";
           i += 1;
           start2 = i;
           ch = "\\";
@@ -2337,38 +2358,38 @@ var require_stringifyString = __commonJS({
           switch (json2[i + 1]) {
             case "u":
               {
-                str2 += json2.slice(start2, i);
+                str5 += json2.slice(start2, i);
                 const code = json2.substr(i + 2, 4);
                 switch (code) {
                   case "0000":
-                    str2 += "\\0";
+                    str5 += "\\0";
                     break;
                   case "0007":
-                    str2 += "\\a";
+                    str5 += "\\a";
                     break;
                   case "000b":
-                    str2 += "\\v";
+                    str5 += "\\v";
                     break;
                   case "001b":
-                    str2 += "\\e";
+                    str5 += "\\e";
                     break;
                   case "0085":
-                    str2 += "\\N";
+                    str5 += "\\N";
                     break;
                   case "00a0":
-                    str2 += "\\_";
+                    str5 += "\\_";
                     break;
                   case "2028":
-                    str2 += "\\L";
+                    str5 += "\\L";
                     break;
                   case "2029":
-                    str2 += "\\P";
+                    str5 += "\\P";
                     break;
                   default:
                     if (code.substr(0, 2) === "00")
-                      str2 += "\\x" + code.substr(2);
+                      str5 += "\\x" + code.substr(2);
                     else
-                      str2 += json2.substr(i, 6);
+                      str5 += json2.substr(i, 6);
                 }
                 i += 5;
                 start2 = i + 1;
@@ -2378,14 +2399,14 @@ var require_stringifyString = __commonJS({
               if (implicitKey || json2[i + 2] === '"' || json2.length < minMultiLineLength) {
                 i += 1;
               } else {
-                str2 += json2.slice(start2, i) + "\n\n";
+                str5 += json2.slice(start2, i) + "\n\n";
                 while (json2[i + 2] === "\\" && json2[i + 3] === "n" && json2[i + 4] !== '"') {
-                  str2 += "\n";
+                  str5 += "\n";
                   i += 2;
                 }
-                str2 += indent;
+                str5 += indent;
                 if (json2[i + 2] === " ")
-                  str2 += "\\";
+                  str5 += "\\";
                 i += 1;
                 start2 = i + 1;
               }
@@ -2394,8 +2415,8 @@ var require_stringifyString = __commonJS({
               i += 1;
           }
       }
-      str2 = start2 ? str2 + json2.slice(start2) : json2;
-      return implicitKey ? str2 : foldFlowLines.foldFlowLines(str2, indent, foldFlowLines.FOLD_QUOTED, getFoldOptions(ctx, false));
+      str5 = start2 ? str5 + json2.slice(start2) : json2;
+      return implicitKey ? str5 : foldFlowLines.foldFlowLines(str5, indent, foldFlowLines.FOLD_QUOTED, getFoldOptions(ctx, false));
     }
     __name(doubleQuotedString, "doubleQuotedString");
     function singleQuotedString(value, ctx) {
@@ -2527,15 +2548,15 @@ ${indent}${start2}${value}${end2}`;
           return quotedString(value, ctx);
         }
       }
-      const str2 = value.replace(/\n+/g, `$&
+      const str5 = value.replace(/\n+/g, `$&
 ${indent}`);
       if (actualString) {
-        const test = /* @__PURE__ */ __name((tag) => tag.default && tag.tag !== "tag:yaml.org,2002:str" && tag.test?.test(str2), "test");
+        const test = /* @__PURE__ */ __name((tag) => tag.default && tag.tag !== "tag:yaml.org,2002:str" && tag.test?.test(str5), "test");
         const { compat, tags } = ctx.doc.schema;
         if (tags.some(test) || compat?.some(test))
           return quotedString(value, ctx);
       }
-      return implicitKey ? str2 : foldFlowLines.foldFlowLines(str2, indent, foldFlowLines.FOLD_FLOW, getFoldOptions(ctx, false));
+      return implicitKey ? str5 : foldFlowLines.foldFlowLines(str5, indent, foldFlowLines.FOLD_FLOW, getFoldOptions(ctx, false));
     }
     __name(plainString, "plainString");
     function stringifyString(item2, ctx, onComment, onChompKeep) {
@@ -2634,10 +2655,10 @@ var require_stringify = __commonJS({
           return match.find((t) => t.format === item2.format) ?? match[0];
       }
       let tagObj = void 0;
-      let obj;
+      let obj3;
       if (identity.isScalar(item2)) {
-        obj = item2.value;
-        let match = tags.filter((t) => t.identify?.(obj));
+        obj3 = item2.value;
+        let match = tags.filter((t) => t.identify?.(obj3));
         if (match.length > 1) {
           const testMatch = match.filter((t) => t.test);
           if (testMatch.length > 0)
@@ -2645,11 +2666,11 @@ var require_stringify = __commonJS({
         }
         tagObj = match.find((t) => t.format === item2.format) ?? match.find((t) => !t.format);
       } else {
-        obj = item2;
-        tagObj = tags.find((t) => t.nodeClass && obj instanceof t.nodeClass);
+        obj3 = item2;
+        tagObj = tags.find((t) => t.nodeClass && obj3 instanceof t.nodeClass);
       }
       if (!tagObj) {
-        const name = obj?.constructor?.name ?? (obj === null ? "null" : typeof obj);
+        const name = obj3?.constructor?.name ?? (obj3 === null ? "null" : typeof obj3);
         throw new Error(`Tag not resolved for ${name} value`);
       }
       return tagObj;
@@ -2692,11 +2713,11 @@ var require_stringify = __commonJS({
       const props = stringifyProps(node3, tagObj, ctx);
       if (props.length > 0)
         ctx.indentAtStart = (ctx.indentAtStart ?? 0) + props.length + 1;
-      const str2 = typeof tagObj.stringify === "function" ? tagObj.stringify(node3, ctx, onComment, onChompKeep) : identity.isScalar(node3) ? stringifyString.stringifyString(node3, ctx, onComment, onChompKeep) : node3.toString(ctx, onComment, onChompKeep);
+      const str5 = typeof tagObj.stringify === "function" ? tagObj.stringify(node3, ctx, onComment, onChompKeep) : identity.isScalar(node3) ? stringifyString.stringifyString(node3, ctx, onComment, onChompKeep) : node3.toString(ctx, onComment, onChompKeep);
       if (!props)
-        return str2;
-      return identity.isScalar(node3) || str2[0] === "{" || str2[0] === "[" ? `${props} ${str2}` : `${props}
-${ctx.indent}${str2}`;
+        return str5;
+      return identity.isScalar(node3) || str5[0] === "{" || str5[0] === "[" ? `${props} ${str5}` : `${props}
+${ctx.indent}${str5}`;
     }
     __name(stringify, "stringify");
     exports.createStringifyContext = createStringifyContext;
@@ -2732,8 +2753,8 @@ var require_stringifyPair = __commonJS({
       });
       let keyCommentDone = false;
       let chompKeep = false;
-      let str2 = stringify.stringify(key2, ctx, () => keyCommentDone = true, () => chompKeep = true);
-      if (!explicitKey && !ctx.inFlow && str2.length > 1024) {
+      let str5 = stringify.stringify(key2, ctx, () => keyCommentDone = true, () => chompKeep = true);
+      if (!explicitKey && !ctx.inFlow && str5.length > 1024) {
         if (simpleKeys)
           throw new Error("With simple keys, single line scalar must not span more than 1024 characters");
         explicitKey = true;
@@ -2742,27 +2763,27 @@ var require_stringifyPair = __commonJS({
         if (allNullValues || value == null) {
           if (keyCommentDone && onComment)
             onComment();
-          return str2 === "" ? "?" : explicitKey ? `? ${str2}` : str2;
+          return str5 === "" ? "?" : explicitKey ? `? ${str5}` : str5;
         }
       } else if (allNullValues && !simpleKeys || value == null && explicitKey) {
-        str2 = `? ${str2}`;
+        str5 = `? ${str5}`;
         if (keyComment && !keyCommentDone) {
-          str2 += stringifyComment.lineComment(str2, ctx.indent, commentString(keyComment));
+          str5 += stringifyComment.lineComment(str5, ctx.indent, commentString(keyComment));
         } else if (chompKeep && onChompKeep)
           onChompKeep();
-        return str2;
+        return str5;
       }
       if (keyCommentDone)
         keyComment = null;
       if (explicitKey) {
         if (keyComment)
-          str2 += stringifyComment.lineComment(str2, ctx.indent, commentString(keyComment));
-        str2 = `? ${str2}
+          str5 += stringifyComment.lineComment(str5, ctx.indent, commentString(keyComment));
+        str5 = `? ${str5}
 ${indent}:`;
       } else {
-        str2 = `${str2}:`;
+        str5 = `${str5}:`;
         if (keyComment)
-          str2 += stringifyComment.lineComment(str2, ctx.indent, commentString(keyComment));
+          str5 += stringifyComment.lineComment(str5, ctx.indent, commentString(keyComment));
       }
       let vsb, vcb, valueComment;
       if (identity.isNode(value)) {
@@ -2778,7 +2799,7 @@ ${indent}:`;
       }
       ctx.implicitKey = false;
       if (!explicitKey && !keyComment && identity.isScalar(value))
-        ctx.indentAtStart = str2.length + 1;
+        ctx.indentAtStart = str5.length + 1;
       chompKeep = false;
       if (!indentSeq && indentStep.length >= 2 && !ctx.inFlow && !explicitKey && identity.isSeq(value) && !value.flow && !value.tag && !value.anchor) {
         ctx.indent = ctx.indent.substring(2);
@@ -2822,16 +2843,16 @@ ${ctx.indent}`;
       } else if (valueStr === "" || valueStr[0] === "\n") {
         ws = "";
       }
-      str2 += ws + valueStr;
+      str5 += ws + valueStr;
       if (ctx.inFlow) {
         if (valueCommentDone && onComment)
           onComment();
       } else if (valueComment && !valueCommentDone) {
-        str2 += stringifyComment.lineComment(str2, ctx.indent, commentString(valueComment));
+        str5 += stringifyComment.lineComment(str5, ctx.indent, commentString(valueComment));
       } else if (chompKeep && onChompKeep) {
         onChompKeep();
       }
-      return str2;
+      return str5;
     }
     __name(stringifyPair, "stringifyPair");
     exports.stringifyPair = stringifyPair;
@@ -2869,7 +2890,7 @@ var require_merge = __commonJS({
     var identity = require_identity();
     var Scalar = require_Scalar();
     var MERGE_KEY = "<<";
-    var merge2 = {
+    var merge3 = {
       identify: /* @__PURE__ */ __name((value) => value === MERGE_KEY || typeof value === "symbol" && value.description === MERGE_KEY, "identify"),
       default: "key",
       tag: "tag:yaml.org,2002:merge",
@@ -2879,7 +2900,7 @@ var require_merge = __commonJS({
       }), "resolve"),
       stringify: /* @__PURE__ */ __name(() => MERGE_KEY, "stringify")
     };
-    var isMergeKey = /* @__PURE__ */ __name((ctx, key2) => (merge2.identify(key2) || identity.isScalar(key2) && (!key2.type || key2.type === Scalar.Scalar.PLAIN) && merge2.identify(key2.value)) && ctx?.doc.schema.tags.some((tag) => tag.tag === merge2.tag && tag.default), "isMergeKey");
+    var isMergeKey = /* @__PURE__ */ __name((ctx, key2) => (merge3.identify(key2) || identity.isScalar(key2) && (!key2.type || key2.type === Scalar.Scalar.PLAIN) && merge3.identify(key2.value)) && ctx?.doc.schema.tags.some((tag) => tag.tag === merge3.tag && tag.default), "isMergeKey");
     function addMergeToJSMap(ctx, map2, value) {
       const source = resolveAliasValue(ctx, value);
       if (identity.isSeq(source))
@@ -2921,7 +2942,7 @@ var require_merge = __commonJS({
     __name(resolveAliasValue, "resolveAliasValue");
     exports.addMergeToJSMap = addMergeToJSMap;
     exports.isMergeKey = isMergeKey;
-    exports.merge = merge2;
+    exports.merge = merge3;
   }
 });
 
@@ -2930,15 +2951,15 @@ var require_addPairToJSMap = __commonJS({
   "node_modules/yaml/dist/nodes/addPairToJSMap.js"(exports) {
     "use strict";
     var log2 = require_log();
-    var merge2 = require_merge();
+    var merge3 = require_merge();
     var stringify = require_stringify();
     var identity = require_identity();
     var toJS = require_toJS();
     function addPairToJSMap(ctx, map2, { key: key2, value }) {
       if (identity.isNode(key2) && key2.addToJSMap)
         key2.addToJSMap(ctx, map2, value);
-      else if (merge2.isMergeKey(ctx, key2))
-        merge2.addMergeToJSMap(ctx, map2, value);
+      else if (merge3.isMergeKey(ctx, key2))
+        merge3.addMergeToJSMap(ctx, map2, value);
       else {
         const jsKey = toJS.toJS(key2, "", ctx);
         if (map2 instanceof Map) {
@@ -3071,31 +3092,31 @@ var require_stringifyCollection = __commonJS({
           }
         }
         chompKeep = false;
-        let str3 = stringify.stringify(item2, itemCtx, () => comment2 = null, () => chompKeep = true);
+        let str6 = stringify.stringify(item2, itemCtx, () => comment2 = null, () => chompKeep = true);
         if (comment2)
-          str3 += stringifyComment.lineComment(str3, itemIndent, commentString(comment2));
+          str6 += stringifyComment.lineComment(str6, itemIndent, commentString(comment2));
         if (chompKeep && comment2)
           chompKeep = false;
-        lines7.push(blockItemPrefix + str3);
+        lines7.push(blockItemPrefix + str6);
       }
-      let str2;
+      let str5;
       if (lines7.length === 0) {
-        str2 = flowChars.start + flowChars.end;
+        str5 = flowChars.start + flowChars.end;
       } else {
-        str2 = lines7[0];
+        str5 = lines7[0];
         for (let i = 1; i < lines7.length; ++i) {
           const line = lines7[i];
-          str2 += line ? `
+          str5 += line ? `
 ${indent}${line}` : "\n";
         }
       }
       if (comment) {
-        str2 += "\n" + stringifyComment.indentComment(commentString(comment), indent);
+        str5 += "\n" + stringifyComment.indentComment(commentString(comment), indent);
         if (onComment)
           onComment();
       } else if (chompKeep && onChompKeep)
         onChompKeep();
-      return str2;
+      return str5;
     }
     __name(stringifyBlockCollection, "stringifyBlockCollection");
     function stringifyFlowCollection({ items }, ctx, { flowChars, itemIndent }) {
@@ -3139,21 +3160,21 @@ ${indent}${line}` : "\n";
         }
         if (comment)
           reqNewline = true;
-        let str2 = stringify.stringify(item2, itemCtx, () => comment = null);
-        reqNewline || (reqNewline = lines7.length > linesAtValue || str2.includes("\n"));
+        let str5 = stringify.stringify(item2, itemCtx, () => comment = null);
+        reqNewline || (reqNewline = lines7.length > linesAtValue || str5.includes("\n"));
         if (i < items.length - 1) {
-          str2 += ",";
+          str5 += ",";
         } else if (ctx.options.trailingComma) {
           if (ctx.options.lineWidth > 0) {
-            reqNewline || (reqNewline = lines7.reduce((sum2, line) => sum2 + line.length + 2, 2) + (str2.length + 2) > ctx.options.lineWidth);
+            reqNewline || (reqNewline = lines7.reduce((sum3, line) => sum3 + line.length + 2, 2) + (str5.length + 2) > ctx.options.lineWidth);
           }
           if (reqNewline) {
-            str2 += ",";
+            str5 += ",";
           }
         }
         if (comment)
-          str2 += stringifyComment.lineComment(str2, itemIndent, commentString(comment));
-        lines7.push(str2);
+          str5 += stringifyComment.lineComment(str5, itemIndent, commentString(comment));
+        lines7.push(str5);
         linesAtValue = lines7.length;
       }
       const { start: start2, end: end2 } = flowChars;
@@ -3161,15 +3182,15 @@ ${indent}${line}` : "\n";
         return start2 + end2;
       } else {
         if (!reqNewline) {
-          const len = lines7.reduce((sum2, line) => sum2 + line.length + 2, 2);
+          const len = lines7.reduce((sum3, line) => sum3 + line.length + 2, 2);
           reqNewline = ctx.options.lineWidth > 0 && len > ctx.options.lineWidth;
         }
         if (reqNewline) {
-          let str2 = start2;
+          let str5 = start2;
           for (const line of lines7)
-            str2 += line ? `
+            str5 += line ? `
 ${indentStep}${indent}${line}` : "\n";
-          return `${str2}
+          return `${str5}
 ${indent}${end2}`;
         } else {
           return `${start2}${fcPadding}${lines7.join(" ")}${fcPadding}${end2}`;
@@ -3228,23 +3249,23 @@ var require_YAMLMap = __commonJS({
        * A generic collection parsing method that can be extended
        * to other node classes that inherit from YAMLMap
        */
-      static from(schema, obj, ctx) {
+      static from(schema, obj3, ctx) {
         const { keepUndefined, replacer } = ctx;
         const map2 = new this(schema);
         const add2 = /* @__PURE__ */ __name((key2, value) => {
           if (typeof replacer === "function")
-            value = replacer.call(obj, key2, value);
+            value = replacer.call(obj3, key2, value);
           else if (Array.isArray(replacer) && !replacer.includes(key2))
             return;
           if (value !== void 0 || keepUndefined)
             map2.items.push(Pair.createPair(key2, value, ctx));
         }, "add");
-        if (obj instanceof Map) {
-          for (const [key2, value] of obj)
+        if (obj3 instanceof Map) {
+          for (const [key2, value] of obj3)
             add2(key2, value);
-        } else if (obj && typeof obj === "object") {
-          for (const key2 of Object.keys(obj))
-            add2(key2, obj[key2]);
+        } else if (obj3 && typeof obj3 === "object") {
+          for (const key2 of Object.keys(obj3))
+            add2(key2, obj3[key2]);
         }
         if (typeof schema.sortMapEntries === "function") {
           map2.items.sort(schema.sortMapEntries);
@@ -3354,7 +3375,7 @@ var require_map = __commonJS({
           onError("Expected a mapping for this tag");
         return map3;
       },
-      createNode: /* @__PURE__ */ __name((schema, obj, ctx) => YAMLMap.YAMLMap.from(schema, obj, ctx), "createNode")
+      createNode: /* @__PURE__ */ __name((schema, obj3, ctx) => YAMLMap.YAMLMap.from(schema, obj3, ctx), "createNode")
     };
     exports.map = map2;
   }
@@ -3453,15 +3474,15 @@ var require_YAMLSeq = __commonJS({
           onComment
         });
       }
-      static from(schema, obj, ctx) {
+      static from(schema, obj3, ctx) {
         const { replacer } = ctx;
         const seq = new this(schema);
-        if (obj && Symbol.iterator in Object(obj)) {
+        if (obj3 && Symbol.iterator in Object(obj3)) {
           let i = 0;
-          for (let it of obj) {
+          for (let it of obj3) {
             if (typeof replacer === "function") {
-              const key2 = obj instanceof Set ? it : String(i++);
-              it = replacer.call(obj, key2, it);
+              const key2 = obj3 instanceof Set ? it : String(i++);
+              it = replacer.call(obj3, key2, it);
             }
             seq.items.push(createNode.createNode(it, void 0, ctx));
           }
@@ -3496,7 +3517,7 @@ var require_seq = __commonJS({
           onError("Expected a sequence for this tag");
         return seq2;
       },
-      createNode: /* @__PURE__ */ __name((schema, obj, ctx) => YAMLSeq.YAMLSeq.from(schema, obj, ctx), "createNode")
+      createNode: /* @__PURE__ */ __name((schema, obj3, ctx) => YAMLSeq.YAMLSeq.from(schema, obj3, ctx), "createNode")
     };
     exports.seq = seq;
   }
@@ -3511,7 +3532,7 @@ var require_string = __commonJS({
       identify: /* @__PURE__ */ __name((value) => typeof value === "string", "identify"),
       default: true,
       tag: "tag:yaml.org,2002:str",
-      resolve: /* @__PURE__ */ __name((str2) => str2, "resolve"),
+      resolve: /* @__PURE__ */ __name((str5) => str5, "resolve"),
       stringify(item2, ctx, onComment, onChompKeep) {
         ctx = Object.assign({ actualString: true }, ctx);
         return stringifyString.stringifyString(item2, ctx, onComment, onChompKeep);
@@ -3549,7 +3570,7 @@ var require_bool = __commonJS({
       default: true,
       tag: "tag:yaml.org,2002:bool",
       test: /^(?:[Tt]rue|TRUE|[Ff]alse|FALSE)$/,
-      resolve: /* @__PURE__ */ __name((str2) => new Scalar.Scalar(str2[0] === "t" || str2[0] === "T"), "resolve"),
+      resolve: /* @__PURE__ */ __name((str5) => new Scalar.Scalar(str5[0] === "t" || str5[0] === "T"), "resolve"),
       stringify({ source, value }, ctx) {
         if (source && boolTag.test.test(source)) {
           const sv = source[0] === "t" || source[0] === "T";
@@ -3602,7 +3623,7 @@ var require_float = __commonJS({
       default: true,
       tag: "tag:yaml.org,2002:float",
       test: /^(?:[-+]?\.(?:inf|Inf|INF)|\.nan|\.NaN|\.NAN)$/,
-      resolve: /* @__PURE__ */ __name((str2) => str2.slice(-3).toLowerCase() === "nan" ? NaN : str2[0] === "-" ? Number.NEGATIVE_INFINITY : Number.POSITIVE_INFINITY, "resolve"),
+      resolve: /* @__PURE__ */ __name((str5) => str5.slice(-3).toLowerCase() === "nan" ? NaN : str5[0] === "-" ? Number.NEGATIVE_INFINITY : Number.POSITIVE_INFINITY, "resolve"),
       stringify: stringifyNumber.stringifyNumber
     };
     var floatExp = {
@@ -3611,7 +3632,7 @@ var require_float = __commonJS({
       tag: "tag:yaml.org,2002:float",
       format: "EXP",
       test: /^[-+]?(?:\.[0-9]+|[0-9]+(?:\.[0-9]*)?)[eE][-+]?[0-9]+$/,
-      resolve: /* @__PURE__ */ __name((str2) => parseFloat(str2), "resolve"),
+      resolve: /* @__PURE__ */ __name((str5) => parseFloat(str5), "resolve"),
       stringify(node3) {
         const num2 = Number(node3.value);
         return isFinite(num2) ? num2.toExponential() : stringifyNumber.stringifyNumber(node3);
@@ -3622,11 +3643,11 @@ var require_float = __commonJS({
       default: true,
       tag: "tag:yaml.org,2002:float",
       test: /^[-+]?(?:\.[0-9]+|[0-9]+\.[0-9]*)$/,
-      resolve(str2) {
-        const node3 = new Scalar.Scalar(parseFloat(str2));
-        const dot = str2.indexOf(".");
-        if (dot !== -1 && str2[str2.length - 1] === "0")
-          node3.minFractionDigits = str2.length - dot - 1;
+      resolve(str5) {
+        const node3 = new Scalar.Scalar(parseFloat(str5));
+        const dot = str5.indexOf(".");
+        if (dot !== -1 && str5[str5.length - 1] === "0")
+          node3.minFractionDigits = str5.length - dot - 1;
         return node3;
       },
       stringify: stringifyNumber.stringifyNumber
@@ -3643,7 +3664,7 @@ var require_int = __commonJS({
     "use strict";
     var stringifyNumber = require_stringifyNumber();
     var intIdentify = /* @__PURE__ */ __name((value) => typeof value === "bigint" || Number.isInteger(value), "intIdentify");
-    var intResolve = /* @__PURE__ */ __name((str2, offset, radix, { intAsBigInt }) => intAsBigInt ? BigInt(str2) : parseInt(str2.substring(offset), radix), "intResolve");
+    var intResolve = /* @__PURE__ */ __name((str5, offset, radix, { intAsBigInt }) => intAsBigInt ? BigInt(str5) : parseInt(str5.substring(offset), radix), "intResolve");
     function intStringify(node3, radix, prefix) {
       const { value } = node3;
       if (intIdentify(value) && value >= 0)
@@ -3657,7 +3678,7 @@ var require_int = __commonJS({
       tag: "tag:yaml.org,2002:int",
       format: "OCT",
       test: /^0o[0-7]+$/,
-      resolve: /* @__PURE__ */ __name((str2, _onError, opt) => intResolve(str2, 2, 8, opt), "resolve"),
+      resolve: /* @__PURE__ */ __name((str5, _onError, opt) => intResolve(str5, 2, 8, opt), "resolve"),
       stringify: /* @__PURE__ */ __name((node3) => intStringify(node3, 8, "0o"), "stringify")
     };
     var int2 = {
@@ -3665,7 +3686,7 @@ var require_int = __commonJS({
       default: true,
       tag: "tag:yaml.org,2002:int",
       test: /^[-+]?[0-9]+$/,
-      resolve: /* @__PURE__ */ __name((str2, _onError, opt) => intResolve(str2, 0, 10, opt), "resolve"),
+      resolve: /* @__PURE__ */ __name((str5, _onError, opt) => intResolve(str5, 0, 10, opt), "resolve"),
       stringify: stringifyNumber.stringifyNumber
     };
     var intHex = {
@@ -3674,7 +3695,7 @@ var require_int = __commonJS({
       tag: "tag:yaml.org,2002:int",
       format: "HEX",
       test: /^0x[0-9a-fA-F]+$/,
-      resolve: /* @__PURE__ */ __name((str2, _onError, opt) => intResolve(str2, 2, 16, opt), "resolve"),
+      resolve: /* @__PURE__ */ __name((str5, _onError, opt) => intResolve(str5, 2, 16, opt), "resolve"),
       stringify: /* @__PURE__ */ __name((node3) => intStringify(node3, 16, "0x"), "stringify")
     };
     exports.int = int2;
@@ -3728,7 +3749,7 @@ var require_schema2 = __commonJS({
         identify: /* @__PURE__ */ __name((value) => typeof value === "string", "identify"),
         default: true,
         tag: "tag:yaml.org,2002:str",
-        resolve: /* @__PURE__ */ __name((str2) => str2, "resolve"),
+        resolve: /* @__PURE__ */ __name((str5) => str5, "resolve"),
         stringify: stringifyJSON
       },
       {
@@ -3745,7 +3766,7 @@ var require_schema2 = __commonJS({
         default: true,
         tag: "tag:yaml.org,2002:bool",
         test: /^true$|^false$/,
-        resolve: /* @__PURE__ */ __name((str2) => str2 === "true", "resolve"),
+        resolve: /* @__PURE__ */ __name((str5) => str5 === "true", "resolve"),
         stringify: stringifyJSON
       },
       {
@@ -3753,7 +3774,7 @@ var require_schema2 = __commonJS({
         default: true,
         tag: "tag:yaml.org,2002:int",
         test: /^-?(?:0|[1-9][0-9]*)$/,
-        resolve: /* @__PURE__ */ __name((str2, _onError, { intAsBigInt }) => intAsBigInt ? BigInt(str2) : parseInt(str2, 10), "resolve"),
+        resolve: /* @__PURE__ */ __name((str5, _onError, { intAsBigInt }) => intAsBigInt ? BigInt(str5) : parseInt(str5, 10), "resolve"),
         stringify: /* @__PURE__ */ __name(({ value }) => intIdentify(value) ? value.toString() : JSON.stringify(value), "stringify")
       },
       {
@@ -3761,7 +3782,7 @@ var require_schema2 = __commonJS({
         default: true,
         tag: "tag:yaml.org,2002:float",
         test: /^-?(?:0|[1-9][0-9]*)(?:\.[0-9]*)?(?:[eE][-+]?[0-9]+)?$/,
-        resolve: /* @__PURE__ */ __name((str2) => parseFloat(str2), "resolve"),
+        resolve: /* @__PURE__ */ __name((str5) => parseFloat(str5), "resolve"),
         stringify: stringifyJSON
       }
     ];
@@ -3769,9 +3790,9 @@ var require_schema2 = __commonJS({
       default: true,
       tag: "",
       test: /^/,
-      resolve(str2, onError) {
-        onError(`Unresolved plain scalar ${JSON.stringify(str2)}`);
-        return str2;
+      resolve(str5, onError) {
+        onError(`Unresolved plain scalar ${JSON.stringify(str5)}`);
+        return str5;
       }
     };
     var schema = [map2.map, seq.seq].concat(jsonScalars, jsonError);
@@ -3803,10 +3824,10 @@ var require_binary = __commonJS({
         if (typeof node_buffer.Buffer === "function") {
           return node_buffer.Buffer.from(src, "base64");
         } else if (typeof atob === "function") {
-          const str2 = atob(src.replace(/[\n\r]/g, ""));
-          const buffer = new Uint8Array(str2.length);
-          for (let i = 0; i < str2.length; ++i)
-            buffer[i] = str2.charCodeAt(i);
+          const str5 = atob(src.replace(/[\n\r]/g, ""));
+          const buffer = new Uint8Array(str5.length);
+          for (let i = 0; i < str5.length; ++i)
+            buffer[i] = str5.charCodeAt(i);
           return buffer;
         } else {
           onError("This environment does not support reading binary tags; either Buffer or atob is required");
@@ -3817,28 +3838,28 @@ var require_binary = __commonJS({
         if (!value)
           return "";
         const buf = value;
-        let str2;
+        let str5;
         if (typeof node_buffer.Buffer === "function") {
-          str2 = buf instanceof node_buffer.Buffer ? buf.toString("base64") : node_buffer.Buffer.from(buf.buffer).toString("base64");
+          str5 = buf instanceof node_buffer.Buffer ? buf.toString("base64") : node_buffer.Buffer.from(buf.buffer).toString("base64");
         } else if (typeof btoa === "function") {
           let s = "";
           for (let i = 0; i < buf.length; ++i)
             s += String.fromCharCode(buf[i]);
-          str2 = btoa(s);
+          str5 = btoa(s);
         } else {
           throw new Error("This environment does not support writing binary tags; either Buffer or btoa is required");
         }
         type ?? (type = Scalar.Scalar.BLOCK_LITERAL);
         if (type !== Scalar.Scalar.QUOTE_DOUBLE) {
           const lineWidth = Math.max(ctx.options.lineWidth - ctx.indent.length, ctx.options.minContentWidth);
-          const n = Math.ceil(str2.length / lineWidth);
+          const n = Math.ceil(str5.length / lineWidth);
           const lines7 = new Array(n);
           for (let i = 0, o = 0; i < n; ++i, o += lineWidth) {
-            lines7[i] = str2.substr(o, lineWidth);
+            lines7[i] = str5.substr(o, lineWidth);
           }
-          str2 = lines7.join(type === Scalar.Scalar.BLOCK_LITERAL ? "\n" : " ");
+          str5 = lines7.join(type === Scalar.Scalar.BLOCK_LITERAL ? "\n" : " ");
         }
-        return stringifyString.stringifyString({ comment, type, value: str2 }, ctx, onComment, onChompKeep);
+        return stringifyString.stringifyString({ comment, type, value: str5 }, ctx, onComment, onChompKeep);
       }
     };
     exports.binary = binary;
@@ -4050,7 +4071,7 @@ var require_float2 = __commonJS({
       default: true,
       tag: "tag:yaml.org,2002:float",
       test: /^(?:[-+]?\.(?:inf|Inf|INF)|\.nan|\.NaN|\.NAN)$/,
-      resolve: /* @__PURE__ */ __name((str2) => str2.slice(-3).toLowerCase() === "nan" ? NaN : str2[0] === "-" ? Number.NEGATIVE_INFINITY : Number.POSITIVE_INFINITY, "resolve"),
+      resolve: /* @__PURE__ */ __name((str5) => str5.slice(-3).toLowerCase() === "nan" ? NaN : str5[0] === "-" ? Number.NEGATIVE_INFINITY : Number.POSITIVE_INFINITY, "resolve"),
       stringify: stringifyNumber.stringifyNumber
     };
     var floatExp = {
@@ -4059,7 +4080,7 @@ var require_float2 = __commonJS({
       tag: "tag:yaml.org,2002:float",
       format: "EXP",
       test: /^[-+]?(?:[0-9][0-9_]*)?(?:\.[0-9_]*)?[eE][-+]?[0-9]+$/,
-      resolve: /* @__PURE__ */ __name((str2) => parseFloat(str2.replace(/_/g, "")), "resolve"),
+      resolve: /* @__PURE__ */ __name((str5) => parseFloat(str5.replace(/_/g, "")), "resolve"),
       stringify(node3) {
         const num2 = Number(node3.value);
         return isFinite(num2) ? num2.toExponential() : stringifyNumber.stringifyNumber(node3);
@@ -4070,11 +4091,11 @@ var require_float2 = __commonJS({
       default: true,
       tag: "tag:yaml.org,2002:float",
       test: /^[-+]?(?:[0-9][0-9_]*)?\.[0-9_]*$/,
-      resolve(str2) {
-        const node3 = new Scalar.Scalar(parseFloat(str2.replace(/_/g, "")));
-        const dot = str2.indexOf(".");
+      resolve(str5) {
+        const node3 = new Scalar.Scalar(parseFloat(str5.replace(/_/g, "")));
+        const dot = str5.indexOf(".");
         if (dot !== -1) {
-          const f = str2.substring(dot + 1).replace(/_/g, "");
+          const f = str5.substring(dot + 1).replace(/_/g, "");
           if (f[f.length - 1] === "0")
             node3.minFractionDigits = f.length;
         }
@@ -4094,35 +4115,35 @@ var require_int2 = __commonJS({
     "use strict";
     var stringifyNumber = require_stringifyNumber();
     var intIdentify = /* @__PURE__ */ __name((value) => typeof value === "bigint" || Number.isInteger(value), "intIdentify");
-    function intResolve(str2, offset, radix, { intAsBigInt }) {
-      const sign = str2[0];
+    function intResolve(str5, offset, radix, { intAsBigInt }) {
+      const sign = str5[0];
       if (sign === "-" || sign === "+")
         offset += 1;
-      str2 = str2.substring(offset).replace(/_/g, "");
+      str5 = str5.substring(offset).replace(/_/g, "");
       if (intAsBigInt) {
         switch (radix) {
           case 2:
-            str2 = `0b${str2}`;
+            str5 = `0b${str5}`;
             break;
           case 8:
-            str2 = `0o${str2}`;
+            str5 = `0o${str5}`;
             break;
           case 16:
-            str2 = `0x${str2}`;
+            str5 = `0x${str5}`;
             break;
         }
-        const n2 = BigInt(str2);
+        const n2 = BigInt(str5);
         return sign === "-" ? BigInt(-1) * n2 : n2;
       }
-      const n = parseInt(str2, radix);
+      const n = parseInt(str5, radix);
       return sign === "-" ? -1 * n : n;
     }
     __name(intResolve, "intResolve");
     function intStringify(node3, radix, prefix) {
       const { value } = node3;
       if (intIdentify(value)) {
-        const str2 = value.toString(radix);
-        return value < 0 ? "-" + prefix + str2.substr(1) : prefix + str2;
+        const str5 = value.toString(radix);
+        return value < 0 ? "-" + prefix + str5.substr(1) : prefix + str5;
       }
       return stringifyNumber.stringifyNumber(node3);
     }
@@ -4133,7 +4154,7 @@ var require_int2 = __commonJS({
       tag: "tag:yaml.org,2002:int",
       format: "BIN",
       test: /^[-+]?0b[0-1_]+$/,
-      resolve: /* @__PURE__ */ __name((str2, _onError, opt) => intResolve(str2, 2, 2, opt), "resolve"),
+      resolve: /* @__PURE__ */ __name((str5, _onError, opt) => intResolve(str5, 2, 2, opt), "resolve"),
       stringify: /* @__PURE__ */ __name((node3) => intStringify(node3, 2, "0b"), "stringify")
     };
     var intOct = {
@@ -4142,7 +4163,7 @@ var require_int2 = __commonJS({
       tag: "tag:yaml.org,2002:int",
       format: "OCT",
       test: /^[-+]?0[0-7_]+$/,
-      resolve: /* @__PURE__ */ __name((str2, _onError, opt) => intResolve(str2, 1, 8, opt), "resolve"),
+      resolve: /* @__PURE__ */ __name((str5, _onError, opt) => intResolve(str5, 1, 8, opt), "resolve"),
       stringify: /* @__PURE__ */ __name((node3) => intStringify(node3, 8, "0"), "stringify")
     };
     var int2 = {
@@ -4150,7 +4171,7 @@ var require_int2 = __commonJS({
       default: true,
       tag: "tag:yaml.org,2002:int",
       test: /^[-+]?[0-9][0-9_]*$/,
-      resolve: /* @__PURE__ */ __name((str2, _onError, opt) => intResolve(str2, 0, 10, opt), "resolve"),
+      resolve: /* @__PURE__ */ __name((str5, _onError, opt) => intResolve(str5, 0, 10, opt), "resolve"),
       stringify: stringifyNumber.stringifyNumber
     };
     var intHex = {
@@ -4159,7 +4180,7 @@ var require_int2 = __commonJS({
       tag: "tag:yaml.org,2002:int",
       format: "HEX",
       test: /^[-+]?0x[0-9a-fA-F_]+$/,
-      resolve: /* @__PURE__ */ __name((str2, _onError, opt) => intResolve(str2, 2, 16, opt), "resolve"),
+      resolve: /* @__PURE__ */ __name((str5, _onError, opt) => intResolve(str5, 2, 16, opt), "resolve"),
       stringify: /* @__PURE__ */ __name((node3) => intStringify(node3, 16, "0x"), "stringify")
     };
     exports.int = int2;
@@ -4266,9 +4287,9 @@ var require_timestamp = __commonJS({
   "node_modules/yaml/dist/schema/yaml-1.1/timestamp.js"(exports) {
     "use strict";
     var stringifyNumber = require_stringifyNumber();
-    function parseSexagesimal(str2, asBigInt) {
-      const sign = str2[0];
-      const parts = sign === "-" || sign === "+" ? str2.substring(1) : str2;
+    function parseSexagesimal(str5, asBigInt) {
+      const sign = str5[0];
+      const parts = sign === "-" || sign === "+" ? str5.substring(1) : str5;
       const num2 = /* @__PURE__ */ __name((n) => asBigInt ? BigInt(n) : Number(n), "num");
       const res = parts.replace(/_/g, "").split(":").reduce((res2, p2) => res2 * num2(60) + num2(p2), num2(0));
       return sign === "-" ? num2(-1) * res : res;
@@ -4307,7 +4328,7 @@ var require_timestamp = __commonJS({
       tag: "tag:yaml.org,2002:int",
       format: "TIME",
       test: /^[-+]?[0-9][0-9_]*(?::[0-5]?[0-9])+$/,
-      resolve: /* @__PURE__ */ __name((str2, _onError, { intAsBigInt }) => parseSexagesimal(str2, intAsBigInt), "resolve"),
+      resolve: /* @__PURE__ */ __name((str5, _onError, { intAsBigInt }) => parseSexagesimal(str5, intAsBigInt), "resolve"),
       stringify: stringifySexagesimal
     };
     var floatTime = {
@@ -4316,7 +4337,7 @@ var require_timestamp = __commonJS({
       tag: "tag:yaml.org,2002:float",
       format: "TIME",
       test: /^[-+]?[0-9][0-9_]*(?::[0-5]?[0-9])+\.[0-9_]*$/,
-      resolve: /* @__PURE__ */ __name((str2) => parseSexagesimal(str2, false), "resolve"),
+      resolve: /* @__PURE__ */ __name((str5) => parseSexagesimal(str5, false), "resolve"),
       stringify: stringifySexagesimal
     };
     var timestamp = {
@@ -4327,8 +4348,8 @@ var require_timestamp = __commonJS({
       // may be omitted altogether, resulting in a date format. In such a case, the time part is
       // assumed to be 00:00:00Z (start of day, UTC).
       test: RegExp("^([0-9]{4})-([0-9]{1,2})-([0-9]{1,2})(?:(?:t|T|[ \\t]+)([0-9]{1,2}):([0-9]{1,2}):([0-9]{1,2}(\\.[0-9]+)?)(?:[ \\t]*(Z|[-+][012]?[0-9](?::[0-9]{2})?))?)?$"),
-      resolve(str2) {
-        const match = str2.match(timestamp.test);
+      resolve(str5) {
+        const match = str5.match(timestamp.test);
         if (!match)
           throw new Error("!!timestamp expects a date, starting with yyyy-mm-dd");
         const [, year, month, day, hour, minute, second] = match.map(Number);
@@ -4363,7 +4384,7 @@ var require_schema3 = __commonJS({
     var bool = require_bool2();
     var float = require_float2();
     var int2 = require_int2();
-    var merge2 = require_merge();
+    var merge3 = require_merge();
     var omap = require_omap();
     var pairs = require_pairs();
     var set2 = require_set();
@@ -4383,7 +4404,7 @@ var require_schema3 = __commonJS({
       float.floatExp,
       float.float,
       binary.binary,
-      merge2.merge,
+      merge3.merge,
       omap.omap,
       pairs.pairs,
       set2.set,
@@ -4409,7 +4430,7 @@ var require_tags = __commonJS({
     var schema = require_schema();
     var schema$1 = require_schema2();
     var binary = require_binary();
-    var merge2 = require_merge();
+    var merge3 = require_merge();
     var omap = require_omap();
     var pairs = require_pairs();
     var schema$2 = require_schema3();
@@ -4434,7 +4455,7 @@ var require_tags = __commonJS({
       intOct: int2.intOct,
       intTime: timestamp.intTime,
       map: map2.map,
-      merge: merge2.merge,
+      merge: merge3.merge,
       null: _null4.nullTag,
       omap: omap.omap,
       pairs: pairs.pairs,
@@ -4444,7 +4465,7 @@ var require_tags = __commonJS({
     };
     var coreKnownTags = {
       "tag:yaml.org,2002:binary": binary.binary,
-      "tag:yaml.org,2002:merge": merge2.merge,
+      "tag:yaml.org,2002:merge": merge3.merge,
       "tag:yaml.org,2002:omap": omap.omap,
       "tag:yaml.org,2002:pairs": pairs.pairs,
       "tag:yaml.org,2002:set": set2.set,
@@ -4453,7 +4474,7 @@ var require_tags = __commonJS({
     function getTags(customTags, schemaName, addMergeTag) {
       const schemaTags = schemas.get(schemaName);
       if (schemaTags && !customTags) {
-        return addMergeTag && !schemaTags.includes(merge2.merge) ? schemaTags.concat(merge2.merge) : schemaTags.slice();
+        return addMergeTag && !schemaTags.includes(merge3.merge) ? schemaTags.concat(merge3.merge) : schemaTags.slice();
       }
       let tags = schemaTags;
       if (!tags) {
@@ -4471,7 +4492,7 @@ var require_tags = __commonJS({
         tags = customTags(tags.slice());
       }
       if (addMergeTag)
-        tags = tags.concat(merge2.merge);
+        tags = tags.concat(merge3.merge);
       return tags.reduce((tags2, tag) => {
         const tagObj = typeof tag === "string" ? tagsByName[tag] : tag;
         if (!tagObj) {
@@ -4504,11 +4525,11 @@ var require_Schema = __commonJS({
       static {
         __name(this, "Schema");
       }
-      constructor({ compat, customTags, merge: merge2, resolveKnownTags, schema, sortMapEntries, toStringDefaults }) {
+      constructor({ compat, customTags, merge: merge3, resolveKnownTags, schema, sortMapEntries, toStringDefaults }) {
         this.compat = Array.isArray(compat) ? tags.getTags(compat, "compat") : compat ? tags.getTags(null, compat) : null;
         this.name = typeof schema === "string" && schema || "core";
         this.knownTags = resolveKnownTags ? tags.coreKnownTags : {};
-        this.tags = tags.getTags(customTags, this.name, merge2);
+        this.tags = tags.getTags(customTags, this.name, merge3);
         this.toStringOptions = toStringDefaults ?? null;
         Object.defineProperty(this, identity.MAP, { value: map2.map });
         Object.defineProperty(this, identity.SCALAR, { value: string4.string });
@@ -5679,13 +5700,13 @@ var require_resolve_block_scalar = __commonJS({
   "node_modules/yaml/dist/compose/resolve-block-scalar.js"(exports) {
     "use strict";
     var Scalar = require_Scalar();
-    function resolveBlockScalar(ctx, scalar2, onError) {
-      const start2 = scalar2.offset;
-      const header2 = parseBlockScalarHeader(scalar2, ctx.options.strict, onError);
+    function resolveBlockScalar(ctx, scalar3, onError) {
+      const start2 = scalar3.offset;
+      const header2 = parseBlockScalarHeader(scalar3, ctx.options.strict, onError);
       if (!header2)
         return { value: "", type: null, comment: "", range: [start2, start2, start2] };
       const type = header2.mode === ">" ? Scalar.Scalar.BLOCK_FOLDED : Scalar.Scalar.BLOCK_LITERAL;
-      const lines7 = scalar2.source ? splitLines(scalar2.source) : [];
+      const lines7 = scalar3.source ? splitLines(scalar3.source) : [];
       let chompStart = lines7.length;
       for (let i = lines7.length - 1; i >= 0; --i) {
         const content = lines7[i][1];
@@ -5697,12 +5718,12 @@ var require_resolve_block_scalar = __commonJS({
       if (chompStart === 0) {
         const value2 = header2.chomp === "+" && lines7.length > 0 ? "\n".repeat(Math.max(1, lines7.length - 1)) : "";
         let end3 = start2 + header2.length;
-        if (scalar2.source)
-          end3 += scalar2.source.length;
+        if (scalar3.source)
+          end3 += scalar3.source.length;
         return { value: value2, type, comment: header2.comment, range: [start2, end3, end3] };
       }
-      let trimIndent = scalar2.indent + header2.indent;
-      let offset = scalar2.offset + header2.length;
+      let trimIndent = scalar3.indent + header2.indent;
+      let offset = scalar3.offset + header2.length;
       let contentStart = 0;
       for (let i = 0; i < chompStart; ++i) {
         const [indent, content] = lines7[i];
@@ -5780,7 +5801,7 @@ var require_resolve_block_scalar = __commonJS({
         default:
           value += "\n";
       }
-      const end2 = start2 + header2.length + scalar2.source.length;
+      const end2 = start2 + header2.length + scalar3.source.length;
       return { value, type, comment: header2.comment, range: [start2, end2, end2] };
     }
     __name(resolveBlockScalar, "resolveBlockScalar");
@@ -5866,8 +5887,8 @@ var require_resolve_flow_scalar = __commonJS({
     "use strict";
     var Scalar = require_Scalar();
     var resolveEnd = require_resolve_end();
-    function resolveFlowScalar(scalar2, strict, onError) {
-      const { offset, type, source, end: end2 } = scalar2;
+    function resolveFlowScalar(scalar3, strict, onError) {
+      const { offset, type, source, end: end2 } = scalar3;
       let _type;
       let value;
       const _onError = /* @__PURE__ */ __name((rel, code, msg) => onError(offset + rel, code, msg), "_onError");
@@ -5886,7 +5907,7 @@ var require_resolve_flow_scalar = __commonJS({
           break;
         /* istanbul ignore next should not happen */
         default:
-          onError(scalar2, "UNEXPECTED_TOKEN", `Expected a flow scalar value, but found: ${type}`);
+          onError(scalar3, "UNEXPECTED_TOKEN", `Expected a flow scalar value, but found: ${type}`);
           return {
             value: "",
             type: null,
@@ -6108,26 +6129,26 @@ var require_compose_scalar = __commonJS({
         tag = findScalarTagByTest(ctx, value, token, onError);
       else
         tag = ctx.schema[identity.SCALAR];
-      let scalar2;
+      let scalar3;
       try {
         const res = tag.resolve(value, (msg) => onError(tagToken ?? token, "TAG_RESOLVE_FAILED", msg), ctx.options);
-        scalar2 = identity.isScalar(res) ? res : new Scalar.Scalar(res);
+        scalar3 = identity.isScalar(res) ? res : new Scalar.Scalar(res);
       } catch (error62) {
         const msg = error62 instanceof Error ? error62.message : String(error62);
         onError(tagToken ?? token, "TAG_RESOLVE_FAILED", msg);
-        scalar2 = new Scalar.Scalar(value);
+        scalar3 = new Scalar.Scalar(value);
       }
-      scalar2.range = range2;
-      scalar2.source = value;
+      scalar3.range = range2;
+      scalar3.source = value;
       if (type)
-        scalar2.type = type;
+        scalar3.type = type;
       if (tagName)
-        scalar2.tag = tagName;
+        scalar3.tag = tagName;
       if (tag.format)
-        scalar2.format = tag.format;
+        scalar3.format = tag.format;
       if (comment)
-        scalar2.comment = comment;
-      return scalar2;
+        scalar3.comment = comment;
+      return scalar3;
     }
     __name(composeScalar, "composeScalar");
     function findScalarTagByName(schema, value, tagName, tagToken, onError) {
@@ -7625,16 +7646,16 @@ var require_parser = __commonJS({
     var node_process = __require("node:process");
     var cst = require_cst();
     var lexer = require_lexer();
-    function includesToken(list3, type) {
-      for (let i = 0; i < list3.length; ++i)
-        if (list3[i].type === type)
+    function includesToken(list5, type) {
+      for (let i = 0; i < list5.length; ++i)
+        if (list5[i].type === type)
           return true;
       return false;
     }
     __name(includesToken, "includesToken");
-    function findNonEmptyIndex(list3) {
-      for (let i = 0; i < list3.length; ++i) {
-        switch (list3[i].type) {
+    function findNonEmptyIndex(list5) {
+      for (let i = 0; i < list5.length; ++i) {
+        switch (list5[i].type) {
           case "space":
           case "comment":
           case "newline":
@@ -7997,37 +8018,37 @@ var require_parser = __commonJS({
           };
         }
       }
-      *scalar(scalar2) {
+      *scalar(scalar3) {
         if (this.type === "map-value-ind") {
           const prev = getPrevProps(this.peek(2));
           const start2 = getFirstKeyStartProps(prev);
           let sep;
-          if (scalar2.end) {
-            sep = scalar2.end;
+          if (scalar3.end) {
+            sep = scalar3.end;
             sep.push(this.sourceToken);
-            delete scalar2.end;
+            delete scalar3.end;
           } else
             sep = [this.sourceToken];
           const map2 = {
             type: "block-map",
-            offset: scalar2.offset,
-            indent: scalar2.indent,
-            items: [{ start: start2, key: scalar2, sep }]
+            offset: scalar3.offset,
+            indent: scalar3.indent,
+            items: [{ start: start2, key: scalar3, sep }]
           };
           this.onKeyLine = true;
           this.stack[this.stack.length - 1] = map2;
         } else
-          yield* this.lineEnd(scalar2);
+          yield* this.lineEnd(scalar3);
       }
-      *blockScalar(scalar2) {
+      *blockScalar(scalar3) {
         switch (this.type) {
           case "space":
           case "comment":
           case "newline":
-            scalar2.props.push(this.sourceToken);
+            scalar3.props.push(this.sourceToken);
             return;
           case "scalar":
-            scalar2.source = this.source;
+            scalar3.source = this.source;
             this.atNewLine = true;
             this.indent = 0;
             if (this.onNewLine) {
@@ -8554,7 +8575,7 @@ var require_public_api = __commonJS({
       return doc;
     }
     __name(parseDocument, "parseDocument");
-    function parse7(src, reviver, options) {
+    function parse9(src, reviver, options) {
       let _reviver = void 0;
       if (typeof reviver === "function") {
         _reviver = reviver;
@@ -8573,7 +8594,7 @@ var require_public_api = __commonJS({
       }
       return doc.toJS(Object.assign({ reviver: _reviver }, options));
     }
-    __name(parse7, "parse");
+    __name(parse9, "parse");
     function stringify(value, replacer, options) {
       let _replacer = null;
       if (typeof replacer === "function" || Array.isArray(replacer)) {
@@ -8597,7 +8618,7 @@ var require_public_api = __commonJS({
       return new Document.Document(value, _replacer, options).toString(options);
     }
     __name(stringify, "stringify");
-    exports.parse = parse7;
+    exports.parse = parse9;
     exports.parseAllDocuments = parseAllDocuments;
     exports.parseDocument = parseDocument;
     exports.stringify = stringify;
@@ -8706,7 +8727,7 @@ __export(util_exports, {
   joinValues: () => joinValues,
   jsonStringifyReplacer: () => jsonStringifyReplacer,
   members: () => members,
-  merge: () => merge,
+  merge: () => merge2,
   mergeDefs: () => mergeDefs,
   normalizeParams: () => normalizeParams,
   nullish: () => nullish,
@@ -8806,8 +8827,8 @@ function defineLazy(object2, key2, getter) {
     configurable: true
   });
 }
-function objectClone(obj) {
-  return Object.create(Object.getPrototypeOf(obj), Object.getOwnPropertyDescriptors(obj));
+function objectClone(obj3) {
+  return Object.create(Object.getPrototypeOf(obj3), Object.getOwnPropertyDescriptors(obj3));
 }
 function assignProp(target, prop, value) {
   Object.defineProperty(target, prop, {
@@ -8878,10 +8899,10 @@ function mergeDefs(...defs) {
 function cloneDef(schema) {
   return mergeDefs(schema._zod.def);
 }
-function getElementAtPath(obj, path) {
+function getElementAtPath(obj3, path) {
   if (!path)
-    return obj;
-  return path.reduce((acc, key2) => acc?.[key2], obj);
+    return obj3;
+  return path.reduce((acc, key2) => acc?.[key2], obj3);
 }
 function promiseAllObject(promisesObj) {
   const keys = Object.keys(promisesObj);
@@ -8896,14 +8917,14 @@ function promiseAllObject(promisesObj) {
 }
 function randomString(length = 10) {
   const chars = "abcdefghijklmnopqrstuvwxyz";
-  let str2 = "";
+  let str5 = "";
   for (let i = 0; i < length; i++) {
-    str2 += chars[Math.floor(Math.random() * chars.length)];
+    str5 += chars[Math.floor(Math.random() * chars.length)];
   }
-  return str2;
+  return str5;
 }
-function esc(str2) {
-  return JSON.stringify(str2);
+function esc(str5) {
+  return JSON.stringify(str5);
 }
 function slugify(input2) {
   return input2.toLowerCase().trim().replace(/[^\w\s-]/g, "").replace(/[\s_-]+/g, "-").replace(/^-+|-+$/g, "");
@@ -8947,8 +8968,8 @@ function numKeys(data) {
   }
   return keyCount;
 }
-function escapeRegex(str2) {
-  return str2.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+function escapeRegex(str5) {
+  return str5.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 function clone(inst, def, params) {
   const cl = new inst._zod.constr(def ?? inst._zod.def);
@@ -9080,7 +9101,7 @@ function safeExtend(schema, shape3) {
   }
   return clone(schema, mergeDefs(schema._zod.def, { shape: extended(schema, shape3) }));
 }
-function merge(a, b) {
+function merge2(a, b) {
   if (!b?._zod?.def) {
     throw new Error("Invalid input to merge: expected an object schema. To merge a plain shape, use `.extend()`.");
   }
@@ -9202,13 +9223,13 @@ function getSizableOrigin(input2) {
     return "file";
   return "unknown";
 }
-function codePointLength(str2) {
-  const units = str2.length;
-  if (!highSurrogate.test(str2))
+function codePointLength(str5) {
+  const units = str5.length;
+  if (!highSurrogate.test(str5))
     return units;
   let count = units;
   for (let i = 0; i < units - 1; i++) {
-    if ((str2.charCodeAt(i) & 64512) === 55296 && (str2.charCodeAt(i + 1) & 64512) === 56320) {
+    if ((str5.charCodeAt(i) & 64512) === 55296 && (str5.charCodeAt(i + 1) & 64512) === 56320) {
       count--;
       i++;
     }
@@ -9235,9 +9256,9 @@ function parsedType(data) {
       if (Array.isArray(data)) {
         return "array";
       }
-      const obj = data;
-      if (obj && Object.getPrototypeOf(obj) !== Object.prototype && "constructor" in obj && obj.constructor) {
-        return obj.constructor.name;
+      const obj3 = data;
+      if (obj3 && Object.getPrototypeOf(obj3) !== Object.prototype && "constructor" in obj3 && obj3.constructor) {
+        return obj3.constructor.name;
       }
     }
   }
@@ -9255,8 +9276,8 @@ function issue(...args) {
   }
   return { ...iss };
 }
-function cleanEnum(obj) {
-  return Object.entries(obj).filter(([k, _]) => {
+function cleanEnum(obj3) {
+  return Object.entries(obj3).filter(([k, _]) => {
     return Number.isNaN(Number.parseInt(k, 10));
   }).map((el) => el[1]);
 }
@@ -9548,7 +9569,7 @@ var init_util = __esm({
     __name(extend, "extend");
     __name(extended, "extended");
     __name(safeExtend, "safeExtend");
-    __name(merge, "merge");
+    __name(merge2, "merge");
     __name(partial, "partial");
     __name(required, "required");
     __name(aborted, "aborted");
@@ -9750,24 +9771,24 @@ function _getMessage() {
 function _setMessage(value) {
   this._zod.message = value;
 }
-function node(obj, key2, make) {
-  if (!Object.prototype.hasOwnProperty.call(obj, key2)) {
+function node(obj3, key2, make) {
+  if (!Object.prototype.hasOwnProperty.call(obj3, key2)) {
     if (key2 === "__proto__") {
-      Object.defineProperty(obj, key2, { value: make(), writable: true, enumerable: true, configurable: true });
+      Object.defineProperty(obj3, key2, { value: make(), writable: true, enumerable: true, configurable: true });
     } else {
-      obj[key2] = make();
+      obj3[key2] = make();
     }
   }
-  return obj[key2];
+  return obj3[key2];
 }
 function flattenError(error62, mapper = (issue2) => issue2.message) {
   const fieldErrors = {};
   const formErrors = [];
-  for (const sub of error62.issues) {
-    if (sub.path.length > 0) {
-      node(fieldErrors, sub.path[0], () => []).push(mapper(sub));
+  for (const sub2 of error62.issues) {
+    if (sub2.path.length > 0) {
+      node(fieldErrors, sub2.path[0], () => []).push(mapper(sub2));
     } else {
-      formErrors.push(mapper(sub));
+      formErrors.push(mapper(sub2));
     }
   }
   return { formErrors, fieldErrors };
@@ -9986,7 +10007,7 @@ function validateFallback(schema, value, _ctx) {
   }
   return result.issues.length === 0;
 }
-var _parse, parse, _parseAsync, parseAsync, _safeParse, safeParse, _safeParseAsync, safeParseAsync, COMPILE_INVALID, COMPILE_FALLBACK, validate, validateAsync, _encode, encode, _decode, decode, _encodeAsync, encodeAsync, _decodeAsync, decodeAsync, _safeEncode, safeEncode, _safeDecode, safeDecode, _safeEncodeAsync, safeEncodeAsync, _safeDecodeAsync, safeDecodeAsync;
+var _parse, parse2, _parseAsync, parseAsync, _safeParse, safeParse, _safeParseAsync, safeParseAsync, COMPILE_INVALID, COMPILE_FALLBACK, validate, validateAsync, _encode, encode, _decode, decode, _encodeAsync, encodeAsync, _decodeAsync, decodeAsync, _safeEncode, safeEncode, _safeDecode, safeDecode, _safeEncodeAsync, safeEncodeAsync, _safeDecodeAsync, safeDecodeAsync;
 var init_parse = __esm({
   "node_modules/zod/v4/core/parse.js"() {
     init_core();
@@ -10009,7 +10030,7 @@ var init_parse = __esm({
       }, "fn");
       return fn;
     }, "_parse");
-    parse = /* @__PURE__ */ _parse($ZodRealError);
+    parse2 = /* @__PURE__ */ _parse($ZodRealError);
     _parseAsync = /* @__PURE__ */ __name((_Err) => {
       const fn = /* @__PURE__ */ __name(async (schema, value, _ctx, params) => {
         const ctx = _ctx ? { ..._ctx, async: true } : { async: true };
@@ -10065,18 +10086,18 @@ var init_parse = __esm({
       return result.issues.length === 0;
     }, "validateAsync");
     _encode = /* @__PURE__ */ __name((_Err) => {
-      const parse7 = _parse(_Err);
+      const parse9 = _parse(_Err);
       const fn = /* @__PURE__ */ __name((schema, value, _ctx, _params) => {
         const ctx = _ctx ? { ..._ctx, direction: "backward" } : { direction: "backward" };
-        return parse7(schema, value, ctx, finalizeParams(fn, _params));
+        return parse9(schema, value, ctx, finalizeParams(fn, _params));
       }, "fn");
       return fn;
     }, "_encode");
     encode = /* @__PURE__ */ _encode($ZodRealError);
     _decode = /* @__PURE__ */ __name((_Err) => {
-      const parse7 = _parse(_Err);
+      const parse9 = _parse(_Err);
       const fn = /* @__PURE__ */ __name((schema, value, _ctx, _params) => {
-        return parse7(schema, value, _ctx, finalizeParams(fn, _params));
+        return parse9(schema, value, _ctx, finalizeParams(fn, _params));
       }, "fn");
       return fn;
     }, "_decode");
@@ -10396,12 +10417,12 @@ var init_checks = __esm({
     $ZodCheckNumberFormat = /* @__PURE__ */ $constructor("$ZodCheckNumberFormat", (inst, def) => {
       $ZodCheck.init(inst, def);
       def.format = def.format || "float64";
-      const isInt = def.format?.includes("int");
-      const origin = isInt ? "int" : "number";
+      const isInt2 = def.format?.includes("int");
+      const origin = isInt2 ? "int" : "number";
       const [minimum, maximum] = NUMBER_FORMAT_RANGES[def.format];
       inst._zod.check = (payload) => {
         const input2 = payload.value;
-        if (isInt) {
+        if (isInt2) {
           if (!Number.isInteger(input2)) {
             payload.issues.push({
               expected: origin,
@@ -10957,13 +10978,13 @@ function isValidBase64URL(data) {
 function isLuhnAlgo(digits) {
   let length = digits.length;
   let bit = 1;
-  let sum2 = 0;
+  let sum3 = 0;
   while (length) {
     const value = digits.charCodeAt(--length) - 48;
     bit ^= 1;
-    sum2 += bit ? [0, 2, 4, 6, 8, 1, 3, 5, 7, 9][value] : value;
+    sum3 += bit ? [0, 2, 4, 6, 8, 1, 3, 5, 7, 9][value] : value;
   }
-  return sum2 % 10 === 0;
+  return sum3 % 10 === 0;
 }
 function isValidCreditCard(input2) {
   if (!creditCard.test(input2))
@@ -11013,7 +11034,7 @@ function capSize(inst, size) {
   if (!caps.length)
     return;
   const cap = Math.min(...caps.map((c) => c[0]));
-  const parse7 = inst._zod.parse;
+  const parse9 = inst._zod.parse;
   inst._zod.parse = (payload, ctx) => {
     const n = size(payload.value);
     if (n > cap && !ctx?.skipChecks && ctx?.direction !== "backward") {
@@ -11027,7 +11048,7 @@ function capSize(inst, size) {
         }
       }
     }
-    return parse7(payload, ctx);
+    return parse9(payload, ctx);
   };
 }
 function handleArrayResult(result, final, index) {
@@ -11157,16 +11178,16 @@ function handleUnionResults(results, final, inst, ctx) {
   return final;
 }
 function handleExclusiveUnionResults(results, final, inst, ctx) {
-  const matches = [];
+  const matches2 = [];
   for (let i = 0; i < results.length; i++) {
     if (results[i].issues.length === 0)
-      matches.push(i);
+      matches2.push(i);
   }
-  if (matches.length === 1) {
-    final.value = results[matches[0]].value;
+  if (matches2.length === 1) {
+    final.value = results[matches2[0]].value;
     return final;
   }
-  if (matches.length === 0) {
+  if (matches2.length === 0) {
     final.issues.push({
       code: "invalid_union",
       input: final.value,
@@ -11180,7 +11201,7 @@ function handleExclusiveUnionResults(results, final, inst, ctx) {
       inst,
       errors: [],
       inclusive: false,
-      matches
+      matches: matches2
     });
   }
   return final;
@@ -11470,14 +11491,14 @@ function handleReadonlyResult(payload) {
 function leafPattern(schema) {
   const def = schema._zod.def;
   let pattern = def.pattern;
-  let isInt = !!def.format?.includes("int");
+  let isInt2 = !!def.format?.includes("int");
   let minimum;
   let maximum;
   for (const ch of def.checks ?? []) {
     const d = ch._zod.def;
     if (d.pattern)
       pattern = d.pattern;
-    isInt || (isInt = !!d.format?.includes("int"));
+    isInt2 || (isInt2 = !!d.format?.includes("int"));
     const lo = d.minimum ?? d.length;
     const hi = d.maximum ?? d.length;
     if (lo !== void 0 && (minimum === void 0 || lo > minimum))
@@ -11492,7 +11513,7 @@ function leafPattern(schema) {
   if (minimum !== void 0 || maximum !== void 0)
     return string({ minimum, maximum }).source;
   const own2 = schema._zod.pattern;
-  return (isInt && own2 === number ? integer : own2)?.source;
+  return (isInt2 && own2 === number ? integer : own2)?.source;
 }
 function partPattern(schema) {
   const def = schema._zod.def;
@@ -13192,17 +13213,17 @@ var init_schemas = __esm({
     $ZodTemplateLiteral = /* @__PURE__ */ $constructor("$ZodTemplateLiteral", (inst, def) => {
       $ZodType.init(inst, def);
       const regexParts = [];
-      for (const part of def.parts) {
-        if (typeof part === "object" && part !== null) {
-          const source = partPattern(part);
+      for (const part2 of def.parts) {
+        if (typeof part2 === "object" && part2 !== null) {
+          const source = partPattern(part2);
           if (!source) {
-            throw new Error(`Invalid template literal part, no pattern found: ${[...part._zod.traits].shift()}`);
+            throw new Error(`Invalid template literal part, no pattern found: ${[...part2._zod.traits].shift()}`);
           }
           regexParts.push(cleanRegex(source));
-        } else if (part === null || primitiveTypes.has(typeof part)) {
-          regexParts.push(escapeRegex(`${part}`));
+        } else if (part2 === null || primitiveTypes.has(typeof part2)) {
+          regexParts.push(escapeRegex(`${part2}`));
         } else {
-          throw new Error(`Invalid template literal part: ${part}`);
+          throw new Error(`Invalid template literal part: ${part2}`);
         }
       }
       inst._zod.pattern = new RegExp(`^${regexParts.join("")}$`);
@@ -13239,10 +13260,10 @@ var init_schemas = __esm({
           throw new Error("implement() must be called with a function");
         }
         return Object.defineProperty(function(...args) {
-          const parsedArgs = inst._def.input ? parse(inst._def.input, args) : args;
+          const parsedArgs = inst._def.input ? parse2(inst._def.input, args) : args;
           const result = Reflect.apply(func, this, parsedArgs);
           if (inst._def.output) {
-            return parse(inst._def.output, result);
+            return parse2(inst._def.output, result);
           }
           return result;
         }, "_zod", { value: inst._zod, enumerable: false });
@@ -13384,7 +13405,7 @@ function isRecursive(inst, stack, resolve2) {
     }
     return answer2;
   }, "shape");
-  const merge2 = /* @__PURE__ */ __name((answer2) => {
+  const merge3 = /* @__PURE__ */ __name((answer2) => {
     if (answer2 > result)
       result = answer2;
   }, "merge");
@@ -13393,7 +13414,7 @@ function isRecursive(inst, stack, resolve2) {
   switch (kind) {
     case "object": {
       const raw = rawShape(def);
-      merge2(raw ? shape3(raw, true) : ASSUMED);
+      merge3(raw ? shape3(raw, true) : ASSUMED);
       check4(def.catchall);
       break;
     }
@@ -13443,7 +13464,7 @@ function isRecursive(inst, stack, resolve2) {
     // `$ZodLazy` caches its inner on the def, so a resolved edge is followed exactly
     case "lazy": {
       const inner = def._cachedInner ?? (resolve2 ? inst._zod.innerType : void 0);
-      merge2(inner ? isRecursive(inner, stack, false) : ASSUMED);
+      merge3(inner ? isRecursive(inner, stack, false) : ASSUMED);
       break;
     }
     // a leaf by choice: `parts` are regex fragments, not data positions
@@ -24975,11 +24996,11 @@ function foldObjects(members2) {
         continue;
       const parts = [];
       for (const other of objects) {
-        const part = other.properties?.[key2] ?? undeclaredConstraint(other);
-        if (part === null || part === void 0)
+        const part2 = other.properties?.[key2] ?? undeclaredConstraint(other);
+        if (part2 === null || part2 === void 0)
           continue;
-        if (!parts.some((seen) => JSON.stringify(seen) === JSON.stringify(part)))
-          parts.push(part);
+        if (!parts.some((seen) => JSON.stringify(seen) === JSON.stringify(part2)))
+          parts.push(part2);
       }
       const merged2 = parts.length === 1 ? parts[0] : foldObjects(parts) ?? { allOf: parts };
       assignProp(properties, key2, merged2);
@@ -25283,8 +25304,8 @@ var init_to_json_schema = __esm({
 function aggregateChecks(schema) {
   const agg = {};
   const def = schema._zod.def;
-  const list3 = schema._zod.traits.has("$ZodCheck") ? [schema, ...def.checks ?? []] : def.checks ?? [];
-  for (const ch of list3)
+  const list5 = schema._zod.traits.has("$ZodCheck") ? [schema, ...def.checks ?? []] : def.checks ?? [];
+  for (const ch of list5)
     contributors[ch._zod.def.check]?.(agg, ch._zod.def);
   const bag = schema._zod.bag;
   if (bag.minimum !== void 0)
@@ -25542,8 +25563,8 @@ var init_json_schema_processors = __esm({
     }, "stringProcessor");
     numberProcessor = /* @__PURE__ */ __name((schema, ctx, _json, params) => {
       const json2 = _json;
-      const { minimum, maximum, multipleOf, exclusiveMaximum, exclusiveMinimum, isInt } = aggregateChecks(schema);
-      json2.type = isInt ? "integer" : "number";
+      const { minimum, maximum, multipleOf, exclusiveMaximum, exclusiveMinimum, isInt: isInt2 } = aggregateChecks(schema);
+      json2.type = isInt2 ? "integer" : "number";
       const exMin = typeof exclusiveMinimum === "number" && exclusiveMinimum >= (minimum ?? Number.NEGATIVE_INFINITY);
       const exMax = typeof exclusiveMaximum === "number" && exclusiveMaximum <= (maximum ?? Number.POSITIVE_INFINITY);
       const legacy = ctx.target === "draft-04" || ctx.target === "openapi-3.0";
@@ -25889,13 +25910,13 @@ var init_json_schema_processors = __esm({
             ...params,
             path: [...params.path, "propertyNames"]
           });
-          let pending2 = pendingRecords.get(ctx);
-          if (!pending2) {
-            pending2 = [];
-            pendingRecords.set(ctx, pending2);
+          let pending3 = pendingRecords.get(ctx);
+          if (!pending3) {
+            pending3 = [];
+            pendingRecords.set(ctx, pending3);
             ctx.deferred.push(() => rewriteKeyNames(ctx));
           }
-          pending2.push(schema);
+          pending3.push(schema);
         }
         json2.additionalProperties = processSchema(def.valueType, ctx, {
           ...params,
@@ -26424,7 +26445,7 @@ __export(core_exports2, {
   memoizer: () => memoizer,
   mergeValues: () => mergeValues,
   meta: () => meta,
-  parse: () => parse,
+  parse: () => parse2,
   parseAsync: () => parseAsync,
   parseURLObject: () => parseURLObject,
   prettifyError: () => prettifyError,
@@ -26573,13 +26594,13 @@ var init_errors3 = __esm({
 });
 
 // node_modules/zod/v4/classic/parse.js
-var parse2, parseAsync2, safeParse2, safeParseAsync2, encode2, decode2, encodeAsync2, decodeAsync2, safeEncode2, safeDecode2, safeEncodeAsync2, safeDecodeAsync2;
+var parse3, parseAsync2, safeParse2, safeParseAsync2, encode2, decode2, encodeAsync2, decodeAsync2, safeEncode2, safeDecode2, safeEncodeAsync2, safeDecodeAsync2;
 var init_parse2 = __esm({
   "node_modules/zod/v4/classic/parse.js"() {
     init_core2();
     init_errors3();
     init_core2();
-    parse2 = /* @__PURE__ */ _parse(ZodRealError);
+    parse3 = /* @__PURE__ */ _parse(ZodRealError);
     parseAsync2 = /* @__PURE__ */ _parseAsync(ZodRealError);
     safeParse2 = /* @__PURE__ */ _safeParse(ZodRealError);
     safeParseAsync2 = /* @__PURE__ */ _safeParseAsync(ZodRealError);
@@ -27394,7 +27415,7 @@ var init_schemas2 = __esm({
         util_exports.own(this, "~standard", value);
       },
       parse: /* @__PURE__ */ __name(function _parse2(data, params) {
-        return parse2(this, data, params, { callee: _parse2 });
+        return parse3(this, data, params, { callee: _parse2 });
       }, "_parse"),
       parseAsync: /* @__PURE__ */ __name(async function _parseAsync2(data, params) {
         return await parseAsync2(this, data, params, { callee: _parseAsync2 });
@@ -27758,8 +27779,8 @@ var init_schemas2 = __esm({
           return Math.min(maximum ?? Number.POSITIVE_INFINITY, exclusiveMaximum ?? Number.POSITIVE_INFINITY);
         }, "maxValue"),
         isInt: /* @__PURE__ */ __name((inst) => {
-          const { isInt, multipleOf } = aggregateChecks(inst);
-          return !!isInt || !!multipleOf?.some(Number.isSafeInteger);
+          const { isInt: isInt2, multipleOf } = aggregateChecks(inst);
+          return !!isInt2 || !!multipleOf?.some(Number.isSafeInteger);
         }, "isInt"),
         format: /* @__PURE__ */ __name((inst) => aggregateChecks(inst).format ?? null, "format")
       }, {
@@ -28547,12 +28568,12 @@ function containsRef(value) {
     return value.some(containsRef);
   if (typeof value.$ref === "string")
     return true;
-  return Object.entries(value).some(([key2, sub]) => {
+  return Object.entries(value).some(([key2, sub2]) => {
     if (SCHEMA_KEYWORDS.has(key2))
-      return containsRef(sub);
-    if (!SCHEMA_MAP_KEYWORDS.has(key2) || typeof sub !== "object" || sub === null)
+      return containsRef(sub2);
+    if (!SCHEMA_MAP_KEYWORDS.has(key2) || typeof sub2 !== "object" || sub2 === null)
       return false;
-    return Object.values(sub).some(containsRef);
+    return Object.values(sub2).some(containsRef);
   });
 }
 function plural(n) {
@@ -28586,20 +28607,20 @@ function checkArrayGuards(arraySchema, guards) {
     if (guards.containsSchema) {
       const minContains = guards.minContains ?? 1;
       const ceiling = guards.maxContains !== void 0 ? guards.maxContains + 1 : Number.POSITIVE_INFINITY;
-      let matches = 0;
+      let matches2 = 0;
       for (const item2 of items) {
-        if (guards.containsSchema.safeParse(item2).success && ++matches >= ceiling)
+        if (guards.containsSchema.safeParse(item2).success && ++matches2 >= ceiling)
           break;
       }
-      if (matches < minContains) {
+      if (matches2 < minContains) {
         payload.issues.push({
           code: "custom",
-          message: `Array must contain at least ${minContains} matching ${plural(minContains)}; found ${matches}`,
+          message: `Array must contain at least ${minContains} matching ${plural(minContains)}; found ${matches2}`,
           input: items,
           continue: true
         });
       }
-      if (guards.maxContains !== void 0 && matches > guards.maxContains) {
+      if (guards.maxContains !== void 0 && matches2 > guards.maxContains) {
         payload.issues.push({
           code: "custom",
           message: `Array must contain at most ${guards.maxContains} matching ${plural(guards.maxContains)}`,
@@ -29633,7 +29654,7 @@ __export(external_exports, {
   optional: () => optional,
   output: () => output,
   overwrite: () => _overwrite,
-  parse: () => parse2,
+  parse: () => parse3,
   parseAsync: () => parseAsync2,
   partialRecord: () => partialRecord,
   pipe: () => pipe,
@@ -30094,8 +30115,8 @@ function findIn(name, env, probe2, accept) {
 }
 __name(findIn, "findIn");
 var META = /([()\][%!^"`<>&|;, *?])/g;
-function refuse(name, why) {
-  return new JigError("failed", `cannot run ${name}: ${why}`);
+function refuse(name, why2) {
+  return new JigError("failed", `cannot run ${name}: ${why2}`);
 }
 __name(refuse, "refuse");
 function cmdSafe(arg) {
@@ -30222,7 +30243,7 @@ function runProgram(name, args, opts = {}) {
 __name(runProgram, "runProgram");
 var NAME_LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
 function tempFile(dir, prefix) {
-  for (let attempt = 0; attempt < 100; attempt++) {
+  for (let attempt2 = 0; attempt2 < 100; attempt2++) {
     let suffix = "";
     for (let i = 0; i < 6; i++) suffix += NAME_LETTERS[Math.floor(Math.random() * NAME_LETTERS.length)];
     const file2 = `${dir}/${prefix}.${suffix}`;
@@ -30293,14 +30314,14 @@ async function runCaptured(name, makePlan, opts, onFailure) {
     finished = true;
     fs2.closeSync(out5.fd);
     if (err !== void 0) fs2.closeSync(err.fd);
-    const read4 = /* @__PURE__ */ __name((file2) => {
+    const read5 = /* @__PURE__ */ __name((file2) => {
       try {
         return fs2.readFileSync(paths.toOs(file2));
       } catch {
         return Buffer.alloc(0);
       }
     }, "read");
-    const result = { code, stdout: read4(out5.file), stderr: err === void 0 ? Buffer.alloc(0) : read4(err.file) };
+    const result = { code, stdout: read5(out5.file), stderr: err === void 0 ? Buffer.alloc(0) : read5(err.file) };
     fs2.rmSync(paths.toOs(out5.file), { force: true });
     if (err !== void 0) fs2.rmSync(paths.toOs(err.file), { force: true });
     return result;
@@ -30393,7 +30414,7 @@ function stopTree(pid, signal, platform) {
   }
 }
 __name(stopTree, "stopTree");
-function superviseTree(child, seconds2, platform) {
+function superviseTree(child, seconds3, platform) {
   const pid = child.pid;
   return new Promise((resolve2) => {
     let timedOut = false;
@@ -30411,13 +30432,13 @@ function superviseTree(child, seconds2, platform) {
       undoStop();
       resolve2(end2);
     }, "settle");
-    if (seconds2 > 0 && pid !== void 0) {
+    if (seconds3 > 0 && pid !== void 0) {
       timer = setTimeout(() => {
         if (settled2) return;
         timedOut = true;
         stopTree(pid, "SIGTERM", platform);
         killer = setTimeout(() => stopTree(pid, "SIGKILL", platform), 5e3);
-      }, seconds2 * 1e3);
+      }, seconds3 * 1e3);
     }
     child.on("error", (e) => settle2(timedOut ? { kind: "timeout" } : { kind: "error", message: e.message }));
     child.on("exit", (code, signal) => {
@@ -30440,7 +30461,7 @@ async function runHook(path, opts) {
   const direct = platform !== "win32" && isExecutableFile(`${opts.cwd}/${path}`);
   const plan = direct ? { file: rel, args: [], verbatim: false } : planProgram("bash", [rel], env, platform);
   const out5 = tempFile(opts.tmpDir, "jig-hook");
-  const read4 = /* @__PURE__ */ __name(() => {
+  const read5 = /* @__PURE__ */ __name(() => {
     try {
       return fs2.readFileSync(paths.toOs(out5.file));
     } catch {
@@ -30452,7 +30473,7 @@ async function runHook(path, opts) {
       fs2.closeSync(out5.fd);
     } catch {
     }
-    const output2 = read4();
+    const output2 = read5();
     fs2.rmSync(paths.toOs(out5.file), { force: true });
     return { code, output: output2 };
   }, "done");
@@ -30783,10 +30804,10 @@ function subcommandAt(args) {
 __name(subcommandAt, "subcommandAt");
 function gitRead(args) {
   const i = subcommandAt(args);
-  const sub = args[i];
+  const sub2 = args[i];
   const rest = args.slice(i + 1);
   const positional = rest.filter((a) => !a.startsWith("-"));
-  switch (sub) {
+  switch (sub2) {
     case "rev-parse":
     case "show-ref":
     case "check-ref-format":
@@ -30859,9 +30880,9 @@ function git(ctx, dir, args, opts) {
 __name(git, "git");
 function gitLooks(args) {
   const i = subcommandAt(args);
-  const sub = args[i];
+  const sub2 = args[i];
   const rest = args.slice(i + 1);
-  switch (sub) {
+  switch (sub2) {
     case "status":
     case "diff":
     case "diff-tree":
@@ -30991,8 +31012,8 @@ async function inOrder(items, f) {
   return answers;
 }
 __name(inOrder, "inOrder");
-async function waitSeconds(seconds2) {
-  await new Promise((resolve2) => setTimeout(resolve2, seconds2 * 1e3));
+async function waitSeconds(seconds3) {
+  await new Promise((resolve2) => setTimeout(resolve2, seconds3 * 1e3));
   moved();
 }
 __name(waitSeconds, "waitSeconds");
@@ -31546,14 +31567,14 @@ function stateOf(ctx, id) {
 }
 __name(stateOf, "stateOf");
 async function nameFromArgs(ctx, head, words9) {
-  let list3;
+  let list5;
   for (const a of words9) {
     if (a.startsWith("-")) continue;
     if (!validTaskId(a) || !hasState(ctx, a)) continue;
-    list3 ??= await worktreeList(ctx);
+    list5 ??= await worktreeList(ctx);
     const branch = recordValue(stateOf(ctx, a), "branch") ?? "";
-    const elsewhere = branch !== "" && list3 !== "" && branch !== head && textLines(list3).includes(`branch refs/heads/${branch}`);
-    if (elsewhere) continue;
+    const elsewhere2 = branch !== "" && list5 !== "" && branch !== head && textLines(list5).includes(`branch refs/heads/${branch}`);
+    if (elsewhere2) continue;
     return a;
   }
   return void 0;
@@ -31576,10 +31597,10 @@ function taskWorked(ctx, words9) {
   if (words9[0] === "context") {
     rest = words9.slice(1);
   } else if (words9[0] === "task") {
-    const sub = words9[1] ?? "";
-    if (!WORKING_SUBCOMMANDS.has(sub)) return void 0;
+    const sub2 = words9[1] ?? "";
+    if (!WORKING_SUBCOMMANDS.has(sub2)) return void 0;
     if (/^task set .* status consolidated( .*)?$/.test(words9.join(" "))) return void 0;
-    if (sub === "artifact") {
+    if (sub2 === "artifact") {
       const verb = words9[2] ?? "";
       if (verb === "read") return void 0;
       if (verb === "write" || verb === "append") filing = words9[4] === "task";
@@ -31810,8 +31831,8 @@ async function jigVersion2(ctx, scriptsLib) {
     const v = await sourceVersion(ctx, root);
     if (v !== void 0 && v !== "") return v;
   } else if (paths.basename(root) === ".ai") {
-    const recorded = manifestHeader({ root: paths.dirname(root) }, "jig.version");
-    if (recorded !== void 0 && recorded.includes("+") && versionCore(recorded) === fallback) return recorded;
+    const recorded2 = manifestHeader({ root: paths.dirname(root) }, "jig.version");
+    if (recorded2 !== void 0 && recorded2.includes("+") && versionCore(recorded2) === fallback) return recorded2;
   }
   return fallback;
 }
@@ -32176,13 +32197,13 @@ async function machineLatest(ctx) {
   const none = { latest: "", at: "" };
   const file2 = machineLatestFile(ctx.env);
   if (file2 === void 0) return none;
-  let stale = true;
+  let stale2 = true;
   if (isFile(file2)) {
     const minutes2 = hasLatest(readText(file2) ?? "") ? FRESH_MINUTES : RETRY_MINUTES;
     const m = mtimeMs(file2);
-    if (m !== void 0 && Date.now() - m < minutes2 * 6e4) stale = false;
+    if (m !== void 0 && Date.now() - m < minutes2 * 6e4) stale2 = false;
   }
-  if (stale) {
+  if (stale2) {
     if (!mkdirsOk(paths.dirname(file2))) return none;
     await recordNewestRelease(ctx, file2);
   }
@@ -32239,7 +32260,7 @@ var KEY_ROWS = [
   row("housekeeping.cadence", "1d", "duration", "", "How often the session hook runs housekeeping, in whole days."),
   row("housekeeping.fetch", "true", "boolean", "true,false", "Whether housekeeping may run git fetch."),
   row("housekeeping.trash_ttl", "7d", "duration", "", "How long trashed workspaces and specs are kept."),
-  row("housekeeping.extract_ttl", "180d", "duration", "", "How long the extract journal keeps what jig metrics reads, by the age of each line."),
+  row("housekeeping.extract_ttl", "180d", "duration", "", "How long the metrics store (.ai/runtime/jig.db) keeps what jig metrics reads, by the age of each row."),
   row("housekeeping.abandoned_ttl", "14d", "duration", "", "How long an abandoned task stays before it is archived."),
   row("housekeeping.stale_after", "60d", "duration", "", "How long an untouched active task stays before it is archived or flagged."),
   row("checkout.busy_ttl", "12h", "duration", "", "How long a checkout's record of work in progress counts as a live session."),
@@ -32345,8 +32366,8 @@ var KEY_LISTS = {
   local: new Set(LOCAL_KEYS),
   localOnly: new Set(LOCAL_ONLY_KEYS)
 };
-function inList(list3, key2) {
-  return list3.includes(key2);
+function inList(list5, key2) {
+  return list5.includes(key2);
 }
 __name(inList, "inList");
 function isLocalKey(key2) {
@@ -32593,10 +32614,10 @@ function displayPath(root, file2) {
   return file2.startsWith(prefix) ? file2.slice(prefix.length) : file2;
 }
 __name(displayPath, "displayPath");
-function refuseProject(sub) {
+function refuseProject(sub2) {
   return new JigError(
     "usage",
-    `config ${sub}: only --local is supported: .ai/config.yaml is the team's file, edited by hand and reviewed like code; your own settings go in .ai/config.local.yaml (jig config ${sub} ... --local)`
+    `config ${sub2}: only --local is supported: .ai/config.yaml is the team's file, edited by hand and reviewed like code; your own settings go in .ai/config.local.yaml (jig config ${sub2} ... --local)`
   );
 }
 __name(refuseProject, "refuseProject");
@@ -32812,7 +32833,7 @@ function parseFlags(cmd, args, usage4) {
   return f;
 }
 __name(parseFlags, "parseFlags");
-async function main(r, root, clock, sub, args, json2, out5) {
+async function main(r, root, clock, sub2, args, json2, out5) {
   const repo = /* @__PURE__ */ __name(() => {
     if (root === void 0) throw new JigError("not-a-repository", "not inside a git repository");
     return { root, exec: r.exec, clock, env: r.env, keys: KEY_LISTS, lib: void 0 };
@@ -32822,7 +32843,7 @@ async function main(r, root, clock, sub, args, json2, out5) {
     if (!isInitialised(ctx.root)) throw new JigError("not-initialised", "project is not initialised; run: jig init");
     return ctx;
   }, "initialised");
-  switch (sub) {
+  switch (sub2) {
     case "set": {
       const f = parseFlags("set", args, SET_USAGE);
       if (!f.local) throw refuseProject("set");
@@ -32882,7 +32903,7 @@ async function main(r, root, clock, sub, args, json2, out5) {
     case "":
       throw die("config: missing subcommand (usage: jig config set|unset|show|keys ...)");
     default:
-      throw die(`config: unknown subcommand: ${sub} (usage: jig config set|unset|show|keys ...)`);
+      throw die(`config: unknown subcommand: ${sub2} (usage: jig config set|unset|show|keys ...)`);
   }
 }
 __name(main, "main");
@@ -32896,9 +32917,9 @@ function clockFor(env) {
 __name(clockFor, "clockFor");
 async function runConfig(r) {
   const { io, env } = r;
-  const sub = r.args[0] ?? "";
+  const sub2 = r.args[0] ?? "";
   const rest = r.args.slice(1);
-  const asJson = (sub === "set" || sub === "unset" || sub === "keys") && rest.includes("--json");
+  const asJson = (sub2 === "set" || sub2 === "unset" || sub2 === "keys") && rest.includes("--json");
   const clock = clockFor(env);
   let root;
   try {
@@ -32908,7 +32929,7 @@ async function runConfig(r) {
       await recordCheckout({ root, exec: r.exec, clock, env, keys: KEY_LISTS, lib: void 0 }, ["config", ...r.args]);
     }
     if (!asJson) {
-      await main(r, root, clock, sub, rest, false, io);
+      await main(r, root, clock, sub2, rest, false, io);
       return 0;
     }
   } catch (e) {
@@ -32917,10 +32938,10 @@ async function runConfig(r) {
 `);
     return 1;
   }
-  return jsonRun(r, root, clock, sub, rest.filter((a) => a !== "--json"));
+  return jsonRun(r, root, clock, sub2, rest.filter((a) => a !== "--json"));
 }
 __name(runConfig, "runConfig");
-async function jsonRun(r, root, clock, sub, args) {
+async function jsonRun(r, root, clock, sub2, args) {
   let at;
   try {
     checkJigNow(r.env);
@@ -32939,7 +32960,7 @@ async function jsonRun(r, root, clock, sub, args) {
   let failure2;
   try {
     checkJigNow(r.env);
-    await main(r, root, clock, sub, args, true, out5);
+    await main(r, root, clock, sub2, args, true, out5);
   } catch (e) {
     const err = e instanceof JigError ? e : new JigError("failed", e instanceof Error ? e.message : String(e));
     r.io.err(`jig: error: ${err.message}
@@ -33126,7 +33147,7 @@ function getList(block2, key2) {
   let inline = false;
   let content = "";
   let closed = false;
-  let capture = 0;
+  let capture2 = 0;
   const items = [];
   for (const line of block2.split("\n")) {
     let rest = "";
@@ -33140,16 +33161,16 @@ function getList(block2, key2) {
         }
       }
     }
-    if (capture === 0) {
-      if (line.startsWith(`${key2}:`) && (rest === "" || rest.startsWith("#"))) capture = 1;
-    } else if (capture === 1) {
+    if (capture2 === 0) {
+      if (line.startsWith(`${key2}:`) && (rest === "" || rest.startsWith("#"))) capture2 = 1;
+    } else if (capture2 === 1) {
       if (line.startsWith("  - ")) {
         let item2 = line.slice(4);
         const hash2 = item2.indexOf("#");
         if (hash2 >= 0) item2 = item2.slice(0, hash2);
         items.push(unquote(trim2(item2)));
       } else {
-        capture = 2;
+        capture2 = 2;
       }
     }
   }
@@ -33356,7 +33377,7 @@ __name(statusResolvable, "statusResolvable");
 function globRegExp(glob2) {
   let g = glob2.replaceAll("**/", "*").replaceAll("**", "*");
   if (g.endsWith("/")) g = `${g}*`;
-  const source = g.split("*").map((part) => part.replace(/[\\^$.*+?()[\]{}|]/g, "\\$&")).join(".*");
+  const source = g.split("*").map((part2) => part2.replace(/[\\^$.*+?()[\]{}|]/g, "\\$&")).join(".*");
   return new RegExp(`^${source}$`, "su");
 }
 __name(globRegExp, "globRegExp");
@@ -33365,8 +33386,8 @@ function pathMatchesAny(glob2, files) {
   return files.some((f) => f !== "" && re.test(f));
 }
 __name(pathMatchesAny, "pathMatchesAny");
-function commaWords(list3) {
-  return list3.replaceAll(",", " ").split(/[ \t\n]+/).filter((w) => w !== "");
+function commaWords(list5) {
+  return list5.replaceAll(",", " ").split(/[ \t\n]+/).filter((w) => w !== "");
 }
 __name(commaWords, "commaWords");
 
@@ -33441,6 +33462,2085 @@ function matchedDocs(ctx, files, haveFiles, domainsArg, all) {
   return rows;
 }
 __name(matchedDocs, "matchedDocs");
+
+// src/core/metrics/marks.ts
+init_clock();
+
+// src/core/queue/facts.ts
+init_flat();
+var SPACE2 = "[ \\t\\n\\v\\f\\r]";
+var GOAL_HEADING = new RegExp(`^##${SPACE2}+Goal${SPACE2}*$`);
+function isGoalHeading(line) {
+  return GOAL_HEADING.test(line);
+}
+__name(isGoalHeading, "isGoalHeading");
+function taskGoal(md) {
+  let text3 = "";
+  if (md !== void 0) {
+    let inGoal = false;
+    let comment = false;
+    for (const raw of lines(md)) {
+      if (isGoalHeading(raw)) {
+        inGoal = true;
+        continue;
+      }
+      if (!inGoal) continue;
+      if (!comment && raw.startsWith("#")) break;
+      let line = raw;
+      for (; ; ) {
+        if (comment) {
+          const end2 = line.indexOf("-->");
+          if (end2 < 0) {
+            line = "";
+            break;
+          }
+          line = line.slice(end2 + 3);
+          comment = false;
+        }
+        const open2 = line.indexOf("<!--");
+        if (open2 < 0) break;
+        const pre = line.slice(0, open2);
+        const rest = line.slice(open2 + 4);
+        const close = rest.indexOf("-->");
+        if (close < 0) {
+          line = pre;
+          comment = true;
+          break;
+        }
+        line = pre + rest.slice(close + 3);
+      }
+      line = trim(line);
+      if (line === "") {
+        if (text3 !== "" && !comment && !raw.includes("-->")) break;
+        continue;
+      }
+      text3 = text3 === "" ? line : `${text3} ${line}`;
+    }
+  }
+  return text3 === "" ? "(none)" : text3;
+}
+__name(taskGoal, "taskGoal");
+function taskHasGoal(md) {
+  return taskGoal(md) !== "(none)";
+}
+__name(taskHasGoal, "taskHasGoal");
+var EPIC_LINE = new RegExp(`^Epic:${SPACE2}+([^ \\t\\n\\v\\f\\r]+)(${SPACE2}+(?:\u2014|-|--)${SPACE2}+finished)?${SPACE2}*$`);
+function specEpic(roadmap) {
+  if (roadmap === void 0) return { kind: "conflict" };
+  let found = "";
+  let conflict = false;
+  for (const line of lines(roadmap)) {
+    if (!line.startsWith("Epic:")) continue;
+    const m = EPIC_LINE.exec(line);
+    if (m === null) continue;
+    const v = `${m[1]} ${m[2] === void 0 ? "open" : "finished"}`;
+    if (found === "") found = v;
+    else if (found !== v) conflict = true;
+  }
+  if (conflict) return { kind: "conflict" };
+  if (found === "") return { kind: "none" };
+  const space = found.lastIndexOf(" ");
+  return { kind: "epic", branch: found.slice(0, space), state: found.slice(space + 1) };
+}
+__name(specEpic, "specEpic");
+var SPEC_LINK = new RegExp(`^Spec: \\.ai/specs/([A-Za-z0-9._-]+)/(${SPACE2}+(?:\u2014|-|--)${SPACE2}+Phase${SPACE2}+[0-9]+)?${SPACE2}*$`);
+function specLink(md) {
+  let found = "";
+  let conflict = false;
+  for (const line of lines(md)) {
+    if (!line.startsWith("Spec: ")) continue;
+    const m = SPEC_LINK.exec(line);
+    if (m === null) continue;
+    const id = m[1];
+    if (id.startsWith(".") || id.startsWith("-")) continue;
+    if (found === "") found = id;
+    else if (found !== id) conflict = true;
+  }
+  if (conflict) return { kind: "conflict" };
+  return found === "" ? { kind: "none" } : { kind: "spec", id: found };
+}
+__name(specLink, "specLink");
+function journalLines(text3) {
+  if (text3 === void 0 || text3 === "") return [];
+  const rows = text3.split("\n");
+  const last = rows.pop();
+  const entries = [...rows.map((r) => ({ r, ended: true })), ...last === "" ? [] : [{ r: last, ended: false }]];
+  return entries.map(({ r, ended }) => {
+    const body = r.replace(/^\t+/, "");
+    const first = /^[^\t]*/.exec(body)?.[0] ?? "";
+    const afterFirst6 = body.slice(first.length).replace(/^\t+/, "");
+    const second = /^[^\t]*/.exec(afterFirst6)?.[0] ?? "";
+    const rest = afterFirst6.slice(second.length).replace(/^\t+/, "").replace(/\t+$/, "");
+    return { at: first, event: second, text: rest, terminated: ended };
+  });
+}
+__name(journalLines, "journalLines");
+function hklogIds(log2, re) {
+  if (log2 === void 0) return [];
+  const all = lines(log2);
+  let from = 0;
+  for (let n = 0; n < all.length; n++) if (all[n].startsWith("--- run ")) from = n;
+  const seen = /* @__PURE__ */ new Set();
+  const ids = [];
+  for (const line of all.slice(from)) {
+    if (line.startsWith("--- run ")) {
+      seen.clear();
+      ids.length = 0;
+      continue;
+    }
+    if (!re.test(line)) continue;
+    for (const field of line.split(/[ \t]+/)) {
+      if (!field.startsWith("task=")) continue;
+      const id = field.slice(5);
+      if (!seen.has(id)) {
+        seen.add(id);
+        ids.push(id);
+      }
+    }
+  }
+  return ids;
+}
+__name(hklogIds, "hklogIds");
+
+// src/core/metrics/marks.ts
+init_paths();
+init_state_read();
+
+// src/core/storage/taskfiles.ts
+init_paths();
+init_files();
+init_state_read();
+init_state_read();
+init_files();
+function readTaskMd(ctx, id) {
+  return validTaskId(id) ? readText(paths.join(taskDir(ctx, id), "task.md")) : void 0;
+}
+__name(readTaskMd, "readTaskMd");
+function readAutopilotJournal(ctx, id) {
+  return validTaskId(id) ? readText(paths.join(taskDir(ctx, id), "autopilot")) : void 0;
+}
+__name(readAutopilotJournal, "readAutopilotJournal");
+function readRoadmap(ctx, spec) {
+  return validTaskId(spec) ? readText(paths.join(ctx.root, ".ai", "specs", spec, "roadmap.md")) : void 0;
+}
+__name(readRoadmap, "readRoadmap");
+function readHousekeepingLog(ctx) {
+  return readText(paths.join(ctx.root, ".ai", "runtime", "housekeeping.log"));
+}
+__name(readHousekeepingLog, "readHousekeepingLog");
+function replaceTaskFile(file2, data) {
+  replaceFile(file2, data, `${file2}.tmp.${process.pid}`);
+}
+__name(replaceTaskFile, "replaceTaskFile");
+function freeTempPath(tmpdir2, name) {
+  const made = makeTempFile(paths.join(tmpdir2, `${name}.`));
+  if (made === void 0) return void 0;
+  removeForce(made);
+  return made;
+}
+__name(freeTempPath, "freeTempPath");
+function removeQuiet2(file2) {
+  try {
+    removeForce(file2);
+  } catch {
+  }
+}
+__name(removeQuiet2, "removeQuiet");
+function copyOlder(src, dest) {
+  try {
+    copyFileOlder(src, dest);
+    return true;
+  } catch {
+    return false;
+  }
+}
+__name(copyOlder, "copyOlder");
+
+// src/core/task/read.ts
+init_errors();
+init_paths();
+init_state_read();
+function validClass(v) {
+  return v === "T0" || v === "T1" || v === "T2" || v === "T3" || v === "T4";
+}
+__name(validClass, "validClass");
+function validStatus(v) {
+  return ["active", "ready", "consolidated", "abandoned", "archived"].includes(v);
+}
+__name(validStatus, "validStatus");
+function workspaceDir(ctx, id) {
+  return paths.join(ctx.root, ".ai", "workspace", "tasks", id);
+}
+__name(workspaceDir, "workspaceDir");
+function requireTask(ctx, id, cmd, err) {
+  if (!validTaskId(id)) {
+    if (err === void 0) throw die(`invalid task id: ${id}`);
+    err(`jig: error: invalid task id: ${id}
+`);
+    throw die(`${cmd}: unknown task: ${id}`);
+  }
+  const dir = workspaceDir(ctx, id);
+  if (!isFile(paths.join(dir, "state"))) throw die(`${cmd}: unknown task: ${id}`);
+  return dir;
+}
+__name(requireTask, "requireTask");
+function stateGet(ctx, id, key2) {
+  return readStateValue(ctx, id, key2) ?? "";
+}
+__name(stateGet, "stateGet");
+function executorSetting(ctx, id, field) {
+  let value = stateGet(ctx, id, `executor_${field}`);
+  let source = stateGet(ctx, id, `executor_${field}_source`);
+  if (source === "") source = "task";
+  if (value === "" && source === "task") {
+    value = cfg(ctx, ctx.keys, `executor.${field}`, "");
+    source = "local config";
+  }
+  return { value, source };
+}
+__name(executorSetting, "executorSetting");
+function depthWord(v) {
+  return v === "full" || v === "lean";
+}
+__name(depthWord, "depthWord");
+function routeDepth(ctx, id) {
+  const setting = cfg(ctx, ctx.keys, "route.depth", "full");
+  const own2 = stateGet(ctx, id, "route_depth");
+  if (own2 === "hotfix") {
+    const cls = stateGet(ctx, id, "class");
+    return { depth: cls === "T3" || cls === "T4" ? "full" : "hotfix", source: "task" };
+  }
+  if (depthWord(own2)) return { depth: own2, source: "task" };
+  if (depthWord(setting)) return { depth: setting, source: "route.depth" };
+  return { depth: "full", source: "route.depth" };
+}
+__name(routeDepth, "routeDepth");
+function gitLevel(v) {
+  return ["none", "commit", "push", "pr", "merge"].includes(v);
+}
+__name(gitLevel, "gitLevel");
+function usageError(text3) {
+  return die(text3.replace(/\n+$/, ""));
+}
+__name(usageError, "usageError");
+
+// src/core/metrics/autopilot-journal.ts
+var POINTS = /* @__PURE__ */ new Set(["start", "stage", "resume", "stop", "end", "handover"]);
+var WORKING = /* @__PURE__ */ new Set(["start", "stage", "resume"]);
+var REVIEWS = /* @__PURE__ */ new Set(["review", "architecture-review", "independent-review"]);
+var isReviewStage = /* @__PURE__ */ __name((stage3) => REVIEWS.has(stage3), "isReviewStage");
+var seconds = /* @__PURE__ */ __name((from, to) => Math.round((Date.parse(to) - Date.parse(from)) / 1e3), "seconds");
+function lastRun(journal3) {
+  const events = journalLines(journal3).filter((l) => l.terminated && Number.isFinite(Date.parse(l.at))).map((l) => ({ at: l.at, event: l.event, text: l.text }));
+  let start2 = -1;
+  events.forEach((e, i) => {
+    if (e.event === "start") start2 = i;
+  });
+  return start2 < 0 ? [] : events.slice(start2);
+}
+__name(lastRun, "lastRun");
+function firstStart(journal3) {
+  return journalLines(journal3).find((l) => l.terminated && l.event === "start" && Number.isFinite(Date.parse(l.at)))?.at;
+}
+__name(firstStart, "firstStart");
+function segments(run3) {
+  const out5 = [];
+  let prev;
+  let stage3 = "start";
+  run3.forEach((e, i) => {
+    if (!POINTS.has(e.event)) return;
+    if (prev !== void 0 && WORKING.has(prev.event)) {
+      const s = seconds(prev.at, e.at);
+      if (s > 0) out5.push({ stage: stage3, from: prev.at, to: e.at, seconds: s, closedBy: i });
+    }
+    if (e.event === "stage") stage3 = e.text;
+    prev = e;
+  });
+  return out5;
+}
+__name(segments, "segments");
+function reviewRounds(run3) {
+  return run3.filter((e) => e.event === "stage" && isReviewStage(e.text)).length;
+}
+__name(reviewRounds, "reviewRounds");
+function stageInProgress(run3) {
+  let stage3;
+  for (const e of run3) {
+    if (e.event === "stage") stage3 = e.text;
+    else if (e.event === "end" || e.event === "handover") stage3 = void 0;
+  }
+  return stage3;
+}
+__name(stageInProgress, "stageInProgress");
+function runFacts(run3) {
+  const start2 = run3[0];
+  if (start2 === void 0) return void 0;
+  const count = /* @__PURE__ */ __name((event) => run3.filter((e) => e.event === event).length, "count");
+  const over2 = [...run3].reverse().find((e) => e.event === "end" || e.event === "handover");
+  let waiting = 0;
+  let stoppedAt;
+  for (const e of run3) {
+    if (e.event === "stop" && stoppedAt === void 0) stoppedAt = e.at;
+    else if (stoppedAt !== void 0 && (e.event === "answer" || e.event === "resume" || e.event === "handover")) {
+      waiting += Math.max(0, seconds(stoppedAt, e.at));
+      stoppedAt = void 0;
+    }
+  }
+  const named = [...run3].reverse().find((e) => e.event === "runner")?.text;
+  return {
+    mode: start2.text.startsWith("unattended") ? "unattended" : "attended",
+    started: start2.at,
+    ended: over2?.at ?? null,
+    end_reason: over2 === void 0 ? null : over2.event === "handover" ? "handover" : over2.text === "" ? null : over2.text,
+    stops: run3.filter((e) => e.event === "stop").map((e) => ({ at: e.at, reason: e.text })),
+    repairs: count("repair"),
+    resumes: count("resume"),
+    decides: count("decide"),
+    approves: count("approve"),
+    total: over2 === void 0 ? null : seconds(start2.at, over2.at),
+    waiting_person: waiting,
+    review_rounds: reviewRounds(run3),
+    runner: isRunner(named) ? named : null,
+    pickups: count("pickup")
+  };
+}
+__name(runFacts, "runFacts");
+
+// src/core/metrics/transcripts.ts
+init_paths();
+init_state_read();
+
+// src/core/metrics/codex.ts
+init_paths();
+init_revision();
+var str = /* @__PURE__ */ __name((v) => typeof v === "string" && v !== "" ? v : void 0, "str");
+function codexHome(env) {
+  const dir = env["CODEX_HOME"];
+  if (dir !== void 0 && dir !== "") return dir;
+  const home = env["HOME"] || env["USERPROFILE"];
+  return home === void 0 || home === "" ? void 0 : paths.join(home, ".codex");
+}
+__name(codexHome, "codexHome");
+function hasCodexSessions(env) {
+  const home = codexHome(env);
+  return home !== void 0 && readDirEntries(paths.join(home, "sessions")) !== void 0;
+}
+__name(hasCodexSessions, "hasCodexSessions");
+function rollouts(dir, depth = 0) {
+  const out5 = [];
+  for (const e of readDirEntries(dir) ?? []) {
+    const p2 = paths.join(dir, e.name);
+    if (e.kind === "dir" && depth < 5) out5.push(...rollouts(p2, depth + 1));
+    else if (e.kind === "file" && /^rollout-.*\.jsonl$/.test(e.name)) out5.push(p2);
+  }
+  return out5;
+}
+__name(rollouts, "rollouts");
+function commandOf(payload) {
+  const args = payload["type"] === "function_call" && typeof payload["arguments"] === "string" ? parse(payload["arguments"]) : payload["type"] === "local_shell_call" ? payload["action"] : void 0;
+  if (!isObj(args)) return void 0;
+  const c = args["command"] ?? args["cmd"];
+  if (typeof c === "string") return c;
+  return Array.isArray(c) && c.every((x) => typeof x === "string") ? c.join(" ") : void 0;
+}
+__name(commandOf, "commandOf");
+function workdirOf(payload) {
+  const args = payload["type"] === "function_call" && typeof payload["arguments"] === "string" ? parse(payload["arguments"]) : payload["type"] === "local_shell_call" ? payload["action"] : void 0;
+  if (!isObj(args)) return void 0;
+  const dir = str(args[payload["type"] === "local_shell_call" ? "working_directory" : "workdir"]);
+  return dir !== void 0 && paths.isAbsolute(paths.fromOs(dir)) ? dir : void 0;
+}
+__name(workdirOf, "workdirOf");
+function stageCommand(task) {
+  const needle = stageNeedle(task).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`(?:^|[\\s;&|("'])(?:[\\w./\\\\~:\${}-]*[/\\\\])?jig(?:\\.cmd|\\.ps1)?["']? task ${needle} [a-z][a-z-]*(?:$|[\\s;&|)"'])`);
+}
+__name(stageCommand, "stageCommand");
+var atOf = /* @__PURE__ */ __name((line) => typeof line["timestamp"] === "string" ? Date.parse(line["timestamp"]) : Number.NaN, "atOf");
+function readLog(file2, text3, task, older) {
+  const ran = stageCommand(task);
+  let id;
+  let parent;
+  let forkedFrom;
+  let metaCwd;
+  let turnCwd;
+  const workdirs = [];
+  let metaSeen = false;
+  let rootAt;
+  let settingsAt;
+  for (const [i, raw] of text3.split("\n").entries()) {
+    const meta3 = !metaSeen && raw.includes('"session_meta"');
+    const call = raw.includes(task) && raw.includes("autopilot") && raw.includes('"response_item"');
+    const settings2 = settingsAt === void 0 && raw.includes('"thread_settings_applied"');
+    const turn = metaCwd === void 0 && turnCwd === void 0 && raw.includes('"turn_context"');
+    if (!meta3 && !call && !settings2 && !turn) continue;
+    const line = parse(raw);
+    const payload = line?.["payload"];
+    if (line === void 0 || !isObj(payload)) continue;
+    if (meta3 && line["type"] === "session_meta") {
+      metaSeen = true;
+      id = str(payload["id"]);
+      const source = payload["source"];
+      const sub2 = isObj(source) ? source["subagent"] : void 0;
+      const spawn2 = isObj(sub2) ? sub2["thread_spawn"] : void 0;
+      parent = str(payload["parent_thread_id"]) ?? (isObj(spawn2) ? str(spawn2["parent_thread_id"]) : void 0);
+      forkedFrom = str(payload["forked_from_id"]);
+      metaCwd = str(payload["cwd"]);
+    }
+    if (turn && line["type"] === "turn_context") turnCwd = str(payload["cwd"]);
+    if (settings2 && line["type"] === "event_msg" && payload["type"] === "thread_settings_applied" && (payload["thread_id"] === void 0 || payload["thread_id"] === id)) {
+      settingsAt = i;
+    }
+    const command = call && line["type"] === "response_item" ? commandOf(payload) : void 0;
+    if (command !== void 0 && ran.test(command)) {
+      const at = atOf(line);
+      if (rootAt === void 0 || Number.isFinite(at) && !(at >= rootAt)) rootAt = at;
+      const dir = workdirOf(payload);
+      if (dir !== void 0) workdirs.push(dir);
+    }
+  }
+  return { file: file2, text: text3, id, parent, forkedFrom, cwd: metaCwd ?? turnCwd, workdirs, older, rootAt, copiedUntil: forkedFrom === void 0 ? 0 : settingsAt ?? 0 };
+}
+__name(readLog, "readLog");
+function recentLogs(home, task, fromMs) {
+  const logs = [];
+  const older = [];
+  for (const file2 of rollouts(paths.join(home, "sessions"))) {
+    const m = mtimeMs(file2);
+    if (m === void 0) continue;
+    if (m < fromMs) {
+      older.push(file2);
+      continue;
+    }
+    const text3 = readText(file2);
+    if (text3 !== void 0) logs.push(readLog(file2, text3, task, false));
+  }
+  const loaded = new Set(logs.flatMap((l) => l.id === void 0 ? [] : [l.id]));
+  for (const l of logs) {
+    for (const from of [l.forkedFrom, l.parent]) {
+      if (from === void 0 || loaded.has(from)) continue;
+      loaded.add(from);
+      const file2 = older.find((f) => f.endsWith(`-${from}.jsonl`));
+      const text3 = file2 === void 0 ? void 0 : readText(file2);
+      if (file2 !== void 0 && text3 !== void 0) logs.push(readLog(file2, text3, task, true));
+    }
+  }
+  return logs;
+}
+__name(recentLogs, "recentLogs");
+function rootTest(root) {
+  let checkouts;
+  const inside2 = /* @__PURE__ */ __name((dir) => {
+    checkouts ??= cloneCheckouts(root);
+    const named = paths.fromOs(dir);
+    const physical3 = physicalDir(named);
+    return checkouts.some((c) => paths.inside(c, named) || physical3 !== void 0 && paths.inside(c, physical3));
+  }, "inside");
+  return (l) => {
+    if (l.rootAt === void 0) return false;
+    const dirs = [...l.cwd === void 0 ? [] : [l.cwd], ...l.workdirs];
+    return dirs.length === 0 || dirs.some(inside2);
+  };
+}
+__name(rootTest, "rootTest");
+function owned(logs, isRoot) {
+  const own2 = new Set(logs.filter(isRoot));
+  const ids = /* @__PURE__ */ new Set();
+  for (const l of own2) if (l.id !== void 0) ids.add(l.id);
+  for (let grew = true; grew; ) {
+    grew = false;
+    for (const l of logs) {
+      if (own2.has(l) || l.parent === void 0 || !ids.has(l.parent)) continue;
+      own2.add(l);
+      if (l.id !== void 0) ids.add(l.id);
+      grew = true;
+    }
+  }
+  return [...own2];
+}
+__name(owned, "owned");
+var counters = /* @__PURE__ */ __name((u2) => ({ input: num(u2["input_tokens"]), cached: num(u2["cached_input_tokens"]), output: num(u2["output_tokens"]) }), "counters");
+function tokenInfo(line) {
+  const payload = line["payload"];
+  if (line["type"] !== "event_msg" || !isObj(payload) || payload["type"] !== "token_count") return void 0;
+  const info3 = payload["info"];
+  return isObj(info3) ? info3 : void 0;
+}
+__name(tokenInfo, "tokenInfo");
+function* requests(text3, from = 0) {
+  let model = "unknown";
+  let effort;
+  let prev = { input: 0, cached: 0, output: 0 };
+  for (const [i, raw] of text3.split("\n").entries()) {
+    const turn = raw.includes('"turn_context"');
+    if (!turn && !raw.includes('"token_count"')) continue;
+    const line = parse(raw);
+    if (line === void 0) continue;
+    const payload = line["payload"];
+    if (turn && line["type"] === "turn_context" && isObj(payload)) {
+      model = str(payload["model"]) ?? model;
+      effort = str(payload["effort"]);
+      continue;
+    }
+    const info3 = tokenInfo(line);
+    const total = info3 !== void 0 && isObj(info3["total_token_usage"]) ? counters(info3["total_token_usage"]) : void 0;
+    if (info3 === void 0 || total === void 0) continue;
+    const reset = total.input < prev.input || total.cached < prev.cached || total.output < prev.output;
+    const delta = reset ? total : { input: total.input - prev.input, cached: total.cached - prev.cached, output: total.output - prev.output };
+    prev = total;
+    if (i < from || delta.input === 0 && delta.cached === 0 && delta.output === 0) continue;
+    yield { copy: JSON.stringify(payload), at: atOf(line), model, effort, delta, last: isObj(info3["last_token_usage"]) ? info3["last_token_usage"] : void 0 };
+  }
+}
+__name(requests, "requests");
+function foreignCounts(all, own2) {
+  const mine = new Set(own2);
+  const out5 = /* @__PURE__ */ new Set();
+  for (const l of all) if (!mine.has(l)) for (const r of requests(l.text)) out5.add(r.copy);
+  return out5;
+}
+__name(foreignCounts, "foreignCounts");
+function spentBefore(own2, fromMs) {
+  const out5 = [];
+  for (const l of own2) for (const r of requests(l.text, l.copiedUntil)) if (r.at < fromMs) out5.push(r.copy);
+  return out5;
+}
+__name(spentBefore, "spentBefore");
+function sum(logs, fromMs, toMs, seen) {
+  const by = /* @__PURE__ */ new Map();
+  for (const log2 of logs) {
+    for (const r of requests(log2.text, log2.copiedUntil)) {
+      if (!(r.at >= fromMs && r.at < toMs) || seen.has(r.copy)) continue;
+      seen.add(r.copy);
+      const key2 = `${r.model}	${r.effort ?? ""}`;
+      const row3 = by.get(key2) ?? { model: r.model, speed: "standard", messages: 0, input: 0, output: 0, cache_read: 0, cache_write_5m: 0, cache_write_1h: 0, runtime: "codex", ...r.effort === void 0 ? {} : { effort: r.effort } };
+      row3.messages += 1;
+      row3.input += Math.max(0, r.delta.input - r.delta.cached);
+      row3.output += r.delta.output;
+      row3.cache_read += r.delta.cached;
+      by.set(key2, row3);
+    }
+  }
+  return addTokens([[...by.values()]]);
+}
+__name(sum, "sum");
+var noHome = "unavailable: no Codex home directory";
+var noSessions = "unavailable: no Codex session logs";
+function codexWindowTokens(ctx, q) {
+  try {
+    const home = codexHome(ctx.env);
+    if (home === void 0) return { tokens: null, source: noHome };
+    if (readDirEntries(paths.join(home, "sessions")) === void 0) return { tokens: null, source: noSessions };
+    const fromMs = Date.parse(q.from);
+    const toMs = Date.parse(q.to);
+    if (!Number.isFinite(fromMs) || !Number.isFinite(toMs)) return { tokens: null, source: "unavailable: the window has no readable times" };
+    const all = recentLogs(home, q.task, fromMs);
+    const logs = owned(all, rootTest(ctx.root));
+    const written2 = logs.filter((l) => !l.older).length;
+    if (written2 === 0) return { tokens: null, source: NO_ROOT_SOURCE };
+    const seen = foreignCounts(all, logs);
+    for (const copy2 of spentBefore(logs, fromMs)) seen.add(copy2);
+    return { tokens: sum(logs, fromMs, toMs, seen), source: `codex: ${written2} session log${written2 === 1 ? "" : "s"}` };
+  } catch (e) {
+    return { tokens: null, source: `unavailable: ${e instanceof Error ? e.message.split("\n")[0] ?? "error" : "error"}` };
+  }
+}
+__name(codexWindowTokens, "codexWindowTokens");
+function codexStartContext(ctx, q) {
+  const unavailable = /* @__PURE__ */ __name((why2) => ({ tokens: null, source: `unavailable: ${why2}` }), "unavailable");
+  try {
+    const home = codexHome(ctx.env);
+    if (home === void 0) return unavailable("no Codex home directory");
+    if (readDirEntries(paths.join(home, "sessions")) === void 0) return unavailable("no Codex session logs");
+    const fromMs = Date.parse(q.from);
+    if (!Number.isFinite(fromMs)) return unavailable("the run has no readable start time");
+    const all = recentLogs(home, q.task, fromMs);
+    const isRoot = rootTest(ctx.root);
+    let root;
+    for (const l of all) {
+      if (l.older || !isRoot(l)) continue;
+      if (root === void 0 || Number.isFinite(l.rootAt) && !(l.rootAt >= root.rootAt)) root = l;
+    }
+    if (root === void 0) return { tokens: null, source: NO_ROOT_SOURCE };
+    const own2 = owned(all, isRoot);
+    const copied = foreignCounts(all, own2);
+    for (const copy2 of spentBefore(own2, fromMs)) copied.add(copy2);
+    let best;
+    for (const r of requests(root.text, root.copiedUntil)) {
+      if (!Number.isFinite(r.at) || r.at < fromMs || r.last === void 0 || copied.has(r.copy)) continue;
+      if (best === void 0 || r.at < best.at) best = { at: r.at, tokens: num(r.last["input_tokens"]) };
+    }
+    return best === void 0 ? unavailable("the task's Codex log has no request") : { tokens: best.tokens, source: "codex" };
+  } catch (e) {
+    return unavailable(e instanceof Error ? e.message.split("\n")[0] ?? "error" : "error");
+  }
+}
+__name(codexStartContext, "codexStartContext");
+
+// src/core/metrics/transcripts.ts
+function addTokens(lists) {
+  const by = /* @__PURE__ */ new Map();
+  for (const list5 of lists) {
+    for (const r of list5) {
+      const key2 = `${r.model}	${r.speed}	${r.runtime ?? ""}	${r.effort ?? ""}`;
+      const o = by.get(key2);
+      by.set(
+        key2,
+        o === void 0 ? r : {
+          model: r.model,
+          speed: r.speed,
+          messages: o.messages + r.messages,
+          input: o.input + r.input,
+          output: o.output + r.output,
+          cache_read: o.cache_read + r.cache_read,
+          cache_write_5m: o.cache_write_5m + r.cache_write_5m,
+          cache_write_1h: o.cache_write_1h + r.cache_write_1h,
+          ...r.runtime === void 0 ? {} : { runtime: r.runtime },
+          ...r.effort === void 0 ? {} : { effort: r.effort }
+        }
+      );
+    }
+  }
+  const order = /* @__PURE__ */ __name((x, y) => (x ?? "") === (y ?? "") ? 0 : (x ?? "") < (y ?? "") ? -1 : 1, "order");
+  return [...by.values()].sort((a, b) => order(a.model, b.model) || order(a.speed, b.speed) || order(a.runtime, b.runtime) || order(a.effort, b.effort));
+}
+__name(addTokens, "addTokens");
+function totalTokens(rows) {
+  return rows.reduce((n, r) => n + r.input + r.output + r.cache_read + r.cache_write_5m + r.cache_write_1h, 0);
+}
+__name(totalTokens, "totalTokens");
+var isObj = /* @__PURE__ */ __name((v) => typeof v === "object" && v !== null && !Array.isArray(v), "isObj");
+var num = /* @__PURE__ */ __name((v) => typeof v === "number" && Number.isFinite(v) ? v : 0, "num");
+function parse(line) {
+  try {
+    const v = JSON.parse(line);
+    return isObj(v) ? v : void 0;
+  } catch {
+    return void 0;
+  }
+}
+__name(parse, "parse");
+function blocks(line) {
+  const message = line["message"];
+  if (!isObj(message)) return [];
+  const content = message["content"];
+  return Array.isArray(content) ? content.filter(isObj) : [];
+}
+__name(blocks, "blocks");
+function toolUseIds(text3) {
+  const ids = /* @__PURE__ */ new Set();
+  for (const raw of text3.split("\n")) {
+    if (!raw.includes('"tool_use"')) continue;
+    const line = parse(raw);
+    if (line === void 0) continue;
+    for (const b of blocks(line)) if (b["type"] === "tool_use" && typeof b["id"] === "string") ids.add(b["id"]);
+  }
+  return ids;
+}
+__name(toolUseIds, "toolUseIds");
+function taskWord(task) {
+  return new RegExp(`--task[ =]["']?${task.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}["']?(?![A-Za-z0-9._-])`);
+}
+__name(taskWord, "taskWord");
+function marksStage(command, task, kind) {
+  if (kind === "autopilot") return command.includes(stageNeedle(task));
+  return command.includes("context resolve") && command.includes("--stage") && taskWord(task).test(command);
+}
+__name(marksStage, "marksStage");
+function marksIn(text3, task, kind) {
+  const quick = kind === "autopilot" ? stageNeedle(task) : "context resolve";
+  if (!text3.includes(quick)) return false;
+  for (const raw of text3.split("\n")) {
+    if (!raw.includes(quick) || !raw.includes('"tool_use"')) continue;
+    const line = parse(raw);
+    if (line === void 0) continue;
+    for (const b of blocks(line)) {
+      const input2 = b["input"];
+      if (b["type"] === "tool_use" && isObj(input2) && typeof input2["command"] === "string" && marksStage(input2["command"], task, kind)) return true;
+    }
+  }
+  return false;
+}
+__name(marksIn, "marksIn");
+function configDir(env) {
+  const dir = env["CLAUDE_CONFIG_DIR"];
+  if (dir !== void 0 && dir !== "") return dir;
+  const home = env["HOME"];
+  return home === void 0 || home === "" ? void 0 : paths.join(home, ".claude");
+}
+__name(configDir, "configDir");
+function discover(base2, session) {
+  const projects = paths.join(base2, "projects");
+  const mains = [];
+  const subs = [];
+  for (const e of readDirEntries(projects) ?? []) {
+    if (e.kind !== "dir") continue;
+    const main3 = paths.join(projects, e.name, `${session}.jsonl`);
+    if (isFile(main3)) mains.push(main3);
+    const dir = paths.join(projects, e.name, session, "subagents");
+    for (const s of readDirEntries(dir) ?? []) {
+      if (s.kind !== "file" || !/^agent-.*\.jsonl$/.test(s.name)) continue;
+      subs.push({ file: paths.join(dir, s.name), meta: paths.join(dir, s.name.replace(/\.jsonl$/, ".meta.json")) });
+    }
+  }
+  return { mains, subs };
+}
+__name(discover, "discover");
+function toolUseIdOfMeta(file2) {
+  const text3 = readText(file2);
+  if (text3 === void 0) return void 0;
+  const v = parse(text3);
+  const id = v?.["toolUseId"];
+  return typeof id === "string" ? id : void 0;
+}
+__name(toolUseIdOfMeta, "toolUseIdOfMeta");
+function claudeSession(env) {
+  const session = env["CLAUDE_CODE_SESSION_ID"] ?? "";
+  return session !== "" && validTaskId(session) ? session : "";
+}
+__name(claudeSession, "claudeSession");
+function stageNeedle(task) {
+  return `autopilot ${task} stage`;
+}
+__name(stageNeedle, "stageNeedle");
+function sessionFiles(env) {
+  const session = claudeSession(env);
+  if (session === "") return "no Claude Code session id";
+  const base2 = configDir(env);
+  if (base2 === void 0) return "no Claude Code configuration directory";
+  return discover(base2, session);
+}
+__name(sessionFiles, "sessionFiles");
+function ownRoots(task, found, fromMs, kind = "autopilot") {
+  const roots2 = [];
+  for (const file2 of [...found.mains, ...found.subs.map((s) => s.file)]) {
+    const m = mtimeMs(file2);
+    if (m === void 0 || m < fromMs) continue;
+    const text3 = readText(file2);
+    if (text3 !== void 0 && marksIn(text3, task, kind)) roots2.push({ file: file2, text: text3 });
+  }
+  return roots2;
+}
+__name(ownRoots, "ownRoots");
+function owned2(roots2, found, fromMs) {
+  const own2 = new Set(roots2.map((r) => r.file));
+  const ids = /* @__PURE__ */ new Set();
+  const take2 = /* @__PURE__ */ __name((text3) => {
+    for (const id of toolUseIds(text3)) ids.add(id);
+  }, "take");
+  for (const r of roots2) take2(r.text);
+  const pending3 = found.subs.filter((s) => !own2.has(s.file) && (mtimeMs(s.file) ?? 0) >= fromMs);
+  for (let grew = true; grew; ) {
+    grew = false;
+    for (const s of pending3) {
+      if (own2.has(s.file)) continue;
+      const id = toolUseIdOfMeta(s.meta);
+      if (id === void 0 || !ids.has(id)) continue;
+      own2.add(s.file);
+      take2(readText(s.file) ?? "");
+      grew = true;
+    }
+  }
+  return [...own2];
+}
+__name(owned2, "owned");
+function lineUsage(line) {
+  if (line["type"] !== "assistant") return void 0;
+  const message = line["message"];
+  if (!isObj(message) || !isObj(message["usage"])) return void 0;
+  const model = message["model"];
+  if (typeof model !== "string" || model === "<synthetic>") return void 0;
+  const usage4 = message["usage"];
+  const creation = usage4["cache_creation"];
+  return {
+    model,
+    speed: typeof usage4["speed"] === "string" ? usage4["speed"] : "standard",
+    input: num(usage4["input_tokens"]),
+    output: num(usage4["output_tokens"]),
+    cache_read: num(usage4["cache_read_input_tokens"]),
+    cache_write_5m: isObj(creation) ? num(creation["ephemeral_5m_input_tokens"]) : num(usage4["cache_creation_input_tokens"]),
+    cache_write_1h: isObj(creation) ? num(creation["ephemeral_1h_input_tokens"]) : 0,
+    at: typeof line["timestamp"] === "string" ? Date.parse(line["timestamp"]) : Number.NaN,
+    id: typeof message["id"] === "string" ? message["id"] : void 0
+  };
+}
+__name(lineUsage, "lineUsage");
+function sum2(files, fromMs, toMs) {
+  const seen = /* @__PURE__ */ new Set();
+  const by = /* @__PURE__ */ new Map();
+  for (const file2 of files) {
+    if ((mtimeMs(file2) ?? 0) < fromMs) continue;
+    for (const raw of (readText(file2) ?? "").split("\n")) {
+      if (!raw.includes('"usage"')) continue;
+      const stamp = /"timestamp":"([^"]*)"/.exec(raw);
+      if (stamp !== null) {
+        const t = Date.parse(stamp[1]);
+        if (Number.isFinite(t) && !(t >= fromMs && t < toMs)) continue;
+      }
+      const line = parse(raw);
+      const u2 = line === void 0 ? void 0 : lineUsage(line);
+      if (u2 === void 0 || !(u2.at >= fromMs && u2.at < toMs)) continue;
+      if (u2.id !== void 0) {
+        if (seen.has(u2.id)) continue;
+        seen.add(u2.id);
+      }
+      const key2 = `${u2.model}	${u2.speed}`;
+      const row3 = by.get(key2) ?? { model: u2.model, speed: u2.speed, messages: 0, input: 0, output: 0, cache_read: 0, cache_write_5m: 0, cache_write_1h: 0 };
+      row3.messages += 1;
+      row3.input += u2.input;
+      row3.output += u2.output;
+      row3.cache_read += u2.cache_read;
+      row3.cache_write_5m += u2.cache_write_5m;
+      row3.cache_write_1h += u2.cache_write_1h;
+      by.set(key2, row3);
+    }
+  }
+  return addTokens([[...by.values()]]);
+}
+__name(sum2, "sum");
+var NO_ROOT_SOURCE = "unavailable: no transcript marked a stage of this task";
+var NO_MARKS_ROOT_SOURCE = "unavailable: no transcript resolved a stage of this task";
+var PICKUP_SOURCE_PREFIX = "unavailable: after a pickup, closed by the coordinator";
+var isSubagentFile = /* @__PURE__ */ __name((file2) => /[\\/]subagents[\\/]/.test(file2), "isSubagentFile");
+function ownedFiles(ctx, q, kind = "autopilot") {
+  const unavailable = /* @__PURE__ */ __name((why2) => ({ source: `unavailable: ${why2}` }), "unavailable");
+  try {
+    const found = sessionFiles(ctx.env);
+    if (typeof found === "string") return unavailable(found);
+    const fromMs = Date.parse(q.from);
+    if (!Number.isFinite(fromMs) || !Number.isFinite(Date.parse(q.to))) return unavailable("the window has no readable times");
+    const roots2 = ownRoots(q.task, found, fromMs, kind);
+    if (roots2.length === 0) return { source: kind === "autopilot" ? NO_ROOT_SOURCE : NO_MARKS_ROOT_SOURCE };
+    return { files: owned2(roots2, found, fromMs) };
+  } catch (e) {
+    return unavailable(e instanceof Error ? e.message.split("\n")[0] ?? "error" : "error");
+  }
+}
+__name(ownedFiles, "ownedFiles");
+function combine(ctx, claude2, codex2, known, both2) {
+  if (known(claude2) && known(codex2)) return both2(claude2, codex2);
+  if (known(claude2)) return claude2;
+  if (known(codex2)) return codex2;
+  return claudeSession(ctx.env) === "" && hasCodexSessions(ctx.env) ? codex2 : claude2;
+}
+__name(combine, "combine");
+function ownedTokens(own2, q) {
+  if ("source" in own2) return { tokens: null, source: own2.source };
+  try {
+    const files = own2.files;
+    return { tokens: sum2(files, Date.parse(q.from), Date.parse(q.to)), source: `claude-code: ${files.length} transcript${files.length === 1 ? "" : "s"}` };
+  } catch (e) {
+    return { tokens: null, source: `unavailable: ${e instanceof Error ? e.message.split("\n")[0] ?? "error" : "error"}` };
+  }
+}
+__name(ownedTokens, "ownedTokens");
+function combineTokens(ctx, claude2, codex2) {
+  return combine(ctx, claude2, codex2, (r) => r.tokens !== null, (a, b) => ({ tokens: addTokens([a.tokens ?? [], b.tokens ?? []]), source: `${a.source}; ${b.source}` }));
+}
+__name(combineTokens, "combineTokens");
+function withCodex(ctx, claude2, q) {
+  return combineTokens(ctx, claude2, codexWindowTokens(ctx, q));
+}
+__name(withCodex, "withCodex");
+function firstRanAt(text3, needle) {
+  if (!text3.includes(needle)) return void 0;
+  let first;
+  for (const raw of text3.split("\n")) {
+    if (!raw.includes(needle) || !raw.includes('"tool_use"')) continue;
+    const line = parse(raw);
+    if (line === void 0) continue;
+    const at = typeof line["timestamp"] === "string" ? Date.parse(line["timestamp"]) : Number.NaN;
+    if (!Number.isFinite(at)) continue;
+    for (const b of blocks(line)) {
+      if (b["type"] !== "tool_use") continue;
+      const input2 = b["input"];
+      if (isObj(input2) && typeof input2["command"] === "string" && input2["command"].includes(needle)) {
+        if (first === void 0 || at < first) first = at;
+      }
+    }
+  }
+  return first;
+}
+__name(firstRanAt, "firstRanAt");
+function firstRequest(text3, fromMs) {
+  let best;
+  for (const raw of text3.split("\n")) {
+    if (!raw.includes('"usage"')) continue;
+    const line = parse(raw);
+    const u2 = line === void 0 ? void 0 : lineUsage(line);
+    if (u2 === void 0 || !Number.isFinite(u2.at) || u2.at < fromMs) continue;
+    if (best === void 0 || u2.at < best.at) best = { at: u2.at, tokens: u2.input + u2.cache_read + u2.cache_write_5m + u2.cache_write_1h };
+  }
+  return best?.tokens;
+}
+__name(firstRequest, "firstRequest");
+function startContext(ctx, q) {
+  const claude2 = claudeStartContext(ctx, q);
+  if (claude2.tokens !== null) return claude2;
+  return combine(ctx, claude2, codexStartContext(ctx, q), (r) => r.tokens !== null, (a) => a);
+}
+__name(startContext, "startContext");
+function claudeStartContext(ctx, q) {
+  const unavailable = /* @__PURE__ */ __name((why2) => ({ tokens: null, source: `unavailable: ${why2}` }), "unavailable");
+  try {
+    const found = sessionFiles(ctx.env);
+    if (typeof found === "string") return unavailable(found);
+    const fromMs = Date.parse(q.from);
+    if (!Number.isFinite(fromMs)) return unavailable("the run has no readable start time");
+    const needle = stageNeedle(q.task);
+    let root;
+    for (const { text: text3 } of ownRoots(q.task, found, fromMs)) {
+      const at = firstRanAt(text3, needle);
+      if (at !== void 0 && (root === void 0 || at < root.at)) root = { text: text3, at };
+    }
+    if (root === void 0) return { tokens: null, source: NO_ROOT_SOURCE };
+    const tokens = firstRequest(root.text, fromMs);
+    return tokens === void 0 ? unavailable("the task's transcript has no request") : { tokens, source: "claude-code" };
+  } catch (e) {
+    return unavailable(e instanceof Error ? e.message.split("\n")[0] ?? "error" : "error");
+  }
+}
+__name(claudeStartContext, "claudeStartContext");
+
+// src/core/metrics/activity.ts
+var SPLIT_SOURCE = "person = idle before a person's prompt in the main thread of the owned transcripts; CI = Bash calls of task ship, run watch and pr checks, from the call to its result; agent = the rest";
+var EFFORT_SOURCE = "CLAUDE_EFFORT of the session that closed the stage; a subagent's effort is not known";
+var NO_EFFORT_SOURCE = "unavailable: the runtime named no effort (CLAUDE_EFFORT is unset)";
+var CI_COMMAND = /\b(task ship|run watch|pr checks)\b/;
+var NULLS = { session: null, subagents: null, tool_calls: null, tool_errors: null, edits: null, agent_seconds: null, person_seconds: null, ci_seconds: null, split_source: null };
+function effortFields(env) {
+  const effort = env["CLAUDE_EFFORT"] ?? "";
+  return effort === "" ? { effort: null, effort_source: NO_EFFORT_SOURCE } : { effort, effort_source: EFFORT_SOURCE };
+}
+__name(effortFields, "effortFields");
+var overlap = /* @__PURE__ */ __name((from, to, window) => Math.max(0, Math.min(to, window.to) - Math.max(from, window.from)), "overlap");
+function isPrompt(line) {
+  if (line["type"] !== "user" || line["isMeta"] === true) return false;
+  const message = line["message"];
+  if (!isObj(message)) return false;
+  const content = message["content"];
+  if (typeof content === "string") return true;
+  return Array.isArray(content) && !content.some((b) => isObj(b) && b["type"] === "tool_result");
+}
+__name(isPrompt, "isPrompt");
+var EDIT_TOOLS = /* @__PURE__ */ new Set(["Edit", "MultiEdit", "Write", "NotebookEdit"]);
+var editMemory = /* @__PURE__ */ __name(() => ({ last: /* @__PURE__ */ new Map(), failed: /* @__PURE__ */ new Set() }), "editMemory");
+function editPath(name, input2) {
+  if (!isObj(input2)) return null;
+  const path = input2[name === "NotebookEdit" ? "notebook_path" : "file_path"];
+  return typeof path === "string" && path !== "" ? path : null;
+}
+__name(editPath, "editPath");
+function readEdit(memory, line, b, counted, out5) {
+  if (b["type"] === "tool_result") {
+    if (b["is_error"] === true && typeof b["tool_use_id"] === "string") memory.failed.add(b["tool_use_id"]);
+    return;
+  }
+  const name = b["name"];
+  if (b["type"] !== "tool_use" || typeof name !== "string" || !EDIT_TOOLS.has(name)) return;
+  const id = typeof b["id"] === "string" ? b["id"] : "";
+  const path = editPath(name, b["input"]);
+  const previous = path === null ? void 0 : memory.last.get(path);
+  if (counted) {
+    const message = line["message"];
+    const named = isObj(message) ? message["model"] : void 0;
+    const model = typeof named === "string" && named !== "" && named !== "<synthetic>" ? named : "unknown";
+    const mine = out5.get(model) ?? { calls: 0, repeated: 0 };
+    mine.calls += 1;
+    if (previous !== void 0 && previous.name === name && memory.failed.has(previous.id)) mine.repeated += 1;
+    out5.set(model, mine);
+  }
+  if (path !== null) memory.last.set(path, { name, id });
+}
+__name(readEdit, "readEdit");
+var editsOf = /* @__PURE__ */ __name((counts) => Object.fromEntries([...counts.entries()].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)), "editsOf");
+function tally(files, q, calls, edits) {
+  const seenUse = /* @__PURE__ */ new Set();
+  const seenError = /* @__PURE__ */ new Set();
+  const total = { subagents: 0, errors: 0, person: 0, ci: 0 };
+  for (const file2 of files) {
+    if ((mtimeMs(file2) ?? 0) < q.from) continue;
+    const main3 = !isSubagentFile(file2);
+    const t = { active: false, person: 0, ci: 0 };
+    const stamped = /* @__PURE__ */ __name((raw) => {
+      const m = /"timestamp":"([^"]*)"/.exec(raw);
+      return m === null ? Number.NaN : Date.parse(m[1]);
+    }, "stamped");
+    const memory = editMemory();
+    const waits = /* @__PURE__ */ new Map();
+    const results = /* @__PURE__ */ new Map();
+    let before2 = Number.NaN;
+    for (const raw of (readText(file2) ?? "").split("\n")) {
+      const at = stamped(raw);
+      const inside2 = at >= q.from && at < q.to;
+      if (inside2) t.active = true;
+      if (raw.includes('"tool_use"') || raw.includes('"tool_result"') || main3 && raw.includes('"type":"user"')) {
+        const line = parse(raw);
+        if (line !== void 0) {
+          if (main3 && Number.isFinite(at) && Number.isFinite(before2) && isPrompt(line)) t.person += overlap(before2, at, q);
+          for (const b of blocks(line)) {
+            const id = typeof b["id"] === "string" ? b["id"] : typeof b["tool_use_id"] === "string" ? b["tool_use_id"] : "";
+            if (b["type"] === "tool_result") readEdit(memory, line, b, false, edits);
+            if (b["type"] === "tool_use" && Number.isFinite(at)) {
+              const fresh = inside2 && !seenUse.has(id);
+              readEdit(memory, line, b, fresh, edits);
+              if (fresh) {
+                if (id !== "") seenUse.add(id);
+                const name = typeof b["name"] === "string" ? b["name"] : "unknown";
+                calls.set(name, (calls.get(name) ?? 0) + 1);
+              }
+              const input2 = b["input"];
+              if (id !== "" && b["name"] === "Bash" && isObj(input2) && typeof input2["command"] === "string" && CI_COMMAND.test(input2["command"])) waits.set(id, at);
+            } else if (b["type"] === "tool_result" && Number.isFinite(at)) {
+              if (id !== "" && !results.has(id)) results.set(id, at);
+              if (inside2 && b["is_error"] === true && !seenError.has(id)) {
+                if (id !== "") seenError.add(id);
+                total.errors += 1;
+              }
+            }
+          }
+        }
+      }
+      if (Number.isFinite(at)) before2 = at;
+    }
+    for (const [id, start2] of waits) {
+      const end2 = results.get(id);
+      if (end2 !== void 0) t.ci += overlap(start2, end2, q);
+    }
+    if (t.active && !main3) total.subagents += 1;
+    total.person += t.person;
+    total.ci += t.ci;
+  }
+  return total;
+}
+__name(tally, "tally");
+function activityFields(ctx, q, seconds3, own2) {
+  const effort = effortFields(ctx.env);
+  if ("source" in own2) return { ...NULLS, ...effort };
+  try {
+    const window = { from: Date.parse(q.from), to: Date.parse(q.to) };
+    const calls = /* @__PURE__ */ new Map();
+    const edits = /* @__PURE__ */ new Map();
+    const got = tally(own2.files, window, calls, edits);
+    const person = Math.round(got.person / 1e3);
+    const ci = Math.round(got.ci / 1e3);
+    return {
+      session: claudeSession(ctx.env),
+      subagents: got.subagents,
+      tool_calls: Object.fromEntries([...calls.entries()].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)),
+      tool_errors: got.errors,
+      edits: editsOf(edits),
+      agent_seconds: Math.max(0, seconds3 - person - ci),
+      person_seconds: person,
+      ci_seconds: ci,
+      split_source: SPLIT_SOURCE,
+      ...effort
+    };
+  } catch {
+    return { ...NULLS, ...effort };
+  }
+}
+__name(activityFields, "activityFields");
+function windowFacts(ctx, q, seconds3, kind) {
+  const own2 = ownedFiles(ctx, q, kind);
+  return { got: ownedTokens(own2, q), fields: activityFields(ctx, q, seconds3, own2) };
+}
+__name(windowFacts, "windowFacts");
+
+// src/core/metrics/executor.ts
+var EXECUTOR_SOURCE_PREFIX = "unavailable: an executor's work was not read";
+function stretchExecutors(ctx, id, stage3, repaired) {
+  const out5 = [];
+  const add2 = /* @__PURE__ */ __name((field, what) => {
+    const key2 = `executor.${field}`;
+    const runtime = executorSetting(ctx, id, field).value;
+    if (runtime !== "" && !out5.some((e) => e.key === key2)) out5.push({ runtime, key: key2, what });
+  }, "add");
+  if (stage3 === "implement") add2("implement_runtime", stage3);
+  if (isReviewStage(stage3)) add2("review_runtime", stage3);
+  if (repaired) add2("implement_runtime", "a repair");
+  return out5;
+}
+__name(stretchExecutors, "stretchExecutors");
+function repairedSince(run3, closedBy) {
+  for (let i = closedBy - 1; i >= 0; i--) {
+    const event = run3[i]?.event;
+    if (event === "repair") return true;
+    if (event === "stage") return false;
+  }
+  return false;
+}
+__name(repairedSince, "repairedSince");
+function executorGap(got, executors, found) {
+  if (got.tokens === null) return got;
+  const miss = executors.find((e) => !found.has(e.runtime));
+  if (miss === void 0) return got;
+  return {
+    tokens: null,
+    source: `${EXECUTOR_SOURCE_PREFIX}: ${miss.what} ran in ${miss.runtime}'s own process (${miss.key}), whose logs show no agent of this task in the stretch; only the coordinator's part was read`
+  };
+}
+__name(executorGap, "executorGap");
+
+// src/core/metrics/prices.ts
+var PRICES_AS_OF = "2026-11-03";
+var COST_BASIS = "anthropic-api-list-price";
+function p(input2, output2, cacheRead2, note) {
+  return { input: input2, output: output2, cacheRead: cacheRead2 ?? input2 / 10, ...note === void 0 ? {} : { note } };
+}
+__name(p, "p");
+var TABLE = {
+  "fable-5-2": p(8, 40, 0.2),
+  "mythos-5-2": p(8, 40, 0.2),
+  "fable-5-1": p(10, 50, 0.25),
+  "mythos-5-1": p(10, 50, 0.25),
+  "fable-5": p(10, 50, 1),
+  "opus-5-5": p(4, 20, 0.2),
+  "opus-5": p(5, 25),
+  "opus-4-8": p(5, 25),
+  "opus-4-7": p(5, 25),
+  "opus-4-6": p(5, 25),
+  "sonnet-5-5": p(2, 10, 0.1),
+  "sonnet-5": p(2, 10),
+  "sonnet-4-6": p(3, 15),
+  // Up to 100K tokens a request; above it 0.50/2.50. The tokens of a request are not kept apart, so the lower step is used.
+  "haiku-5-5": p(0.1, 0.5, void 0, "haiku-5-5 is priced at its first step (up to 100K tokens a request)"),
+  "haiku-4-5": p(1, 5)
+};
+var WRITE_5M = 1.25;
+var WRITE_1H = 2;
+function priceOf(model) {
+  const name = model.replace(/^claude-/, "").replace(/-[0-9]{8}$/, "");
+  return TABLE[name];
+}
+__name(priceOf, "priceOf");
+function costOf(rows) {
+  if (rows === null) return { cost_usd: null, cost_note: null, cost_missing: "no token data" };
+  let usd = 0;
+  const notes = /* @__PURE__ */ new Set();
+  for (const r of rows) {
+    if (r.speed !== "standard") return { cost_usd: null, cost_note: null, cost_missing: `speed ${r.speed} of ${r.model} is not priced` };
+    const price = priceOf(r.model);
+    if (price === void 0) return { cost_usd: null, cost_note: null, cost_missing: `unknown model ${r.model}` };
+    if (price.note !== void 0) notes.add(price.note);
+    usd += (r.input * price.input + r.output * price.output + r.cache_read * price.cacheRead + r.cache_write_5m * price.input * WRITE_5M + r.cache_write_1h * price.input * WRITE_1H) / 1e6;
+  }
+  return { cost_usd: Math.round(usd * 1e6) / 1e6, cost_note: notes.size === 0 ? null : [...notes].join("; "), cost_missing: null };
+}
+__name(costOf, "costOf");
+
+// src/core/metrics/store.ts
+init_clock();
+import { randomUUID } from "node:crypto";
+init_paths();
+init_revision();
+
+// src/core/os/sqlite.ts
+init_paths();
+function openDb(file2) {
+  const { DatabaseSync: Database } = process.getBuiltinModule("node:sqlite");
+  const db = new Database(paths.toOs(file2));
+  try {
+    db.exec("PRAGMA busy_timeout = 2000; PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL; PRAGMA foreign_keys = ON;");
+  } catch (e) {
+    try {
+      db.close();
+    } catch {
+    }
+    throw e;
+  }
+  return db;
+}
+__name(openDb, "openDb");
+
+// src/core/metrics/store.ts
+var STORE_REL = ".ai/runtime/jig.db";
+var SCHEMA_VERSION = 1;
+var LINE_VERSION = 1;
+var HEAD_BYTES = 256;
+var NAMED = 5;
+function storePath(ctx) {
+  return paths.join(cloneRoot(ctx.root), ".ai", "runtime", "jig.db");
+}
+__name(storePath, "storePath");
+function journalPath(ctx) {
+  return paths.join(cloneRoot(ctx.root), ".ai", "runtime", "extract.jsonl");
+}
+__name(journalPath, "journalPath");
+var V1 = `
+CREATE TABLE clone (
+  id TEXT PRIMARY KEY,
+  project_id TEXT,
+  root TEXT, remote TEXT,
+  created_at TEXT NOT NULL,
+  journal_offset INTEGER NOT NULL DEFAULT 0,
+  journal_head TEXT
+);
+CREATE TABLE task (
+  task TEXT PRIMARY KEY, at TEXT NOT NULL,
+  class TEXT, depth TEXT, route TEXT, status TEXT, created TEXT,
+  autopilot_mode TEXT, autopilot_started TEXT, autopilot_ended TEXT, autopilot_end_reason TEXT,
+  autopilot_stops TEXT, autopilot_repairs INTEGER, autopilot_resumes INTEGER,
+  autopilot_decides INTEGER, autopilot_approves INTEGER, autopilot_runner TEXT, autopilot_pickups INTEGER,
+  seconds_total INTEGER, seconds_waiting_person INTEGER, seconds_waiting_ci INTEGER, seconds_waiting_ci_source TEXT,
+  review_rounds INTEGER,
+  findings_p0 INTEGER, findings_p1 INTEGER, findings_p2 INTEGER, findings_p3 INTEGER,
+  findings_open INTEGER, findings_fixed INTEGER, findings_closed INTEGER, findings_dismissed INTEGER,
+  gate_state TEXT, gate_by TEXT, gate_questions INTEGER,
+  change_commits INTEGER, change_files INTEGER, change_added INTEGER, change_deleted INTEGER,
+  pr_url TEXT,
+  tokens_known INTEGER NOT NULL DEFAULT 0,
+  missing TEXT, extra TEXT
+);
+CREATE TABLE stage (
+  id INTEGER PRIMARY KEY, task TEXT NOT NULL, at TEXT NOT NULL,
+  stage TEXT, from_at TEXT, to_at TEXT, seconds INTEGER,
+  tokens_known INTEGER NOT NULL DEFAULT 0, tokens_source TEXT,
+  context_start INTEGER, context_start_source TEXT,
+  extra TEXT,
+  UNIQUE (task, stage, from_at, to_at)
+);
+CREATE TABLE usage (
+  id INTEGER PRIMARY KEY, task TEXT NOT NULL, at TEXT NOT NULL,
+  stage_id INTEGER REFERENCES stage(id) ON DELETE CASCADE,
+  model TEXT NOT NULL, speed TEXT NOT NULL, messages INTEGER, input INTEGER, output INTEGER,
+  cache_read INTEGER, cache_write_5m INTEGER, cache_write_1h INTEGER,
+  effort TEXT, runtime TEXT
+);
+CREATE TABLE finding (
+  task TEXT NOT NULL, finding TEXT NOT NULL, at TEXT NOT NULL,
+  severity TEXT, status TEXT, location TEXT, summary TEXT, date TEXT, reason TEXT,
+  finder TEXT, finder_source TEXT, extra TEXT,
+  PRIMARY KEY (task, finding)
+);
+CREATE TABLE event (
+  id INTEGER PRIMARY KEY, kind TEXT NOT NULL, task TEXT, at TEXT NOT NULL,
+  data TEXT, source TEXT UNIQUE
+);
+CREATE TABLE review_round  (id INTEGER PRIMARY KEY, task TEXT, at TEXT NOT NULL);
+CREATE TABLE ship          (id INTEGER PRIMARY KEY, task TEXT, at TEXT NOT NULL);
+CREATE TABLE ci_run        (id INTEGER PRIMARY KEY, task TEXT, at TEXT NOT NULL);
+CREATE TABLE verify_run    (id INTEGER PRIMARY KEY, task TEXT, at TEXT NOT NULL);
+CREATE TABLE tool_failure  (id INTEGER PRIMARY KEY, task TEXT, at TEXT NOT NULL);
+CREATE TABLE context_given (id INTEGER PRIMARY KEY, task TEXT, at TEXT NOT NULL);
+CREATE TABLE defect_link   (id INTEGER PRIMARY KEY, task TEXT, at TEXT NOT NULL);
+CREATE INDEX stage_task ON stage(task);
+CREATE INDEX usage_task ON usage(task);
+CREATE INDEX event_kind ON event(kind);
+`;
+var TIMED = ["task", "stage", "usage", "finding", "event", "review_round", "ship", "ci_run", "verify_run", "tool_failure", "context_given", "defect_link"];
+var MIGRATIONS = [
+  (db, birth) => {
+    db.exec(V1);
+    db.prepare("INSERT INTO clone (id, root, created_at) VALUES (?, ?, ?)").run(randomUUID(), birth.root, birth.now);
+  }
+];
+if (MIGRATIONS.length !== SCHEMA_VERSION) throw new Error("metrics store: SCHEMA_VERSION is not the number of migrations");
+var NewerSchema = class extends Error {
+  static {
+    __name(this, "NewerSchema");
+  }
+  version;
+  constructor(version3) {
+    super(`it has schema ${version3}; this Jig writes up to ${SCHEMA_VERSION}`);
+    this.version = version3;
+  }
+};
+var userVersion = /* @__PURE__ */ __name((db) => db.prepare("PRAGMA user_version").get().user_version, "userVersion");
+function transaction(db, fn) {
+  db.exec("BEGIN IMMEDIATE");
+  try {
+    const out5 = fn();
+    db.exec("COMMIT");
+    return out5;
+  } catch (e) {
+    try {
+      db.exec("ROLLBACK");
+    } catch {
+    }
+    throw e;
+  }
+}
+__name(transaction, "transaction");
+function migrate(db, ctx) {
+  const before2 = userVersion(db);
+  if (before2 > SCHEMA_VERSION) throw new NewerSchema(before2);
+  if (before2 === SCHEMA_VERSION) return;
+  transaction(db, () => {
+    const v = userVersion(db);
+    if (v > SCHEMA_VERSION) throw new NewerSchema(v);
+    for (let i = v; i < MIGRATIONS.length; i++) MIGRATIONS[i](db, { root: cloneRoot(ctx.root), now: nowUtc(ctx.clock) });
+    db.exec(`PRAGMA user_version = ${MIGRATIONS.length}`);
+  });
+}
+__name(migrate, "migrate");
+var oneLine = /* @__PURE__ */ __name((e) => (e instanceof Error ? e.message : String(e)).replace(/\s+/g, " ").trim(), "oneLine");
+function attempt(ctx, create, fn, err) {
+  const file2 = storePath(ctx);
+  if (!create && !isFile(file2) && !isFile(journalPath(ctx))) return void 0;
+  let db;
+  try {
+    if (!makeDirs2(paths.dirname(file2))) throw new Error(`cannot make ${paths.dirname(file2)}`);
+    db = openDb(file2);
+    migrate(db, ctx);
+    importJournal(db, ctx, err);
+    return { ok: true, value: fn(db) };
+  } catch (e) {
+    return e instanceof NewerSchema ? { ok: false, why: e.message, newer: e.version } : { ok: false, why: oneLine(e) };
+  } finally {
+    try {
+      db?.close();
+    } catch {
+    }
+  }
+}
+__name(attempt, "attempt");
+function read(ctx, fn, empty) {
+  const r = attempt(ctx, false, fn);
+  return r !== void 0 && r.ok ? r.value : empty();
+}
+__name(read, "read");
+var isObj2 = /* @__PURE__ */ __name((v) => typeof v === "object" && v !== null && !Array.isArray(v), "isObj");
+var isInt = /* @__PURE__ */ __name((v) => typeof v === "number" && Number.isSafeInteger(v), "isInt");
+var scalar2 = /* @__PURE__ */ __name((col, kind, key2 = col) => ({ col, path: [key2], kind }), "scalar");
+function fits(v, kind) {
+  if (v === null) return true;
+  if (kind === "s") return typeof v === "string";
+  if (kind === "i") return isInt(v);
+  return typeof v === "object";
+}
+__name(fits, "fits");
+var toCell = /* @__PURE__ */ __name((v, kind) => v === null || v === void 0 ? null : kind === "j" ? JSON.stringify(v) : v, "toCell");
+var fromCell = /* @__PURE__ */ __name((v, kind) => v === null || v === void 0 ? null : kind === "j" ? JSON.parse(String(v)) : v, "fromCell");
+function getAt(o, p2) {
+  let cur = o;
+  for (const k of p2) {
+    if (!isObj2(cur)) return void 0;
+    cur = cur[k];
+  }
+  return cur;
+}
+__name(getAt, "getAt");
+function dropAt(o, p2) {
+  const [k, ...rest] = p2;
+  if (rest.length === 0) {
+    delete o[k];
+    return;
+  }
+  const child = o[k];
+  if (!isObj2(child)) return;
+  dropAt(child, rest);
+  if (Object.keys(child).length === 0) delete o[k];
+}
+__name(dropAt, "dropAt");
+var sub = /* @__PURE__ */ __name((key2, ...cols) => cols.map(([col, kind, leaf]) => ({ col, kind, path: [key2, leaf] })), "sub");
+var SEVERITIES = ["P0", "P1", "P2", "P3"];
+var STATUSES = ["open", "fixed", "closed", "dismissed"];
+var AUTOPILOT = {
+  key: "autopilot",
+  present: "autopilot_started",
+  cols: sub(
+    "autopilot",
+    ["autopilot_mode", "s", "mode"],
+    ["autopilot_started", "s", "started"],
+    ["autopilot_ended", "s", "ended"],
+    ["autopilot_end_reason", "s", "end_reason"],
+    ["autopilot_stops", "j", "stops"],
+    ["autopilot_repairs", "i", "repairs"],
+    ["autopilot_resumes", "i", "resumes"],
+    ["autopilot_decides", "i", "decides"],
+    ["autopilot_approves", "i", "approves"],
+    ["autopilot_runner", "s", "runner"],
+    ["autopilot_pickups", "i", "pickups"]
+  )
+};
+var SECONDS = {
+  key: "seconds",
+  cols: sub("seconds", ["seconds_total", "i", "total"], ["seconds_waiting_person", "i", "waiting_person"], ["seconds_waiting_ci", "i", "waiting_ci"], ["seconds_waiting_ci_source", "s", "waiting_ci_source"])
+};
+var FINDINGS = {
+  key: "findings",
+  cols: [
+    ...SEVERITIES.map((s) => ({ col: `findings_${s.toLowerCase()}`, kind: "i", path: ["findings", "by_severity", s] })),
+    ...STATUSES.map((s) => ({ col: `findings_${s}`, kind: "i", path: ["findings", "by_status", s] }))
+  ]
+};
+var GATE = { key: "gate", present: "gate_state", cols: sub("gate", ["gate_state", "s", "state"], ["gate_by", "s", "by"], ["gate_questions", "i", "questions"]) };
+var CHANGE = { key: "change", present: "change_commits", cols: sub("change", ["change_commits", "i", "commits"], ["change_files", "i", "files"], ["change_added", "i", "added"], ["change_deleted", "i", "deleted"]) };
+var TASK_SCALARS = [
+  scalar2("class", "s"),
+  scalar2("depth", "s"),
+  scalar2("route", "j"),
+  scalar2("status", "s"),
+  scalar2("created", "s"),
+  scalar2("review_rounds", "i"),
+  scalar2("pr_url", "s"),
+  scalar2("missing", "j")
+];
+var GROUPS = [AUTOPILOT, SECONDS, FINDINGS, GATE, CHANGE];
+var STAGE_SCALARS = [scalar2("seconds", "i"), scalar2("tokens_source", "s")];
+var FINDING_SCALARS = [
+  scalar2("severity", "s"),
+  scalar2("status", "s"),
+  scalar2("location", "s", "where"),
+  scalar2("summary", "s"),
+  scalar2("date", "s"),
+  scalar2("reason", "s"),
+  scalar2("finder", "s"),
+  scalar2("finder_source", "s")
+];
+function takeScalars(row3, cols) {
+  for (const c of cols) {
+    const v = row3.rest[c.path[0]];
+    if (v === void 0) continue;
+    if (!fits(v, c.kind)) continue;
+    row3.cells.set(c.col, toCell(v, c.kind));
+    delete row3.rest[c.path[0]];
+  }
+}
+__name(takeScalars, "takeScalars");
+function takeGroup(row3, g) {
+  let v = row3.rest[g.key];
+  if (v === void 0 || v === null) {
+    if (v === null) delete row3.rest[g.key];
+    return;
+  }
+  if (!isObj2(v)) return;
+  if (g === AUTOPILOT && "runner" in v && !("pickups" in v)) v = { ...v, pickups: 0 };
+  const copy2 = JSON.parse(JSON.stringify({ [g.key]: v }));
+  const cells = /* @__PURE__ */ new Map();
+  for (const c of g.cols) {
+    const got = getAt(copy2, c.path);
+    if (got === void 0) continue;
+    if (!fits(got, c.kind)) return;
+    cells.set(c.col, toCell(got, c.kind));
+    dropAt(copy2, c.path);
+  }
+  if (Object.keys(copy2).length > 0) return;
+  if (g.present !== void 0 && cells.get(g.present) == null) return;
+  for (const [k, x] of cells) row3.cells.set(k, x);
+  delete row3.rest[g.key];
+}
+__name(takeGroup, "takeGroup");
+var ENVELOPE = ["v", "kind", "at"];
+function openRow(line, skip) {
+  const rest = {};
+  for (const [k, x] of Object.entries(line)) if (!ENVELOPE.includes(k) && !skip.includes(k)) rest[k] = x;
+  return { cells: /* @__PURE__ */ new Map(), rest };
+}
+__name(openRow, "openRow");
+var extraOf = /* @__PURE__ */ __name((rest) => Object.keys(rest).length === 0 ? null : JSON.stringify(rest), "extraOf");
+var TOKEN_KEYS = ["model", "speed", "messages", "input", "output", "cache_read", "cache_write_5m", "cache_write_1h"];
+var TOKEN_EXTRA_KEYS = ["effort", "runtime"];
+function tokenRows(v) {
+  if (!Array.isArray(v)) return void 0;
+  const out5 = [];
+  for (const r of v) {
+    if (!isObj2(r) || Object.keys(r).some((k) => !TOKEN_KEYS.includes(k) && !TOKEN_EXTRA_KEYS.includes(k))) return void 0;
+    for (const k of TOKEN_EXTRA_KEYS) if (r[k] !== void 0 && typeof r[k] !== "string") return void 0;
+    for (const k of TOKEN_KEYS) {
+      const x = r[k];
+      if (k === "model" || k === "speed" ? typeof x !== "string" : !isInt(x)) return void 0;
+    }
+    out5.push(r);
+  }
+  return out5;
+}
+__name(tokenRows, "tokenRows");
+function takeTokens(row3) {
+  const v = row3.rest["tokens"];
+  if (v === void 0) return { rows: void 0, known: 0 };
+  if (v === null) {
+    delete row3.rest["tokens"];
+    return { rows: void 0, known: 0 };
+  }
+  const rows = tokenRows(v);
+  if (rows === void 0) return { rows: void 0, known: 0 };
+  delete row3.rest["tokens"];
+  return { rows, known: 1 };
+}
+__name(takeTokens, "takeTokens");
+function insertUsage(db, task, at, stageId, rows) {
+  if (rows === void 0) return;
+  const q = db.prepare("INSERT INTO usage (task, at, stage_id, model, speed, messages, input, output, cache_read, cache_write_5m, cache_write_1h, effort, runtime) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+  for (const r of rows) {
+    const x = r;
+    q.run(task, at, stageId, r.model, r.speed, r.messages, r.input, r.output, r.cache_read, r.cache_write_5m, r.cache_write_1h, x["effort"] ?? null, x["runtime"] ?? null);
+  }
+}
+__name(insertUsage, "insertUsage");
+function insertRow(db, table, cells) {
+  const names4 = [...cells.keys()];
+  const r = db.prepare(`INSERT INTO ${table} (${names4.join(", ")}) VALUES (${names4.map(() => "?").join(", ")})`).run(...cells.values());
+  return Number(r.lastInsertRowid);
+}
+__name(insertRow, "insertRow");
+function keepEvent(db, kind, task, at, data, source) {
+  db.prepare("INSERT OR IGNORE INTO event (kind, task, at, data, source) VALUES (?, ?, ?, ?, ?)").run(kind, task, at, data === void 0 ? null : JSON.stringify(data), source);
+}
+__name(keepEvent, "keepEvent");
+var stale = /* @__PURE__ */ __name((existing, at) => typeof existing === "string" && existing > at, "stale");
+function placeTask(db, line, task) {
+  const old = db.prepare("SELECT at FROM task WHERE task = ?").get(task);
+  if (old !== void 0 && stale(old.at, line.at)) return;
+  const row3 = openRow(line, ["task"]);
+  takeScalars(row3, TASK_SCALARS);
+  for (const g of GROUPS) takeGroup(row3, g);
+  const tokens = takeTokens(row3);
+  row3.cells.set("task", task);
+  row3.cells.set("at", line.at);
+  row3.cells.set("tokens_known", tokens.known);
+  row3.cells.set("extra", extraOf(row3.rest));
+  db.prepare("DELETE FROM usage WHERE task = ? AND stage_id IS NULL").run(task);
+  db.prepare("DELETE FROM task WHERE task = ?").run(task);
+  insertRow(db, "task", row3.cells);
+  insertUsage(db, task, line.at, null, tokens.rows);
+}
+__name(placeTask, "placeTask");
+function placeStage(db, line, task, stage3, from, to) {
+  const old = db.prepare("SELECT id, at FROM stage WHERE task = ? AND stage = ? AND from_at = ? AND to_at = ?").get(task, stage3, from, to);
+  if (old !== void 0 && stale(old.at, line.at)) return;
+  const row3 = openRow(line, ["task", "stage", "from", "to"]);
+  takeScalars(row3, STAGE_SCALARS);
+  const tokens = takeTokens(row3);
+  const source = row3.rest["context_start_source"];
+  const start2 = row3.rest["context_start"];
+  if (typeof source === "string" && (start2 === void 0 || fits(start2, "i"))) {
+    row3.cells.set("context_start_source", source);
+    row3.cells.set("context_start", start2 === void 0 ? null : toCell(start2, "i"));
+    delete row3.rest["context_start_source"];
+    delete row3.rest["context_start"];
+  }
+  row3.cells.set("tokens_known", tokens.known);
+  row3.cells.set("extra", extraOf(row3.rest));
+  row3.cells.set("at", line.at);
+  let id;
+  if (old === void 0) {
+    row3.cells.set("task", task);
+    row3.cells.set("stage", stage3);
+    row3.cells.set("from_at", from);
+    row3.cells.set("to_at", to);
+    id = insertRow(db, "stage", row3.cells);
+  } else {
+    id = old.id;
+    const names4 = ["at", "seconds", "tokens_known", "tokens_source", "context_start", "context_start_source", "extra"];
+    db.prepare(`UPDATE stage SET ${names4.map((n) => `${n} = ?`).join(", ")} WHERE id = ?`).run(...names4.map((n) => row3.cells.get(n) ?? null), id);
+    db.prepare("DELETE FROM usage WHERE stage_id = ?").run(id);
+  }
+  insertUsage(db, task, line.at, id, tokens.rows);
+}
+__name(placeStage, "placeStage");
+function placeFinding(db, line, task, finding) {
+  const old = db.prepare("SELECT at FROM finding WHERE task = ? AND finding = ?").get(task, finding);
+  if (old !== void 0 && stale(old.at, line.at)) return;
+  const row3 = openRow(line, ["task", "finding"]);
+  takeScalars(row3, FINDING_SCALARS);
+  row3.cells.set("task", task);
+  row3.cells.set("finding", finding);
+  row3.cells.set("at", line.at);
+  row3.cells.set("extra", extraOf(row3.rest));
+  db.prepare("DELETE FROM finding WHERE task = ? AND finding = ?").run(task, finding);
+  insertRow(db, "finding", row3.cells);
+}
+__name(placeFinding, "placeFinding");
+function placeLine(db, line, opts = {}) {
+  const raw = /* @__PURE__ */ __name(() => opts.source ?? JSON.stringify(line), "raw");
+  const unplaced = /* @__PURE__ */ __name((reason) => {
+    keepEvent(db, "unplaced", null, line.at, { line: raw(), reason }, raw());
+    return { unplaced: reason };
+  }, "unplaced");
+  const task = line["task"];
+  switch (line.kind) {
+    case "task":
+      if (typeof task !== "string") return unplaced("no task");
+      placeTask(db, line, task);
+      return "placed";
+    case "stage": {
+      const [stage3, from, to] = [line["stage"], line["from"], line["to"]];
+      if (typeof task !== "string" || typeof stage3 !== "string" || typeof from !== "string" || typeof to !== "string") return unplaced("no task, stage or window");
+      placeStage(db, line, task, stage3, from, to);
+      return "placed";
+    }
+    case "finding": {
+      const finding = line["finding"];
+      if (typeof task !== "string" || typeof finding !== "string") return unplaced("no task or finding id");
+      placeFinding(db, line, task, finding);
+      return "placed";
+    }
+    default: {
+      const data = openRow(line, typeof task === "string" ? ["task"] : []).rest;
+      keepEvent(db, line.kind, typeof task === "string" ? task : null, line.at, data, opts.source ?? null);
+      return "event";
+    }
+  }
+}
+__name(placeLine, "placeLine");
+function parseLine(raw) {
+  let value;
+  try {
+    value = JSON.parse(raw);
+  } catch {
+    return { why: "not JSON" };
+  }
+  if (!isObj2(value)) return { why: "not an object" };
+  if (value["v"] !== LINE_VERSION) return { why: value["v"] === void 0 ? "no version" : `version ${JSON.stringify(value["v"])}` };
+  if (typeof value["kind"] !== "string" || typeof value["at"] !== "string") return { why: "no kind or no at" };
+  return { line: value };
+}
+__name(parseLine, "parseLine");
+function pending(db, file2) {
+  const size = fileSize(file2);
+  const headBytes = readHead(file2, HEAD_BYTES);
+  if (size === void 0 || headBytes === void 0 || size === 0) return void 0;
+  const head = headBytes.toString("latin1");
+  const seen = db.prepare("SELECT journal_offset AS offset, journal_head AS head FROM clone LIMIT 1").get();
+  if (seen === void 0) return void 0;
+  const same2 = seen.head !== null && head.startsWith(seen.head) && size >= seen.offset;
+  const from = same2 ? seen.offset : 0;
+  return same2 && from === size ? void 0 : { from, size, head };
+}
+__name(pending, "pending");
+function importJournal(db, ctx, err) {
+  const file2 = journalPath(ctx);
+  try {
+    if (pending(db, file2) === void 0) return;
+    const named = [];
+    let total = 0;
+    let bad = 0;
+    transaction(db, () => {
+      const todo = pending(db, file2);
+      const buf = readBytes(file2);
+      if (todo === void 0 || buf === void 0) return;
+      const end2 = buf.lastIndexOf(10) + 1;
+      let at = 1;
+      for (let i = 0; i < Math.min(todo.from, buf.length); i++) if (buf[i] === 10) at++;
+      const now = nowUtc(ctx.clock);
+      if (end2 > todo.from) {
+        for (const raw of buf.subarray(todo.from, end2).toString("utf8").split("\n").slice(0, -1)) {
+          const lineNo = at++;
+          if (raw.trim() === "") continue;
+          total++;
+          const parsed = parseLine(raw);
+          let why2;
+          if ("why" in parsed) {
+            keepEvent(db, "unplaced", null, now, { line: raw, reason: parsed.why }, raw);
+            why2 = parsed.why;
+          } else {
+            const placed = placeLine(db, parsed.line, { source: raw });
+            if (typeof placed === "object") why2 = placed.unplaced;
+          }
+          if (why2 !== void 0) {
+            bad++;
+            if (named.length < NAMED) named.push(`line ${lineNo} (${why2})`);
+          }
+        }
+      }
+      db.prepare("UPDATE clone SET journal_offset = ?, journal_head = ?").run(Math.max(end2, todo.from), todo.head);
+    });
+    if (bad > 0) err?.(`jig: metrics: imported ${total} lines of extract.jsonl into jig.db; ${bad} not placed: ${named.join(", ")}${bad > named.length ? `, and ${bad - named.length} more` : ""}
+`);
+  } catch (e) {
+    err?.(`jig: metrics: could not import extract.jsonl into ${STORE_REL}: ${oneLine(e)}
+`);
+  }
+}
+__name(importJournal, "importJournal");
+function recordLines2(ctx, lines7, err) {
+  let built;
+  try {
+    const at = nowUtc(ctx.clock);
+    built = lines7.map((l) => JSON.parse(JSON.stringify({ v: LINE_VERSION, kind: l.kind, at, ...l.fields })));
+  } catch (e) {
+    err?.(`jig: metrics: could not write ${STORE_REL}: ${oneLine(e)}
+`);
+    return false;
+  }
+  const r = attempt(ctx, true, (db) => transaction(db, () => built.forEach((l) => placeLine(db, l))), err);
+  if (r !== void 0 && r.ok) return true;
+  err?.(`jig: metrics: could not write ${STORE_REL}: ${r?.why ?? "no store"}
+`);
+  return false;
+}
+__name(recordLines2, "recordLines");
+async function ensureClone(ctx) {
+  try {
+    const known = attempt(ctx, true, (db) => db.prepare("SELECT project_id AS id FROM clone LIMIT 1").get()?.id ?? null);
+    if (known === void 0 || !known.ok || known.value !== null) return;
+    const dir = cloneRoot(ctx.root);
+    const roots2 = await git(ctx, dir, ["rev-list", "--max-parents=0", "HEAD"]);
+    if (roots2.code !== 0) return;
+    const id = roots2.stdout.toString("utf8").split("\n").filter((l) => l.trim() !== "").pop()?.trim();
+    if (id === void 0 || id === "") return;
+    const remote = await git(ctx, dir, ["remote", "get-url", "origin"]);
+    const url2 = remote.code === 0 ? remote.stdout.toString("utf8").trim() : "";
+    attempt(ctx, true, (db) => db.prepare("UPDATE clone SET project_id = ?, remote = COALESCE(remote, ?) WHERE project_id IS NULL").run(id, url2 === "" ? null : url2));
+  } catch {
+  }
+}
+__name(ensureClone, "ensureClone");
+function trimStore(ctx, ttlSeconds, err) {
+  const cutoff = nowUtc(fixedClock(ctx.clock.epoch() - ttlSeconds));
+  const r = attempt(ctx, false, (db) => transaction(db, () => TIMED.forEach((t) => db.prepare(`DELETE FROM ${t} WHERE at < ?`).run(cutoff))));
+  if (r !== void 0 && !r.ok) err?.(`jig: metrics: could not trim ${STORE_REL}: ${r.why}
+`);
+}
+__name(trimStore, "trimStore");
+function replaceEvents(ctx, rows, err) {
+  const r = attempt(
+    ctx,
+    true,
+    (db) => transaction(db, () => {
+      for (const row3 of rows) {
+        db.prepare("DELETE FROM event WHERE source = ?").run(row3.source);
+        keepEvent(db, row3.kind, null, row3.at, row3.data, row3.source);
+      }
+    }),
+    err
+  );
+  if (r !== void 0 && r.ok) return true;
+  err?.(`jig: metrics: could not write ${STORE_REL}: ${r?.why ?? "no store"}
+`);
+  return false;
+}
+__name(replaceEvents, "replaceEvents");
+function merge(base2, extra) {
+  if (typeof extra === "string") Object.assign(base2, JSON.parse(extra));
+  return base2;
+}
+__name(merge, "merge");
+function usageBy(db, byStage) {
+  const out5 = /* @__PURE__ */ new Map();
+  const rows = db.prepare(`SELECT * FROM usage WHERE stage_id IS ${byStage ? "NOT " : ""}NULL ORDER BY id`).all();
+  for (const r of rows) {
+    const key2 = byStage ? r["stage_id"] : r["task"];
+    const row3 = {};
+    for (const k of TOKEN_KEYS) row3[k] = r[k];
+    for (const k of TOKEN_EXTRA_KEYS) if (r[k] !== null && r[k] !== void 0) row3[k] = r[k];
+    out5.set(key2, [...out5.get(key2) ?? [], row3]);
+  }
+  return out5;
+}
+__name(usageBy, "usageBy");
+var cell = /* @__PURE__ */ __name((r, c) => fromCell(r[c.col], c.kind), "cell");
+function setAt(o, p2, v) {
+  let cur = o;
+  for (const k of p2.slice(0, -1)) cur = cur[k] ??= {};
+  cur[p2[p2.length - 1]] = v;
+}
+__name(setAt, "setAt");
+function groupOf(r, g) {
+  if (g.present !== void 0 && r[g.present] === null) return null;
+  const out5 = {};
+  for (const c of g.cols) {
+    if ((c.col === "autopilot_runner" || c.col === "autopilot_pickups") && r["autopilot_pickups"] === null) continue;
+    setAt(out5, c.path, cell(r, c));
+  }
+  return out5[g.key];
+}
+__name(groupOf, "groupOf");
+function taskLineOf(r, usage4) {
+  const sc = /* @__PURE__ */ __name((name) => cell(r, TASK_SCALARS.find((c) => c.col === name)), "sc");
+  const o = { v: LINE_VERSION, kind: "task", at: r["at"], task: r["task"] };
+  for (const name of ["class", "depth", "route", "status", "created"]) o[name] = sc(name);
+  o["autopilot"] = groupOf(r, AUTOPILOT);
+  o["seconds"] = groupOf(r, SECONDS);
+  o["review_rounds"] = sc("review_rounds");
+  o["findings"] = groupOf(r, FINDINGS);
+  o["gate"] = groupOf(r, GATE);
+  o["change"] = groupOf(r, CHANGE);
+  o["pr_url"] = sc("pr_url");
+  o["missing"] = sc("missing");
+  o["tokens"] = r["tokens_known"] === 1 ? usage4.get(r["task"]) ?? [] : null;
+  return merge(o, r["extra"]);
+}
+__name(taskLineOf, "taskLineOf");
+function readTaskLines(ctx) {
+  return read(
+    ctx,
+    (db) => {
+      const usage4 = usageBy(db, false);
+      const out5 = /* @__PURE__ */ new Map();
+      for (const r of db.prepare("SELECT * FROM task ORDER BY rowid").all()) out5.set(r["task"], taskLineOf(r, usage4));
+      return out5;
+    },
+    () => /* @__PURE__ */ new Map()
+  );
+}
+__name(readTaskLines, "readTaskLines");
+function readStageLines(ctx, task) {
+  return read(
+    ctx,
+    (db) => {
+      const usage4 = usageBy(db, true);
+      const out5 = /* @__PURE__ */ new Map();
+      const rows = task === void 0 ? db.prepare("SELECT * FROM stage ORDER BY id").all() : db.prepare("SELECT * FROM stage WHERE task = ? ORDER BY id").all(task);
+      for (const r of rows) {
+        const o = { v: LINE_VERSION, kind: "stage", at: r["at"], task: r["task"], stage: r["stage"], from: r["from_at"], to: r["to_at"], seconds: r["seconds"] };
+        o["tokens"] = r["tokens_known"] === 1 ? usage4.get(r["id"]) ?? [] : null;
+        o["tokens_source"] = r["tokens_source"];
+        if (r["context_start_source"] !== null) {
+          o["context_start"] = r["context_start"];
+          o["context_start_source"] = r["context_start_source"];
+        }
+        out5.set(r["task"], [...out5.get(r["task"]) ?? [], merge(o, r["extra"])]);
+      }
+      return out5;
+    },
+    () => /* @__PURE__ */ new Map()
+  );
+}
+__name(readStageLines, "readStageLines");
+function readFindingLines(ctx) {
+  return read(
+    ctx,
+    (db) => db.prepare("SELECT * FROM finding ORDER BY rowid").all().map((r) => {
+      const o = { v: LINE_VERSION, kind: "finding", at: r["at"], task: r["task"], finding: r["finding"] };
+      for (const c of FINDING_SCALARS) o[c.path[0]] = cell(r, c);
+      return merge(o, r["extra"]);
+    }),
+    () => []
+  );
+}
+__name(readFindingLines, "readFindingLines");
+function readEventLines(ctx, kind, task) {
+  return read(
+    ctx,
+    (db) => {
+      const rows = task === void 0 ? db.prepare("SELECT * FROM event WHERE kind = ? ORDER BY id").all(kind) : db.prepare("SELECT * FROM event WHERE kind = ? AND task = ? ORDER BY id").all(kind, task);
+      return rows.map((r) => {
+        const o = { v: LINE_VERSION, kind: r["kind"], at: r["at"] };
+        if (typeof r["task"] === "string") o["task"] = r["task"];
+        return merge(o, r["data"]);
+      });
+    },
+    () => []
+  );
+}
+__name(readEventLines, "readEventLines");
+function storeInfo(ctx) {
+  const r = attempt(ctx, false, (db) => ({
+    version: userVersion(db),
+    project_id: db.prepare("SELECT project_id AS id FROM clone LIMIT 1").get()?.id ?? null,
+    unplaced: db.prepare("SELECT COUNT(*) AS n FROM event WHERE kind = 'unplaced'").get().n
+  }));
+  if (r === void 0) return { version: null, project_id: null, unplaced: 0 };
+  if (r.ok) return r.value;
+  return { version: r.newer ?? null, project_id: null, unplaced: 0 };
+}
+__name(storeInfo, "storeInfo");
+function readEvents(ctx, kind) {
+  return read(
+    ctx,
+    (db) => db.prepare("SELECT task, at, data FROM event WHERE kind = ? ORDER BY id").all(kind).map((r) => {
+      const data = typeof r["data"] === "string" ? JSON.parse(r["data"]) : null;
+      return { task: r["task"] ?? null, at: r["at"], data: isObj2(data) ? data : {} };
+    }),
+    () => []
+  );
+}
+__name(readEvents, "readEvents");
+
+// src/core/metrics/ships.ts
+var CAUSES = ["ci", "conflict", "refused", "unknown"];
+var round = /* @__PURE__ */ __name((n) => Math.round(n * 1e6) / 1e6, "round");
+function causeOf(previous) {
+  const code = previous.code;
+  const cause = code === "ci-red" || code === "ci-none" || code === "ci-pending" ? "ci" : code === "conflict" ? "conflict" : code === "forge-refused" || code === "notes-stale" ? "refused" : "unknown";
+  return { cause, cause_code: code ?? previous.outcome };
+}
+__name(causeOf, "causeOf");
+async function recordShip(ctx, id, s, err) {
+  try {
+    const before2 = readEventLines(ctx, "ship", id);
+    const last = before2[before2.length - 1];
+    const cause = last === void 0 ? { cause: null, cause_code: null } : causeOf({ outcome: String(last["outcome"] ?? ""), code: typeof last["code"] === "string" ? last["code"] : null });
+    await ensureClone(ctx);
+    recordLines2(ctx, [{ kind: "ship", fields: { task: id, n: before2.length + 1, ...s, ...cause } }], err);
+  } catch {
+  }
+}
+__name(recordShip, "recordShip");
+var when = /* @__PURE__ */ __name((v) => typeof v === "string" ? Date.parse(v) : Number.NaN, "when");
+function shipsOut(lines7) {
+  const sorted = [...lines7].sort((a, b) => (Number(a["n"]) || 0) - (Number(b["n"]) || 0) || when(a.at) - when(b.at));
+  const byCause = Object.fromEntries(CAUSES.map((c) => [c, 0]));
+  const items = sorted.map((l) => {
+    const cause = typeof l["cause"] === "string" ? l["cause"] : null;
+    if (cause !== null) byCause[cause] = (byCause[cause] ?? 0) + 1;
+    return {
+      n: typeof l["n"] === "number" ? l["n"] : null,
+      from: l["from"] ?? null,
+      at: l.at,
+      level: l["level"] ?? null,
+      draft: l["draft"] ?? null,
+      outcome: l["outcome"] ?? null,
+      code: l["code"] ?? null,
+      cause,
+      cause_code: l["cause_code"] ?? null
+    };
+  });
+  return { count: lines7.length, repeated: Math.max(0, lines7.length - 1), by_cause: byCause, items };
+}
+__name(shipsOut, "shipsOut");
+var NO_SPLIT = "a stretch after the first ship was captured by a Jig that did not split it";
+var NO_AFTER = "tokens after the pull request are not known for a stage";
+var UNCOVERED = "a later ship began outside every captured stretch, so the work after the first ship is not known";
+var MARKS = "stage marks";
+function tokensAfter(stages, boundary, firstEnd, laterFroms) {
+  if (stages.length === 0) return { tokens: null, why: "no stage was captured" };
+  const lists = [];
+  const kept = [];
+  for (const l of stages) {
+    if (!Array.isArray(l["tokens"]) && typeof l["tokens_source"] === "string" && l["tokens_source"].startsWith(PICKUP_SOURCE_PREFIX)) continue;
+    kept.push(l);
+    if (when(l["to"]) <= boundary) continue;
+    if (!("tokens_after_pr" in l) && when(l["to"]) <= firstEnd) continue;
+    if (!("tokens_after_pr" in l)) return { tokens: null, why: NO_SPLIT };
+    const after = l["tokens_after_pr"];
+    if (!Array.isArray(after)) return { tokens: null, why: typeof l["tokens_after_pr_source"] === "string" ? l["tokens_after_pr_source"] : NO_AFTER };
+    lists.push(after);
+  }
+  const uncovered = /* @__PURE__ */ __name((f) => {
+    if (kept.some((l) => when(l["from"]) <= f && f <= when(l["to"]))) return false;
+    const before2 = kept.filter((l) => when(l["to"]) < f).sort((x, y) => when(x["to"]) - when(y["to"])).at(-1);
+    return before2?.["source"] === MARKS;
+  }, "uncovered");
+  if (laterFroms.some(uncovered)) return { tokens: null, why: UNCOVERED };
+  return { tokens: addTokens(lists), why: null };
+}
+__name(tokensAfter, "tokensAfter");
+function afterPr(stages, ships, runStarted, totalCost) {
+  if (ships.length === 0) return { value: null, missing: { after_pr: "no jig task ship was recorded for the task" } };
+  const missing = {};
+  const begun = ships.map((l) => when(l["from"])).filter((n) => !Number.isNaN(n));
+  const boundary = Math.min(...begun);
+  const from = ships.find((l) => when(l["from"]) === boundary)?.["from"];
+  const landed2 = ships.filter((l) => l["outcome"] === "merged" || l["outcome"] === "landed").sort((a, b) => when(a.at) - when(b.at))[0];
+  const merged2 = landed2 === void 0 ? null : landed2.at;
+  let seconds3 = null;
+  if (merged2 === null) missing["after_pr.merged"] = missing["after_pr.seconds"] = "no jig task ship merged the pull request";
+  else seconds3 = Math.round((when(merged2) - boundary) / 1e3);
+  const start2 = runStarted === null ? Number.NaN : when(runStarted);
+  let before2 = null;
+  if (runStarted === null) missing["after_pr.seconds_before"] = "the task has no autopilot run";
+  else if (Number.isNaN(start2) || start2 > boundary) missing["after_pr.seconds_before"] = "the last autopilot run started after the first ship";
+  else before2 = Math.round((boundary - start2) / 1e3);
+  const first = ships.find((l) => when(l["from"]) === boundary);
+  const later2 = ships.filter((l) => l !== first).map((l) => when(l["from"])).filter((n) => !Number.isNaN(n));
+  const { tokens, why: why2 } = tokensAfter(stages, boundary, first === void 0 ? boundary : when(first.at), later2);
+  if (tokens === null && why2 !== null) missing["after_pr.tokens"] = why2;
+  const cost = tokens === null ? null : costOf(tokens);
+  if (tokens === null) missing["after_pr.cost_usd"] = why2 ?? NO_AFTER;
+  else if (cost !== null && cost.cost_usd === null) missing["after_pr.cost_usd"] = cost.cost_missing ?? "the cost is not known";
+  const usd = cost === null ? null : cost.cost_usd;
+  return {
+    value: {
+      from,
+      merged: merged2,
+      seconds_before: before2,
+      seconds: seconds3,
+      tokens,
+      tokens_total: tokens === null ? null : totalTokens(tokens),
+      cost_usd: usd,
+      cost_before_usd: usd !== null && totalCost !== null ? round(totalCost - usd) : null,
+      cost_share: usd !== null && totalCost !== null && totalCost > 0 ? round(usd / totalCost) : null
+    },
+    missing
+  };
+}
+__name(afterPr, "afterPr");
+function afterPrFields(ctx, id, seg, got, kind) {
+  try {
+    const begun = readEventLines(ctx, "ship", id).map((l) => l["from"]).filter((f) => typeof f === "string" && !Number.isNaN(Date.parse(f)));
+    if (begun.length === 0) return {};
+    const boundary = begun.reduce((a, b) => Date.parse(b) < Date.parse(a) ? b : a);
+    if (Date.parse(boundary) >= Date.parse(seg.to)) return {};
+    const afterFrom = Date.parse(boundary) > Date.parse(seg.from) ? boundary : seg.from;
+    const q = { task: id, from: afterFrom, to: seg.to };
+    const claude2 = /* @__PURE__ */ __name(() => ownedTokens(ownedFiles(ctx, q, kind), q), "claude");
+    const after = afterFrom === seg.from || got.tokens === null ? got : kind === "autopilot" ? withCodex(ctx, claude2(), q) : claude2();
+    return { tokens_after_pr: after.tokens, tokens_after_pr_source: after.source, after_pr_from: afterFrom };
+  } catch {
+    return {};
+  }
+}
+__name(afterPrFields, "afterPrFields");
+
+// src/core/metrics/marks.ts
+var MARKS_FILE = "stages";
+var MARKS_SOURCE = "stage marks";
+var RUN_SOURCE = "autopilot journal";
+function readMarks(ctx, id) {
+  if (!validTaskId(id)) return [];
+  const text3 = readText(paths.join(taskDir(ctx, id), MARKS_FILE));
+  return journalLines(text3).filter((l) => l.terminated && Number.isFinite(Date.parse(l.at))).map((l) => ({ at: l.at, event: l.event, text: l.text }));
+}
+__name(readMarks, "readMarks");
+function scopedMarks(ctx, id) {
+  const marks = readMarks(ctx, id);
+  if (stateGet(ctx, id, "autopilot_handover") === "") return marks;
+  const over2 = [...lastRun(readAutopilotJournal(ctx, id))].reverse().find((e) => e.event === "handover");
+  return over2 === void 0 ? marks : marks.filter((m) => m.at >= over2.at);
+}
+__name(scopedMarks, "scopedMarks");
+function marksAfterRun(ctx, id) {
+  if (stateGet(ctx, id, "autopilot") !== "done" || stateGet(ctx, id, "autopilot_handover") === "") return [];
+  return scopedMarks(ctx, id);
+}
+__name(marksAfterRun, "marksAfterRun");
+function roundSource(ctx, id) {
+  if (lastRun(readAutopilotJournal(ctx, id)).length === 0) return "the stage marks";
+  return marksAfterRun(ctx, id).length > 0 ? "the autopilot journal and the stage marks" : "the autopilot journal";
+}
+__name(roundSource, "roundSource");
+function marking(ctx, id) {
+  if (!hasState(ctx, id)) return false;
+  const run3 = stateGet(ctx, id, "autopilot");
+  return run3 === "" || run3 === "done" && stateGet(ctx, id, "autopilot_handover") !== "";
+}
+__name(marking, "marking");
+async function capture(ctx, id, err) {
+  const marks = scopedMarks(ctx, id);
+  const seg = segments(marks).find((s) => s.closedBy === marks.length - 1);
+  if (seg === void 0) return;
+  const facts2 = windowFacts(ctx, { task: id, from: seg.from, to: seg.to }, seg.seconds, "marks");
+  const { fields: fields4 } = facts2;
+  const got = executorGap(facts2.got, stretchExecutors(ctx, id, seg.stage, false), new Set(facts2.got.tokens === null ? [] : ["claude"]));
+  await ensureClone(ctx);
+  recordLines2(ctx, [{ kind: "stage", fields: { task: id, stage: seg.stage, from: seg.from, to: seg.to, seconds: seg.seconds, tokens: got.tokens, tokens_source: got.source, ...fields4, source: MARKS_SOURCE, ...afterPrFields(ctx, id, seg, got, "marks") } }], err);
+}
+__name(capture, "capture");
+async function markStage(ctx, id, stage3, err) {
+  try {
+    if (!/^[A-Za-z0-9._-]+$/.test(stage3) || !marking(ctx, id)) return;
+    if (stage3 === stageInProgress(scopedMarks(ctx, id))) return;
+    appendTaskFile(ctx, id, MARKS_FILE, `${nowUtc(ctx.clock)}	stage	${stage3}
+`);
+    await capture(ctx, id, err);
+  } catch {
+  }
+}
+__name(markStage, "markStage");
+async function markEnd(ctx, id, err) {
+  try {
+    if (!marking(ctx, id)) return;
+    const last = scopedMarks(ctx, id).at(-1);
+    if (last === void 0 || last.event === "end") return;
+    appendTaskFile(ctx, id, MARKS_FILE, `${nowUtc(ctx.clock)}	end	
+`);
+    await capture(ctx, id, err);
+  } catch {
+  }
+}
+__name(markEnd, "markEnd");
+function markFacts(ctx, id) {
+  const marks = readMarks(ctx, id);
+  const first = marks[0];
+  if (first === void 0) return void 0;
+  const end2 = marks.findLast((m) => m.event === "end");
+  return { stages: segments(marks), total: end2 === void 0 ? null : seconds(first.at, end2.at), rounds: reviewRounds(marks) };
+}
+__name(markFacts, "markFacts");
 
 // src/core/queue/read.ts
 function awkNumber(s) {
@@ -33608,7 +35708,7 @@ function parseQueue(text3) {
   if (rows[rows.length - 1] === "") rows.pop();
   const items = [];
   const deps = [];
-  const requests = [];
+  const requests2 = [];
   const other = [];
   const seenItems = /* @__PURE__ */ new Set();
   const seenDeps = /* @__PURE__ */ new Set();
@@ -33635,12 +35735,12 @@ function parseQueue(text3) {
       const key2 = `${f[1]}\0${f[2]}`;
       if (seenRequests.has(key2)) continue;
       seenRequests.add(key2);
-      requests.push({ sub: f[1], kind: f[2], at: f[3], reason: f[4] ?? "", alive: true });
+      requests2.push({ sub: f[1], kind: f[2], at: f[3], reason: f[4] ?? "", alive: true });
     } else {
       other.push(line);
     }
   }
-  return { items, deps, requests, other };
+  return { items, deps, requests: requests2, other };
 }
 __name(parseQueue, "parseQueue");
 function compareItems(a, b) {
@@ -33712,12 +35812,12 @@ function reaches(q, from, to) {
   return false;
 }
 __name(reaches, "reaches");
-function findDep(q, sub, on) {
-  return q.deps.findLast((d) => d.sub === sub && d.on === on);
+function findDep(q, sub2, on) {
+  return q.deps.findLast((d) => d.sub === sub2 && d.on === on);
 }
 __name(findDep, "findDep");
-function findRequest(q, sub, kind) {
-  return q.requests.find((r) => r.sub === sub && r.kind === kind);
+function findRequest(q, sub2, kind) {
+  return q.requests.find((r) => r.sub === sub2 && r.kind === kind);
 }
 __name(findRequest, "findRequest");
 function applyOp(q, change) {
@@ -33838,8 +35938,8 @@ function renderQueue(q) {
   const deps = q.deps.filter((d) => d.alive).sort((a, b) => byteCompare(a.sub, b.sub) || byteCompare(a.on, b.on));
   for (const d of deps) out5 += `dep	${d.sub}	${d.on}	${d.reason}
 `;
-  const requests = q.requests.filter((r) => r.alive).sort((a, b) => byteCompare(a.sub, b.sub) || byteCompare(a.kind, b.kind));
-  for (const r of requests) out5 += `request	${r.sub}	${r.kind}	${r.at}	${r.reason}
+  const requests2 = q.requests.filter((r) => r.alive).sort((a, b) => byteCompare(a.sub, b.sub) || byteCompare(a.kind, b.kind));
+  for (const r of requests2) out5 += `request	${r.sub}	${r.kind}	${r.at}	${r.reason}
 `;
   for (const o of q.other) out5 += `${o}
 `;
@@ -33896,117 +35996,6 @@ __name(cancelPauseRequest, "cancelPauseRequest");
 
 // src/core/task/pause-request.ts
 init_revision();
-
-// src/core/task/read.ts
-init_errors();
-
-// src/core/storage/taskfiles.ts
-init_paths();
-init_files();
-init_state_read();
-init_state_read();
-init_files();
-function readTaskMd(ctx, id) {
-  return validTaskId(id) ? readText(paths.join(taskDir(ctx, id), "task.md")) : void 0;
-}
-__name(readTaskMd, "readTaskMd");
-function readAutopilotJournal(ctx, id) {
-  return validTaskId(id) ? readText(paths.join(taskDir(ctx, id), "autopilot")) : void 0;
-}
-__name(readAutopilotJournal, "readAutopilotJournal");
-function readRoadmap(ctx, spec) {
-  return validTaskId(spec) ? readText(paths.join(ctx.root, ".ai", "specs", spec, "roadmap.md")) : void 0;
-}
-__name(readRoadmap, "readRoadmap");
-function readHousekeepingLog(ctx) {
-  return readText(paths.join(ctx.root, ".ai", "runtime", "housekeeping.log"));
-}
-__name(readHousekeepingLog, "readHousekeepingLog");
-function replaceTaskFile(file2, data) {
-  replaceFile(file2, data, `${file2}.tmp.${process.pid}`);
-}
-__name(replaceTaskFile, "replaceTaskFile");
-function freeTempPath(tmpdir2, name) {
-  const made = makeTempFile(paths.join(tmpdir2, `${name}.`));
-  if (made === void 0) return void 0;
-  removeForce(made);
-  return made;
-}
-__name(freeTempPath, "freeTempPath");
-function removeQuiet2(file2) {
-  try {
-    removeForce(file2);
-  } catch {
-  }
-}
-__name(removeQuiet2, "removeQuiet");
-function copyOlder(src, dest) {
-  try {
-    copyFileOlder(src, dest);
-    return true;
-  } catch {
-    return false;
-  }
-}
-__name(copyOlder, "copyOlder");
-
-// src/core/task/read.ts
-init_paths();
-init_state_read();
-function validClass(v) {
-  return v === "T0" || v === "T1" || v === "T2" || v === "T3" || v === "T4";
-}
-__name(validClass, "validClass");
-function validStatus(v) {
-  return ["active", "ready", "consolidated", "abandoned", "archived"].includes(v);
-}
-__name(validStatus, "validStatus");
-function workspaceDir(ctx, id) {
-  return paths.join(ctx.root, ".ai", "workspace", "tasks", id);
-}
-__name(workspaceDir, "workspaceDir");
-function requireTask(ctx, id, cmd, err) {
-  if (!validTaskId(id)) {
-    if (err === void 0) throw die(`invalid task id: ${id}`);
-    err(`jig: error: invalid task id: ${id}
-`);
-    throw die(`${cmd}: unknown task: ${id}`);
-  }
-  const dir = workspaceDir(ctx, id);
-  if (!isFile(paths.join(dir, "state"))) throw die(`${cmd}: unknown task: ${id}`);
-  return dir;
-}
-__name(requireTask, "requireTask");
-function stateGet(ctx, id, key2) {
-  return readStateValue(ctx, id, key2) ?? "";
-}
-__name(stateGet, "stateGet");
-function depthWord(v) {
-  return v === "full" || v === "lean";
-}
-__name(depthWord, "depthWord");
-function routeDepth(ctx, id) {
-  const setting = cfg(ctx, ctx.keys, "route.depth", "full");
-  const own2 = stateGet(ctx, id, "route_depth");
-  if (own2 === "hotfix") {
-    const cls = stateGet(ctx, id, "class");
-    return { depth: cls === "T3" || cls === "T4" ? "full" : "hotfix", source: "task" };
-  }
-  if (depthWord(own2)) return { depth: own2, source: "task" };
-  if (depthWord(setting)) return { depth: setting, source: "route.depth" };
-  return { depth: "full", source: "route.depth" };
-}
-__name(routeDepth, "routeDepth");
-function gitLevel(v) {
-  return ["none", "commit", "push", "pr", "merge"].includes(v);
-}
-__name(gitLevel, "gitLevel");
-function usageError(text3) {
-  return die(text3.replace(/\n+$/, ""));
-}
-__name(usageError, "usageError");
-
-// src/core/task/pause-request.ts
 function takePauseRequest(ctx, id, verb) {
   for (let tries = 0; ; ) {
     const asked = pauseRequest(readQueueLines(ctx), id);
@@ -34030,12 +36019,12 @@ function takePauseRequest(ctx, id, verb) {
 }
 __name(takePauseRequest, "takePauseRequest");
 async function honourPauseRequest(ctx, id, stage3, taken, set2, journal3) {
-  const why = taken.reason === "" ? `pause requested at ${taken.at}` : `pause requested at ${taken.at}: ${taken.reason}`;
+  const why2 = taken.reason === "" ? `pause requested at ${taken.at}` : `pause requested at ${taken.at}: ${taken.reason}`;
   await set2("paused", "true");
   await set2("paused_at", today(ctx.clock));
-  await set2("paused_reason", why);
-  if (stateGet(ctx, id, "autopilot") === "on") journal3(`${stage3} not entered: ${why}`);
-  return `paused: ${id} (${why}); stage ${stage3} not entered
+  await set2("paused_reason", why2);
+  if (stateGet(ctx, id, "autopilot") === "on") journal3(`${stage3} not entered: ${why2}`);
+  return `paused: ${id} (${why2}); stage ${stage3} not entered
 `;
 }
 __name(honourPauseRequest, "honourPauseRequest");
@@ -34099,129 +36088,15 @@ __name(workspaceGuardPasses, "workspaceGuardPasses");
 // src/core/context/findings.ts
 init_clock();
 
-// src/core/metrics/journal.ts
-init_clock();
-init_paths();
-init_revision();
-var JOURNAL_VERSION = 1;
-var JOURNAL_REL = ".ai/runtime/extract.jsonl";
-function journalPath(ctx) {
-  return paths.join(cloneRoot(ctx.root), ".ai", "runtime", "extract.jsonl");
-}
-__name(journalPath, "journalPath");
-function appendJournal(ctx, kind, fields4) {
-  try {
-    const file2 = journalPath(ctx);
-    makeDirs2(paths.dirname(file2));
-    const line = JSON.stringify({ v: JOURNAL_VERSION, kind, at: nowUtc(ctx.clock), ...fields4 });
-    appendText(file2, `${line}
-`);
-    return true;
-  } catch {
-    return false;
-  }
-}
-__name(appendJournal, "appendJournal");
-function parseLine(raw) {
-  if (raw === "") return void 0;
-  let value;
-  try {
-    value = JSON.parse(raw);
-  } catch {
-    return void 0;
-  }
-  if (typeof value !== "object" || value === null || Array.isArray(value)) return void 0;
-  const o = value;
-  if (o["v"] !== JOURNAL_VERSION || typeof o["kind"] !== "string" || typeof o["at"] !== "string") return void 0;
-  return o;
-}
-__name(parseLine, "parseLine");
-function readJournal(ctx) {
-  const text3 = readText(journalPath(ctx));
-  if (text3 === void 0) return [];
-  const out5 = [];
-  for (const raw of text3.split("\n")) {
-    const line = parseLine(raw);
-    if (line !== void 0) out5.push(line);
-  }
-  return out5;
-}
-__name(readJournal, "readJournal");
-function lastBy(lines7, kind, key2) {
-  const out5 = /* @__PURE__ */ new Map();
-  for (const l of lines7) {
-    if (l.kind !== kind) continue;
-    const k = key2(l);
-    if (k === void 0) continue;
-    const old = out5.get(k);
-    if (old === void 0 || l.at >= old.at) out5.set(k, l);
-  }
-  return out5;
-}
-__name(lastBy, "lastBy");
-function lastTaskLines(lines7) {
-  return lastBy(lines7, "task", (l) => typeof l["task"] === "string" ? l["task"] : void 0);
-}
-__name(lastTaskLines, "lastTaskLines");
-function lastFindingLines(lines7) {
-  return [...lastBy(lines7, "finding", (l) => typeof l["task"] === "string" && typeof l["finding"] === "string" ? `${l["task"]}	${l["finding"]}` : void 0).values()];
-}
-__name(lastFindingLines, "lastFindingLines");
-function stageLines(lines7, id) {
-  const byWindow = /* @__PURE__ */ new Map();
-  for (const l of lines7) {
-    if (l.kind !== "stage" || l["task"] !== id) continue;
-    byWindow.set(`${String(l["stage"])}	${String(l["from"])}	${String(l["to"])}`, l);
-  }
-  return [...byWindow.values()];
-}
-__name(stageLines, "stageLines");
-function trimJournal(ctx, ttlSeconds) {
-  try {
-    const file2 = journalPath(ctx);
-    const cutoff = (ctx.clock.epoch() - ttlSeconds) * 1e3;
-    const isOld = /* @__PURE__ */ __name((raw) => {
-      try {
-        const value = JSON.parse(raw);
-        const at = typeof value === "object" && value !== null ? value["at"] : void 0;
-        if (typeof at !== "string") return false;
-        const ms = Date.parse(at);
-        return Number.isFinite(ms) && ms < cutoff;
-      } catch {
-        return false;
-      }
-    }, "isOld");
-    const rows = /* @__PURE__ */ __name((text3) => text3.split("\n").filter((r) => r !== ""), "rows");
-    const base2 = paths.basename(file2);
-    for (const e of readDirEntries(paths.dirname(file2)) ?? []) {
-      if (!e.name.startsWith(`${base2}.trim.`)) continue;
-      const left = paths.join(paths.dirname(file2), e.name);
-      const text3 = readText(left);
-      if (text3 !== void 0 && rows(text3).length > 0) appendText(file2, `${rows(text3).join("\n")}
-`);
-      removeQuiet(left);
-    }
-    const first = readText(file2);
-    if (first === void 0 || !rows(first).some(isOld)) return;
-    const away = `${file2}.trim.${process.pid}`;
-    move(file2, away);
-    const kept = rows(readText(away) ?? "").filter((r) => !isOld(r));
-    if (kept.length > 0) appendText(file2, `${kept.join("\n")}
-`);
-    removeQuiet(away);
-  } catch {
-  }
-}
-__name(trimJournal, "trimJournal");
-
 // src/core/metrics/ledger.ts
 init_paths();
+var FINDERS = ["review", "verify", "ci", "pull-request", "after-merge"];
 function readLedger(ctx, id) {
   const text3 = readText(paths.join(workspaceDir(ctx, id), "findings"));
   if (text3 === void 0) return [];
   return text3.split("\n").filter((l) => l !== "").map((l) => {
     const f = l.split("	");
-    return { id: f[0] ?? "", severity: f[1] ?? "", status: f[2] ?? "", where: f[3] ?? "", summary: f[4] ?? "", date: f[5] ?? "", reason: f[6] ?? "" };
+    return { id: f[0] ?? "", severity: f[1] ?? "", status: f[2] ?? "", where: f[3] ?? "", summary: f[4] ?? "", date: f[5] ?? "", reason: f[6] ?? "", finder: f[7] ?? "", round: f[8] ?? "", kept: f.length >= 9 };
   });
 }
 __name(readLedger, "readLedger");
@@ -34233,7 +36108,7 @@ var PER_CALL = 10;
 var MAX_AGE_DAYS = 90;
 var SUMMARY_CHARS = 160;
 var LABEL = "finding:".padEnd(10);
-var SEVERITIES = ["P0", "P1", "P2"];
+var SEVERITIES2 = ["P0", "P1", "P2"];
 var DAY_MS = 864e5;
 function normalise(p2) {
   return paths.cleanRel(p2.replaceAll("\\", "/"));
@@ -34243,7 +36118,7 @@ function fileOf(where3) {
   return normalise(where3.replace(/:\d+(?:[:-]\d+)?$/, ""));
 }
 __name(fileOf, "fileOf");
-var str = /* @__PURE__ */ __name((v) => typeof v === "string" ? v : "", "str");
+var str2 = /* @__PURE__ */ __name((v) => typeof v === "string" ? v : "", "str");
 function dateOf(s) {
   const m = /^(\d{4}-\d{2}-\d{2})/.exec(s);
   return m === null ? "" : m[1];
@@ -34251,18 +36126,18 @@ function dateOf(s) {
 __name(dateOf, "dateOf");
 function collect(ctx) {
   const byKey = /* @__PURE__ */ new Map();
-  for (const l of lastFindingLines(readJournal(ctx))) {
-    const task = str(l["task"]);
-    const id = str(l["finding"]);
+  for (const l of readFindingLines(ctx)) {
+    const task = str2(l["task"]);
+    const id = str2(l["finding"]);
     if (task === "" || id === "") continue;
     byKey.set(`${task}	${id}`, {
       task,
       id,
-      severity: str(l["severity"]),
-      status: str(l["status"]),
-      where: str(l["where"]),
-      summary: str(l["summary"]),
-      date: dateOf(str(l["date"])) || dateOf(l.at)
+      severity: str2(l["severity"]),
+      status: str2(l["status"]),
+      where: str2(l["where"]),
+      summary: str2(l["summary"]),
+      date: dateOf(str2(l["date"])) || dateOf(l.at)
     });
   }
   for (const task of taskIdsWithState(ctx)) {
@@ -34279,7 +36154,7 @@ function shortSummary(s) {
   return first.length <= SUMMARY_CHARS ? first.join("") : `${first.slice(0, SUMMARY_CHARS - 1).join("")}\u2026`;
 }
 __name(shortSummary, "shortSummary");
-var severityRank = /* @__PURE__ */ __name((s) => SEVERITIES.indexOf(s), "severityRank");
+var severityRank = /* @__PURE__ */ __name((s) => SEVERITIES2.indexOf(s), "severityRank");
 function pastFindingLines(ctx, files, task) {
   try {
     const wanted2 = [...new Set(files.filter((f) => f !== "").map(normalise))];
@@ -34448,9 +36323,9 @@ function hunksOf(lines7, files) {
   return res;
 }
 __name(hunksOf, "hunksOf");
-function occurrences(whole, part) {
+function occurrences(whole, part2) {
   let n = 0;
-  for (let i = 0; i + part.length <= whole.length && n < 2; i++) if (part.every((l, j) => whole[i + j] === l)) n++;
+  for (let i = 0; i + part2.length <= whole.length && n < 2; i++) if (part2.every((l, j) => whole[i + j] === l)) n++;
   return n;
 }
 __name(occurrences, "occurrences");
@@ -34742,8 +36617,8 @@ async function settled(ctx, baseSha, stip, wanted2) {
   const graph = /* @__PURE__ */ new Map();
   const times = /* @__PURE__ */ new Map();
   for (const l of await commitsOf(ctx, [stip], baseSha)) {
-    const [time3, c, ...ps] = l.split(" ");
-    times.set(c, Number(time3));
+    const [time5, c, ...ps] = l.split(" ");
+    times.set(c, Number(time5));
     graph.set(c, ps);
   }
   const want = wanted2.filter((w) => graph.has(w));
@@ -34777,8 +36652,8 @@ async function settled(ctx, baseSha, stip, wanted2) {
   const commits = [];
   const baseGraph = /* @__PURE__ */ new Map();
   for (const l of await revList(ctx, ["--parents", "--timestamp", baseSha, ...stop2 === void 0 ? [] : [`^${stop2}`]])) {
-    const [time3, c, ...ps] = l.split(" ");
-    times.set(c, Number(time3));
+    const [time5, c, ...ps] = l.split(" ");
+    times.set(c, Number(time5));
     commits.push({ sha: c, parent: ps[0] ?? "" });
     baseGraph.set(c, ps);
   }
@@ -34824,9 +36699,9 @@ async function throughFiles(history, baseSha, beside, ids, own2, done) {
   const byPath = /* @__PURE__ */ new Map();
   for (const c of line) {
     for (const f of await history.commitFiles(c)) {
-      const list3 = byPath.get(f.path);
-      if (list3 === void 0) byPath.set(f.path, [{ sha: c, f }]);
-      else list3.push({ sha: c, f });
+      const list5 = byPath.get(f.path);
+      if (list5 === void 0) byPath.set(f.path, [{ sha: c, f }]);
+      else list5.push({ sha: c, f });
     }
   }
   const mine = await history.files(ids.map((w) => own2.get(w)));
@@ -35059,8 +36934,8 @@ async function walkStaging(ctx, stip, rows, allHeld, strict) {
     const graph = /* @__PURE__ */ new Map();
     graphs.set(b.base, graph);
     for (const l of await commitsOf(ctx, tips, b.baseSha)) {
-      const [time3, c, ...ps] = l.split(" ");
-      times.set(c, Number(time3));
+      const [time5, c, ...ps] = l.split(" ");
+      times.set(c, Number(time5));
       own2.add(`${b.base}\0${c}`);
       parents.set(`${b.base}\0${c}`, ps);
       graph.set(c, ps);
@@ -35068,8 +36943,8 @@ async function walkStaging(ctx, stip, rows, allHeld, strict) {
     const commits = [];
     const stagingGraph = /* @__PURE__ */ new Map();
     for (const l of await commitsOf(ctx, [stip], b.baseSha)) {
-      const [time3, c, ...ps] = l.split(" ");
-      times.set(c, Number(time3));
+      const [time5, c, ...ps] = l.split(" ");
+      times.set(c, Number(time5));
       stagingGraph.set(c, ps);
       on.add(`${b.base}\0${c}`);
       commits.push({ sha: c, parent: ps[0] ?? "" });
@@ -35122,15 +36997,15 @@ async function walkStaging(ctx, stip, rows, allHeld, strict) {
     else out5.delete(t.id);
   }, "walkTask");
   const none = /* @__PURE__ */ new Set();
-  const pending2 = [];
+  const pending3 = [];
   for (const t of tasks2) {
     if (!own2.has(`${t.base}\0${t.tip}`)) continue;
     walkTask(t, none, []);
     if (out5.has(t.id)) merged2.add(t.id);
-    if (allHeld || out5.get(t.id) !== "on") pending2.push(t);
+    if (allHeld || out5.get(t.id) !== "on") pending3.push(t);
   }
   for (const b of bases) {
-    const mine = pending2.filter((t) => t.base === b.base);
+    const mine = pending3.filter((t) => t.base === b.base);
     const commits = history.get(b.base);
     if (mine.length === 0 || commits.length === 0) continue;
     const graph = graphs.get(b.base);
@@ -35326,9 +37201,9 @@ function queueLines(ctx, id) {
   const pause = pauseRequest(queue, id);
   if (pause !== void 0) {
     const ago3 = utcAgo(ctx.clock, pause.at);
-    const when = ago3 === "" ? `at ${pause.at}` : ago3 === "just now" ? ago3 : `${ago3} ago`;
-    const why = pause.reason === "" ? "" : ` (${pause.reason})`;
-    text3 += `${pad10("queue:")} pause requested ${when}${why}; honoured when the next stage of the task resolves its context
+    const when2 = ago3 === "" ? `at ${pause.at}` : ago3 === "just now" ? ago3 : `${ago3} ago`;
+    const why2 = pause.reason === "" ? "" : ` (${pause.reason})`;
+    text3 += `${pad10("queue:")} pause requested ${when2}${why2}; honoured when the next stage of the task resolves its context
 `;
   }
   return text3;
@@ -35779,7 +37654,7 @@ function readTabbed(line) {
 __name(readTabbed, "readTabbed");
 async function honourPause(ctx, id, stage3, out5) {
   if (pauseRequest(readQueueLines(ctx), id) === void 0) return false;
-  const warn4 = /* @__PURE__ */ __name((why2) => out5.err(`jig: warning: context: the pause requested for ${id} was not honoured: ${why2}
+  const warn4 = /* @__PURE__ */ __name((why3) => out5.err(`jig: warning: context: the pause requested for ${id} was not honoured: ${why3}
 `), "warn");
   try {
     await workspaceRoot(ctx, id, "task pause");
@@ -35796,14 +37671,14 @@ async function honourPause(ctx, id, stage3, out5) {
   }
   const said = [...taken.said];
   const request = taken;
-  const why = request.reason === "" ? `pause requested at ${request.at}` : `pause requested at ${request.at}: ${request.reason}`;
+  const why2 = request.reason === "" ? `pause requested at ${request.at}` : `pause requested at ${request.at}: ${request.reason}`;
   try {
     const { writeTaskState: writeTaskState2 } = await Promise.resolve().then(() => (init_state(), state_exports));
     writeTaskState2(ctx, id, { paused: "true" });
     writeTaskState2(ctx, id, { paused_at: today(ctx.clock) });
-    writeTaskState2(ctx, id, { paused_reason: why });
+    writeTaskState2(ctx, id, { paused_reason: why2 });
     if (readStateValue(ctx, id, "autopilot") === "on") {
-      appendTaskFile(ctx, id, "autopilot", `${nowUtc(ctx.clock)}	pause	${stage3} not entered: ${why}
+      appendTaskFile(ctx, id, "autopilot", `${nowUtc(ctx.clock)}	pause	${stage3} not entered: ${why2}
 `);
     }
   } catch (e) {
@@ -35811,7 +37686,7 @@ async function honourPause(ctx, id, stage3, out5) {
     return false;
   }
   out5.out(`${said.map((l) => `${l}
-`).join("")}paused: ${id} (${why}); stage ${stage3} not entered
+`).join("")}paused: ${id} (${why2}); stage ${stage3} not entered
 `);
   out5.out(`next:      a person asked for this pause; do not start the ${stage3} stage, end the session; jig task resume ${id} continues the task
 `);
@@ -35839,6 +37714,7 @@ async function resolveContext(ctx, s, out5) {
   text3 += await linkedLines(ctx, s.task);
   if (s.task !== "") text3 += queueLines(ctx, s.task);
   out5.out(text3);
+  if (s.taskNamed && s.stage !== "") await markStage(ctx, s.task, s.stage, (t) => out5.err(t));
   return 0;
 }
 __name(resolveContext, "resolveContext");
@@ -36078,11 +37954,11 @@ async function acknowledgements(ctx, s, tracked2) {
   } catch {
     throw die("context: could not hash the tracked documents");
   }
-  const why = new Map(tracked2.map((r) => [r.path, r.reason]));
+  const why2 = new Map(tracked2.map((r) => [r.path, r.reason]));
   return hashed.map((h2) => {
     const had = have.get(h2.path);
     const ack = had === void 0 ? "none" : had.hash === h2.hash ? "current" : "stale";
-    return { path: h2.path, reason: why.get(h2.path) ?? "", ack, ackStage: had?.stage ?? "" };
+    return { path: h2.path, reason: why2.get(h2.path) ?? "", ack, ackStage: had?.stage ?? "" };
   });
 }
 __name(acknowledgements, "acknowledgements");
@@ -36090,7 +37966,7 @@ async function pendingPaths(ctx, s, tracked2) {
   return (await acknowledgements(ctx, s, tracked2)).filter((a) => a.ack !== "current").map((a) => a.path);
 }
 __name(pendingPaths, "pendingPaths");
-async function pending(ctx, s, out5) {
+async function pending2(ctx, s, out5) {
   const required3 = await requiredRows(ctx, s, out5);
   if (s.task === "") {
     if (s.noTask) out5.out("context pending: no task workspace; nothing tracked\n");
@@ -36100,7 +37976,7 @@ async function pending(ctx, s, out5) {
   out5.out(paths3.map((p2) => `${p2}
 `).join(""));
 }
-__name(pending, "pending");
+__name(pending2, "pending");
 async function guard(ctx, s, out5) {
   const required3 = await requiredRows(ctx, s, out5);
   if (s.task === "") {
@@ -36117,9 +37993,9 @@ async function guard(ctx, s, out5) {
   }
   let err = `context guard: ${pend.length} of ${tracked2.length} document(s) not acknowledged:
 `;
-  const why = new Map(tracked2.map((r) => [r.path, r.reason]));
+  const why2 = new Map(tracked2.map((r) => [r.path, r.reason]));
   for (const p2 of pend) {
-    const reason = why.get(p2) ?? "";
+    const reason = why2.get(p2) ?? "";
     err += reason !== "" ? `  ${p2}  (${reason})
 ` : `  ${p2}
 `;
@@ -36341,7 +38217,7 @@ async function runContext(ctx, args, stdin, out5) {
   if (first === "pending" || first === "guard") {
     const selectors = await resolveSelectors(ctx, parseSelectorArgs(args.slice(1)), stdin, out5);
     if (first === "guard") return guard(ctx, selectors, out5);
-    await pending(ctx, selectors, out5);
+    await pending2(ctx, selectors, out5);
     return 0;
   }
   if (first === "acknowledge") {
@@ -36402,10 +38278,10 @@ function takenBy(reader, id) {
   return { checkout: key2("checkout"), since: key2("since"), idle, command: key2("command") };
 }
 __name(takenBy, "takenBy");
-function checkoutAgo(seconds2) {
-  if (seconds2 < 60) return `${seconds2}s`;
-  if (seconds2 < 3600) return `${Math.trunc(seconds2 / 60)}m`;
-  return `${Math.trunc(seconds2 / 3600)}h`;
+function checkoutAgo(seconds3) {
+  if (seconds3 < 60) return `${seconds3}s`;
+  if (seconds3 < 3600) return `${Math.trunc(seconds3 / 60)}m`;
+  return `${Math.trunc(seconds3 / 3600)}h`;
 }
 __name(checkoutAgo, "checkoutAgo");
 
@@ -36507,144 +38383,6 @@ __name(listText, "listText");
 // src/core/queue/refs.ts
 init_errors();
 init_state_read();
-
-// src/core/queue/facts.ts
-init_flat();
-var SPACE2 = "[ \\t\\n\\v\\f\\r]";
-var GOAL_HEADING = new RegExp(`^##${SPACE2}+Goal${SPACE2}*$`);
-function isGoalHeading(line) {
-  return GOAL_HEADING.test(line);
-}
-__name(isGoalHeading, "isGoalHeading");
-function taskGoal(md) {
-  let text3 = "";
-  if (md !== void 0) {
-    let inGoal = false;
-    let comment = false;
-    for (const raw of lines(md)) {
-      if (isGoalHeading(raw)) {
-        inGoal = true;
-        continue;
-      }
-      if (!inGoal) continue;
-      if (!comment && raw.startsWith("#")) break;
-      let line = raw;
-      for (; ; ) {
-        if (comment) {
-          const end2 = line.indexOf("-->");
-          if (end2 < 0) {
-            line = "";
-            break;
-          }
-          line = line.slice(end2 + 3);
-          comment = false;
-        }
-        const open2 = line.indexOf("<!--");
-        if (open2 < 0) break;
-        const pre = line.slice(0, open2);
-        const rest = line.slice(open2 + 4);
-        const close = rest.indexOf("-->");
-        if (close < 0) {
-          line = pre;
-          comment = true;
-          break;
-        }
-        line = pre + rest.slice(close + 3);
-      }
-      line = trim(line);
-      if (line === "") {
-        if (text3 !== "" && !comment && !raw.includes("-->")) break;
-        continue;
-      }
-      text3 = text3 === "" ? line : `${text3} ${line}`;
-    }
-  }
-  return text3 === "" ? "(none)" : text3;
-}
-__name(taskGoal, "taskGoal");
-function taskHasGoal(md) {
-  return taskGoal(md) !== "(none)";
-}
-__name(taskHasGoal, "taskHasGoal");
-var EPIC_LINE = new RegExp(`^Epic:${SPACE2}+([^ \\t\\n\\v\\f\\r]+)(${SPACE2}+(?:\u2014|-|--)${SPACE2}+finished)?${SPACE2}*$`);
-function specEpic(roadmap) {
-  if (roadmap === void 0) return { kind: "conflict" };
-  let found = "";
-  let conflict = false;
-  for (const line of lines(roadmap)) {
-    if (!line.startsWith("Epic:")) continue;
-    const m = EPIC_LINE.exec(line);
-    if (m === null) continue;
-    const v = `${m[1]} ${m[2] === void 0 ? "open" : "finished"}`;
-    if (found === "") found = v;
-    else if (found !== v) conflict = true;
-  }
-  if (conflict) return { kind: "conflict" };
-  if (found === "") return { kind: "none" };
-  const space = found.lastIndexOf(" ");
-  return { kind: "epic", branch: found.slice(0, space), state: found.slice(space + 1) };
-}
-__name(specEpic, "specEpic");
-var SPEC_LINK = new RegExp(`^Spec: \\.ai/specs/([A-Za-z0-9._-]+)/(${SPACE2}+(?:\u2014|-|--)${SPACE2}+Phase${SPACE2}+[0-9]+)?${SPACE2}*$`);
-function specLink(md) {
-  let found = "";
-  let conflict = false;
-  for (const line of lines(md)) {
-    if (!line.startsWith("Spec: ")) continue;
-    const m = SPEC_LINK.exec(line);
-    if (m === null) continue;
-    const id = m[1];
-    if (id.startsWith(".") || id.startsWith("-")) continue;
-    if (found === "") found = id;
-    else if (found !== id) conflict = true;
-  }
-  if (conflict) return { kind: "conflict" };
-  return found === "" ? { kind: "none" } : { kind: "spec", id: found };
-}
-__name(specLink, "specLink");
-function journalLines(text3) {
-  if (text3 === void 0 || text3 === "") return [];
-  const rows = text3.split("\n");
-  const last = rows.pop();
-  const entries = [...rows.map((r) => ({ r, ended: true })), ...last === "" ? [] : [{ r: last, ended: false }]];
-  return entries.map(({ r, ended }) => {
-    const body = r.replace(/^\t+/, "");
-    const first = /^[^\t]*/.exec(body)?.[0] ?? "";
-    const afterFirst6 = body.slice(first.length).replace(/^\t+/, "");
-    const second = /^[^\t]*/.exec(afterFirst6)?.[0] ?? "";
-    const rest = afterFirst6.slice(second.length).replace(/^\t+/, "").replace(/\t+$/, "");
-    return { at: first, event: second, text: rest, terminated: ended };
-  });
-}
-__name(journalLines, "journalLines");
-function hklogIds(log2, re) {
-  if (log2 === void 0) return [];
-  const all = lines(log2);
-  let from = 0;
-  for (let n = 0; n < all.length; n++) if (all[n].startsWith("--- run ")) from = n;
-  const seen = /* @__PURE__ */ new Set();
-  const ids = [];
-  for (const line of all.slice(from)) {
-    if (line.startsWith("--- run ")) {
-      seen.clear();
-      ids.length = 0;
-      continue;
-    }
-    if (!re.test(line)) continue;
-    for (const field of line.split(/[ \t]+/)) {
-      if (!field.startsWith("task=")) continue;
-      const id = field.slice(5);
-      if (!seen.has(id)) {
-        seen.add(id);
-        ids.push(id);
-      }
-    }
-  }
-  return ids;
-}
-__name(hklogIds, "hklogIds");
-
-// src/core/queue/refs.ts
 function refForm(text3, what) {
   let kind = "task";
   let id = text3;
@@ -37040,7 +38778,7 @@ function decide(t, ahead, skipped) {
   const takenLines = [];
   const progress2 = [];
   let best;
-  const why = /* @__PURE__ */ new Map();
+  const why2 = /* @__PURE__ */ new Map();
   for (const i of rows) {
     const r = i.ref;
     if (!r.startsWith("task:")) continue;
@@ -37048,35 +38786,35 @@ function decide(t, ahead, skipped) {
     const status = fact?.status ?? "";
     if (status === "ready" && (hold(r) === "stopped" || hold(r) === "not_merged")) {
       addBlock(r, hold(r));
-      why.set(r, "held");
+      why2.set(r, "held");
       continue;
     }
     if (status !== "active") continue;
     if (fact?.paused === true || fact?.request === true) {
       paused++;
-      why.set(r, "paused");
+      why2.set(r, "paused");
       continue;
     }
     const held2 = t.taken.get(r);
     if (held2 !== void 0) {
       taken++;
       takenLines.push({ ref: r, taken: held2 });
-      why.set(r, "taken by another session");
+      why2.set(r, "taken by another session");
       continue;
     }
     if (fact?.started === true && t.answered.has(r)) {
-      why.set(r, "held");
+      why2.set(r, "held");
       continue;
     }
     if (hold(r) !== "" && hold(r) !== "-") {
       addBlock(r, hold(r));
-      why.set(r, "held");
+      why2.set(r, "held");
       continue;
     }
     if (fact?.started === true) {
       inProgress++;
       progress2.push({ ref: r, priority: i.pri });
-      why.set(r, "in progress");
+      why2.set(r, "in progress");
       continue;
     }
     const acc = { unfinished: false, other: false, stop: [] };
@@ -37085,12 +38823,12 @@ function decide(t, ahead, skipped) {
     if (epic !== void 0) note(epic, acc);
     if (acc.unfinished && acc.other) {
       waitingCount++;
-      why.set(r, "waiting");
+      why2.set(r, "waiting");
       continue;
     }
     if (acc.unfinished) {
       for (const s of acc.stop) addBlock(s, hold(s) === "stub" || hold(s) === "version" ? hold(s) : "stopped");
-      why.set(r, "held");
+      why2.set(r, "held");
       continue;
     }
     if (best === void 0 || better(i, best)) best = i;
@@ -37102,8 +38840,8 @@ function decide(t, ahead, skipped) {
   }
   const target = skipped !== void 0 ? rows.find((r) => r.ref === skipped.target) : void 0;
   if (skipped !== void 0 && target !== void 0) {
-    const above = rows.filter((r) => why.has(r.ref) && r !== target && better(r, target)).sort((a, b) => better(a, b) ? -1 : 1);
-    for (const r of above) skipped.out.push({ ref: r.ref, why: why.get(r.ref) ?? "held" });
+    const above = rows.filter((r) => why2.has(r.ref) && r !== target && better(r, target)).sort((a, b) => better(a, b) ? -1 : 1);
+    for (const r of above) skipped.out.push({ ref: r.ref, why: why2.get(r.ref) ?? "held" });
   }
   let next;
   let reason;
@@ -37427,22 +39165,22 @@ function revisionOf(given, value) {
 }
 __name(revisionOf, "revisionOf");
 var SPACE_ONLY = /^[ \t\n\v\f\r]*$/;
-function oneLine(reason) {
+function oneLine2(reason) {
   return reason.replace(/[\t\r\n]/g, " ");
 }
-__name(oneLine, "oneLine");
-function parseWrite(sub, words9) {
+__name(oneLine2, "oneLine");
+function parseWrite(sub2, words9) {
   const usage4 = /* @__PURE__ */ __name((m) => new JigError("usage", m), "usage");
-  if (words9.length < 1) throw usage4(`queue ${sub}: missing <ref>; ${QUEUE_USAGE}`);
-  if (words9[0].startsWith("-")) throw usage4(`queue ${sub}: missing <ref> before ${words9[0]}; ${QUEUE_USAGE}`);
+  if (words9.length < 1) throw usage4(`queue ${sub2}: missing <ref>; ${QUEUE_USAGE}`);
+  if (words9[0].startsWith("-")) throw usage4(`queue ${sub2}: missing <ref> before ${words9[0]}; ${QUEUE_USAGE}`);
   const target = words9[0];
   let rest = words9.slice(1);
   let kind = "";
-  if (sub === "request" || sub === "cancel") {
-    if (rest.length < 1) throw usage4(`queue ${sub}: missing the kind after ${target} (pause); ${QUEUE_USAGE}`);
+  if (sub2 === "request" || sub2 === "cancel") {
+    if (rest.length < 1) throw usage4(`queue ${sub2}: missing the kind after ${target} (pause); ${QUEUE_USAGE}`);
     kind = rest[0];
     rest = rest.slice(1);
-    if (kind !== "pause") throw usage4(`queue ${sub}: unknown kind: ${kind} (expected pause)`);
+    if (kind !== "pause") throw usage4(`queue ${sub2}: unknown kind: ${kind} (expected pause)`);
   }
   let rev = "";
   let revGiven = false;
@@ -37452,7 +39190,7 @@ function parseWrite(sub, words9) {
   let on = "";
   let reason = "";
   let seenReason = false;
-  const unexpected = /* @__PURE__ */ __name((a) => usage4(`queue ${sub}: unexpected argument: ${a}`), "unexpected");
+  const unexpected = /* @__PURE__ */ __name((a) => usage4(`queue ${sub2}: unexpected argument: ${a}`), "unexpected");
   const onePlace = /* @__PURE__ */ __name(() => usage4("queue move: give one of --before, --after, --top, --bottom"), "onePlace");
   for (let i = 0; i < rest.length; ) {
     const a = rest[i];
@@ -37463,13 +39201,13 @@ function parseWrite(sub, words9) {
         i += 2;
         break;
       case "--priority":
-        if (sub !== "set") throw unexpected(a);
+        if (sub2 !== "set") throw unexpected(a);
         prio = needValue(rest, i);
         i += 2;
         break;
       case "--before":
       case "--after":
-        if (sub !== "move") throw unexpected(a);
+        if (sub2 !== "move") throw unexpected(a);
         anchor2 = needValue(rest, i);
         if (place4 !== "") throw onePlace();
         place4 = a === "--before" ? "before" : "after";
@@ -37477,18 +39215,18 @@ function parseWrite(sub, words9) {
         break;
       case "--top":
       case "--bottom":
-        if (sub !== "move") throw unexpected(a);
+        if (sub2 !== "move") throw unexpected(a);
         if (place4 !== "") throw onePlace();
         place4 = a === "--top" ? "top" : "bottom";
         i += 1;
         break;
       case "--on":
-        if (sub !== "depend" && sub !== "undepend") throw unexpected(a);
+        if (sub2 !== "depend" && sub2 !== "undepend") throw unexpected(a);
         on = needValue(rest, i);
         i += 2;
         break;
       case "--reason":
-        if (sub !== "depend" && sub !== "request") throw unexpected(a);
+        if (sub2 !== "depend" && sub2 !== "request") throw unexpected(a);
         reason = needValue(rest, i);
         seenReason = true;
         i += 2;
@@ -37498,7 +39236,7 @@ function parseWrite(sub, words9) {
     }
   }
   const revision = revisionOf(revGiven, rev);
-  switch (sub) {
+  switch (sub2) {
     case "set":
       if (prio === "") throw usage4("queue set: --priority is required");
       if (prio === "none") prio = "-";
@@ -37510,19 +39248,19 @@ function parseWrite(sub, words9) {
     case "depend":
       if (on === "") throw usage4("queue depend: --on is required");
       if (!seenReason) throw usage4("queue depend: --reason is required: a dependency without a reason is not one");
-      reason = oneLine(reason);
+      reason = oneLine2(reason);
       if (SPACE_ONLY.test(reason)) throw usage4("queue depend: --reason is empty");
       break;
     case "undepend":
       if (on === "") throw usage4("queue undepend: --on is required");
       break;
     case "request":
-      reason = oneLine(reason);
+      reason = oneLine2(reason);
       if (SPACE_ONLY.test(reason)) reason = "";
       break;
     default:
   }
-  return { sub, target, kind, revision, priority: prio, place: place4, anchor: anchor2, on, reason };
+  return { sub: sub2, target, kind, revision, priority: prio, place: place4, anchor: anchor2, on, reason };
 }
 __name(parseWrite, "parseWrite");
 function parsePrune(words9) {
@@ -37544,9 +39282,9 @@ function parsePrune(words9) {
 }
 __name(parsePrune, "parsePrune");
 async function runQueue(args, asJson, env) {
-  const sub = args[0] ?? "list";
+  const sub2 = args[0] ?? "list";
   const rest = args.slice(1);
-  switch (sub) {
+  switch (sub2) {
     case "list": {
       if (rest.length > 0) throw new JigError("usage", `queue list: unexpected argument: ${rest[0]}`);
       return queueList(await env.project(), asJson);
@@ -37567,11 +39305,11 @@ async function runQueue(args, asJson, env) {
       return `${QUEUE_USAGE}
 `;
     default:
-      if (WRITES.has(sub)) {
-        const request = parseWrite(sub, rest);
+      if (WRITES.has(sub2)) {
+        const request = parseWrite(sub2, rest);
         return queueWrite(await env.project(), request, asJson, env.warn);
       }
-      throw new JigError("usage", `queue: unknown subcommand: ${sub}; ${QUEUE_USAGE}`);
+      throw new JigError("usage", `queue: unknown subcommand: ${sub2}; ${QUEUE_USAGE}`);
   }
 }
 __name(runQueue, "runQueue");
@@ -37680,10 +39418,10 @@ __name(basenameOf, "basenameOf");
 function canonical(dir) {
   const drive = /^[A-Za-z]:\//.exec(dir)?.[0].slice(0, 2);
   const out5 = [];
-  for (const part of (drive === void 0 ? dir : dir.slice(2)).split("/")) {
-    if (part === "" || part === ".") continue;
-    if (part === "..") out5.pop();
-    else out5.push(part);
+  for (const part2 of (drive === void 0 ? dir : dir.slice(2)).split("/")) {
+    if (part2 === "" || part2 === ".") continue;
+    if (part2 === "..") out5.pop();
+    else out5.push(part2);
   }
   return `${drive ?? ""}/${out5.join("/")}`;
 }
@@ -38210,12 +39948,12 @@ __name(sourceStates, "sourceStates");
 async function knowledgeStale(ctx, strict, out5) {
   await warnMalformed(ctx, out5, "knowledge");
   const repo = await repoFiles(ctx);
-  const matches = /* @__PURE__ */ __name((glob2) => {
+  const matches2 = /* @__PURE__ */ __name((glob2) => {
     const re = globRegExp(glob2);
     return repo.some((f) => re.test(f));
   }, "matches");
   let docs = 0;
-  let stale = 0;
+  let stale2 = 0;
   let unreviewed = 0;
   let orphaned = 0;
   let planned = 0;
@@ -38228,7 +39966,7 @@ async function knowledgeStale(ctx, strict, out5) {
     let firstUnmatched = "";
     const specs = [];
     for (const glob2 of nonEmpty(fmList(doc, "paths"))) {
-      if (matches(glob2)) {
+      if (matches2(glob2)) {
         anyMatch = true;
         specs.push(globPattern(glob2));
       } else if (firstUnmatched === "") {
@@ -38260,7 +39998,7 @@ async function knowledgeStale(ctx, strict, out5) {
     const last = r.code === 0 ? text(r.stdout).replace(/\n+$/, "") : "";
     if (last === "") continue;
     if (later(last, reviewed)) {
-      stale++;
+      stale2++;
       lines7 += `stale:      ${doc.rel}  (reviewed ${reviewed}, code changed ${last})
 `;
     }
@@ -38276,11 +40014,11 @@ async function knowledgeStale(ctx, strict, out5) {
 `;
     }
   }
-  lines7 += `knowledge stale: ${docs} documents with paths, ${stale} stale, ${unreviewed} unreviewed, ${orphaned} orphaned, ${planned} planned, ${changed} changed sources
+  lines7 += `knowledge stale: ${docs} documents with paths, ${stale2} stale, ${unreviewed} unreviewed, ${orphaned} orphaned, ${planned} planned, ${changed} changed sources
 `;
   out5.out(lines7);
   if (!strict) return 0;
-  return stale + unreviewed + orphaned + changed === 0 ? 0 : 1;
+  return stale2 + unreviewed + orphaned + changed === 0 ? 0 : 1;
 }
 __name(knowledgeStale, "knowledgeStale");
 
@@ -38732,9 +40470,9 @@ __name(hashOf, "hashOf");
 async function sourceState(ctx, d) {
   const src = docSource(d);
   if (!sourceReadable(ctx, src)) return "missing";
-  const recorded = fmGet(d, "source_hash");
-  if (recorded === "") return "unrecorded";
-  return await hashOf(ctx, src) === recorded ? "ok" : "changed";
+  const recorded2 = fmGet(d, "source_hash");
+  if (recorded2 === "") return "unrecorded";
+  return await hashOf(ctx, src) === recorded2 ? "ok" : "changed";
 }
 __name(sourceState, "sourceState");
 function requireProposed(ctx, id) {
@@ -38746,17 +40484,17 @@ function requireProposed(ctx, id) {
 __name(requireProposed, "requireProposed");
 async function acceptCheck(ctx, ids) {
   if (ids.length < 1) throw die("usage: jig knowledge accept <id>...");
-  let list3;
+  let list5;
   for (const id of dedupe(ids)) {
     const d = requireProposed(ctx, id);
     const src = docSource(d);
     if (src === "") continue;
-    if (list3 === void 0) {
+    if (list5 === void 0) {
       const r = await git(ctx, ctx.root, ["ls-files", "-z"]);
       if (r.code !== 0) throw die("knowledge accept: could not list the files git tracks");
-      list3 = new Set(text(r.stdout).replaceAll("\0", "\n").split("\n").filter((f) => f !== ""));
+      list5 = new Set(text(r.stdout).replaceAll("\0", "\n").split("\n").filter((f) => f !== ""));
     }
-    const isTracked = list3.has(src) && isFile(paths.join(ctx.root, src)) && !isSymlink(paths.join(ctx.root, src));
+    const isTracked = list5.has(src) && isFile(paths.join(ctx.root, src)) && !isSymlink(paths.join(ctx.root, src));
     if (sourceProblem(src) !== "" || !isTracked) {
       throw new JigError(
         "source-missing",
@@ -38915,8 +40653,8 @@ function knowledgePathsEdit(ctx, op, args, out5) {
   if (args.length !== 2) throw die(`usage: jig knowledge paths ${op} <id> <glob>`);
   const [id, glob2] = args;
   const d = docById(ctx, id);
-  const has = /* @__PURE__ */ __name((list3, item2) => `
-${list3}
+  const has = /* @__PURE__ */ __name((list5, item2) => `
+${list5}
 `.includes(`
 ${item2}
 `), "has");
@@ -39201,8 +40939,8 @@ async function knowledgeNew(ctx, args, out5) {
     if (!proposed) throw die("knowledge new: --source requires --proposed; a human accepts every link with jig knowledge accept");
     const problem = sourceProblem(source);
     if (problem !== "") throw die(`knowledge new: invalid --source '${source}': ${problem}`);
-    const list3 = await tracked(ctx);
-    if (!list3.has(source) || !isFile(paths.join(ctx.root, source)) || isLinkAt(ctx, source)) {
+    const list5 = await tracked(ctx);
+    if (!list5.has(source) || !isFile(paths.join(ctx.root, source)) || isLinkAt(ctx, source)) {
       throw die(`knowledge new: --source is not a regular file git tracks with this exact case (symlinks are refused): ${source}`);
     }
     const linked = linkedBy(ctx, source);
@@ -39483,9 +41221,9 @@ function writeManifest(ctx, head, entries) {
   if (sourceReal === projectReal) source = ".";
   else if (globalReal !== "" && sourceReal === globalReal) source = "global";
   else {
-    const recorded = manifestHeader(ctx, "jig.source") ?? "";
-    const named = fromGitBash(recorded);
-    if (recorded !== "" && named !== recorded && paths.same(phys(named), sourceReal)) source = recorded;
+    const recorded2 = manifestHeader(ctx, "jig.source") ?? "";
+    const named = fromGitBash(recorded2);
+    if (recorded2 !== "" && named !== recorded2 && paths.same(phys(named), sourceReal)) source = recorded2;
   }
   const file2 = manifestFile(ctx.root);
   let out5 = "# jig manifest. Do not edit by hand; maintained by `jig init` and `jig upgrade`.\n";
@@ -39881,13 +41619,13 @@ async function knowledgePaths(ctx, o, stdin, out5) {
     i = j;
   }
   const repo = await repoFiles(ctx);
-  const matches = /* @__PURE__ */ __name((glob2) => {
+  const matches2 = /* @__PURE__ */ __name((glob2) => {
     const re = globRegExp(glob2);
     return repo.some((f) => re.test(f));
   }, "matches");
   for (const d of docs) {
     for (const glob2 of nonEmpty(fmList(d, "paths"))) {
-      if (matches(glob2)) continue;
+      if (matches2(glob2)) continue;
       unmatched++;
       text3 += `unmatched: ${d.rel}  (${glob2})
 `;
@@ -40275,9 +42013,9 @@ async function diffFacts(ctx, id) {
     }
     state = current3 === hash2 ? "ok" : "changed";
   }
-  let stored = false;
-  if (state === "changed") stored = (await git(ctx, ctx.root, ["cat-file", "-e", `${hash2}^{blob}`])).code === 0;
-  return { doc, src, state, hash: hash2, stored };
+  let stored2 = false;
+  if (state === "changed") stored2 = (await git(ctx, ctx.root, ["cat-file", "-e", `${hash2}^{blob}`])).code === 0;
+  return { doc, src, state, hash: hash2, stored: stored2 };
 }
 __name(diffFacts, "diffFacts");
 async function diffText(ctx, f) {
@@ -40328,7 +42066,7 @@ async function sourcesJson(ctx) {
   const rows = states.map(
     (s) => s.state === "changed" || s.state === "missing" ? { path: s.doc.rel, src: s.src, hash: fmGet(s.doc, "source_hash") } : { path: s.doc.rel, src: "", hash: "" }
   );
-  const reasons = await decidableReasons(ctx, w, rows);
+  const reasons2 = await decidableReasons(ctx, w, rows);
   let changed = 0;
   let unrecorded = 0;
   let missing = 0;
@@ -40336,7 +42074,7 @@ async function sourcesJson(ctx) {
   const recs = [];
   for (let i = 0; i < states.length; i++) {
     const s = states[i];
-    const reason = reasons[i] ?? "not-on-base";
+    const reason = reasons2[i] ?? "not-on-base";
     if (reason === "landed" && (s.state === "changed" || s.state === "unrecorded")) landed2++;
     if (s.state === "changed") changed++;
     else if (s.state === "unrecorded") unrecorded++;
@@ -40398,7 +42136,7 @@ __name(jsonList, "jsonList");
 async function proposedJson(ctx) {
   const w = await waitingTop(ctx);
   const docs = allDocs(ctx).filter((d) => d.has && fmGet(d, "status") === "proposed");
-  const reasons = await decidableReasons(
+  const reasons2 = await decidableReasons(
     ctx,
     w,
     docs.map((d) => ({ path: d.rel, src: "", hash: "" }))
@@ -40409,7 +42147,7 @@ async function proposedJson(ctx) {
     let rec = `{"id":${jsonQuote(fmGet(d, "id"))},"type":${jsonQuote(fmGet(d, "type"))},"domains":${jsonList(fmList(d, "domains"))}`;
     rec += `,"path":${jsonQuote(d.rel)},"paths":${jsonList(fmList(d, "paths"))},"summary":${jsonStrOrNull(fmGet(d, "summary"))}`;
     rec += `,"source":${jsonStrOrNull(docSource(d))},"waiting":${await waitingDecision(ctx, w, d.rel, "proposed", fmGet(d, "source_hash"))}`;
-    recs.push(`${rec}${decidableJson(reasons[i] ?? "not-on-base")},"lossy":false}`);
+    recs.push(`${rec}${decidableJson(reasons2[i] ?? "not-on-base")},"lossy":false}`);
   }
   return `{"proposals":[${jsonRecords(recs)}],"waiting":${w === void 0 ? "null" : w.json}}`;
 }
@@ -41289,8 +43027,8 @@ ${await this.ghAskedAs()}`);
       return url3;
     }
     const onlyGl = o.match === true ? ["--target-branch", base2] : [];
-    const list3 = await net(this.ctx, this.deadline, "glab", ["mr", "list", "--source-branch", head, ...onlyGl, "--output", "json"], { cwd: this.ctx.root });
-    const first = glabFirst(list3.stdout);
+    const list5 = await net(this.ctx, this.deadline, "glab", ["mr", "list", "--source-branch", head, ...onlyGl, "--output", "json"], { cwd: this.ctx.root });
+    const first = glabFirst(list5.stdout);
     let url2 = first.url;
     const desc = chomp2(readText(bodyFile) ?? "");
     if (url2 !== "") {
@@ -41389,9 +43127,9 @@ ${out5}`);
 `);
       return { merged: false, code: ciCode(state) };
     }
-    const stale = await this.askLastCheck();
-    if (stale !== "") {
-      p2(`not merged: ${stale}
+    const stale2 = await this.askLastCheck();
+    if (stale2 !== "") {
+      p2(`not merged: ${stale2}
 `);
       return { merged: false, code: "notes-stale" };
     }
@@ -41444,9 +43182,9 @@ ${out5}`);
 `);
       return { merged: false, code: ciCode(state) };
     }
-    const stale = await this.askLastCheck();
-    if (stale !== "") {
-      p2(`not merged: ${stale}
+    const stale2 = await this.askLastCheck();
+    if (stale2 !== "") {
+      p2(`not merged: ${stale2}
 `);
       return { merged: false, code: "notes-stale" };
     }
@@ -41465,22 +43203,22 @@ ${out5}`);
     const c = await this.gh(["pr", "checks", url2, "--json", "bucket", "--jq", ".[].bucket"], false);
     let passed = 0;
     let failed = 0;
-    let pending2 = 0;
+    let pending3 = 0;
     for (const l of c.stdout.split("\n")) {
       const b = l.trim().split(/\s+/)[0] ?? "";
       if (b === "pass") passed++;
       else if (b === "fail" || b === "cancel") failed++;
-      else if (b === "pending") pending2++;
+      else if (b === "pending") pending3++;
     }
-    return [passed, failed, pending2];
+    return [passed, failed, pending3];
   }
   /** `_jig_ship_checks_gitlab <iid> <sha>`: the head pipeline at <sha>, as `[passed, failed, pending]`. */
   async checksGitlab(iid, sha4) {
     const j = await net(this.ctx, { at: void 0 }, "glab", ["mr", "view", iid, "--output", "json"], { cwd: this.ctx.root });
-    const obj = /"head_pipeline":\s*\{([^}]*)/.exec((j.code === 0 ? j.stdout : "").replace(/\n/g, " "))?.[1];
-    if (obj === void 0) return [0, 0, 0];
-    const status = /"status":\s*"([^"]*)"/.exec(obj)?.[1] ?? "unknown";
-    const psha = /"sha":\s*"([^"]*)"/.exec(obj)?.[1] ?? "-";
+    const obj3 = /"head_pipeline":\s*\{([^}]*)/.exec((j.code === 0 ? j.stdout : "").replace(/\n/g, " "))?.[1];
+    if (obj3 === void 0) return [0, 0, 0];
+    const status = /"status":\s*"([^"]*)"/.exec(obj3)?.[1] ?? "unknown";
+    const psha = /"sha":\s*"([^"]*)"/.exec(obj3)?.[1] ?? "-";
     if (psha !== sha4) return [0, 0, 1];
     if (status === "success") return [1, 0, 0];
     if (status === "failed" || status === "canceled" || status === "canceling") return [0, 1, 0];
@@ -41581,9 +43319,9 @@ ${out5}`);
     if (kind === "github") {
       await this.ghPrepare("pull request state");
       const a = await this.prStateAsk("gh", url2);
-      let why = a.why;
-      if (a.state === "unknown" && this.ghState === "refused" && this.ghWhy !== "") why = `${why !== "" ? `${why}; ` : ""}gh account: ${this.ghWhy}`;
-      return { state: a.state, why };
+      let why2 = a.why;
+      if (a.state === "unknown" && this.ghState === "refused" && this.ghWhy !== "") why2 = `${why2 !== "" ? `${why2}; ` : ""}gh account: ${this.ghWhy}`;
+      return { state: a.state, why: why2 };
     }
     if (kind === "gitlab") return this.prStateAsk("glab", url2);
     return { state: "unknown", why: await this.noneWhy() };
@@ -41603,10 +43341,10 @@ ${out5}`);
       if (raw === "opened") raw = "open";
     }
     if (r.code !== 0) {
-      let why = firstLine2(chomp2(r.stderr));
-      if (why === "") why = `${cli} exited ${r.code} with no message`;
-      if (!why.startsWith(cli)) why = `${cli}: ${why}`;
-      return { state: "unknown", why };
+      let why2 = firstLine2(chomp2(r.stderr));
+      if (why2 === "") why2 = `${cli} exited ${r.code} with no message`;
+      if (!why2.startsWith(cli)) why2 = `${cli}: ${why2}`;
+      return { state: "unknown", why: why2 };
     }
     if (raw === "merged" || raw === "open" || raw === "closed") return { state: raw, why: "" };
     return { state: "unknown", why: `${cli} answered '${raw !== "" ? raw : "nothing"}', which is no pull request state` };
@@ -41730,7 +43468,7 @@ function glabFields(json2, keys) {
       buf += line.slice(from < 0 ? 0 : from);
     }
   }
-  const field = /* @__PURE__ */ __name((obj, key0) => {
+  const field = /* @__PURE__ */ __name((obj3, key0) => {
     let key2 = key0;
     let need2 = "";
     const at = key2.indexOf("@");
@@ -41739,7 +43477,7 @@ function glabFields(json2, keys) {
       key2 = key2.slice(0, at);
     }
     const k = `"${key2}":"`;
-    let rest = obj;
+    let rest = obj3;
     for (; ; ) {
       const i = rest.indexOf(k);
       if (i < 0) return "";
@@ -41795,12 +43533,12 @@ async function ciWait(timeout, reader) {
     } catch {
       counts = [0, 0, 0];
     }
-    const [passed = 0, failed = 0, pending2 = 0] = counts;
+    const [passed = 0, failed = 0, pending3 = 0] = counts;
     if (failed > 0) return "red";
-    if (pending2 === 0 && passed > 0) return "green";
+    if (pending3 === 0 && passed > 0) return "green";
     const now = realNow();
-    if (pending2 === 0 && now - start2 >= CI_GRACE) return "none";
-    if (now >= deadline) return pending2 === 0 ? "none" : "timeout";
+    if (pending3 === 0 && now - start2 >= CI_GRACE) return "none";
+    if (now >= deadline) return pending3 === 0 ? "none" : "timeout";
     let left = deadline - now;
     if (left > CI_POLL) left = CI_POLL;
     await waitSeconds(left);
@@ -42268,8 +44006,8 @@ async function branchInBase(ctx, tip, base2) {
   if (mb === "") return false;
   const combined = (await patchIds(ctx, ["diff", mb, tip]))[0] ?? "";
   if (combined !== "") {
-    const list3 = await gitOut(ctx, ["rev-list", `${mb}..${base2}`]);
-    for (const sha4 of list3.out.split("\n")) {
+    const list5 = await gitOut(ctx, ["rev-list", `${mb}..${base2}`]);
+    for (const sha4 of list5.out.split("\n")) {
       if (sha4 === "") continue;
       for (const c of await patchIds(ctx, ["show", sha4])) {
         if (c !== "" && c === combined) return true;
@@ -42448,12 +44186,12 @@ function recordedBranches(ctx) {
   return out5;
 }
 __name(recordedBranches, "recordedBranches");
-function branchDeletable(ctx, b, recorded) {
+function branchDeletable(ctx, b, recorded2) {
   if (branchIsJigs(ctx, b)) return true;
   if (b === cfgOf(ctx, "git.base_branch", "main")) return false;
   if (!cfgOf(ctx, "git.branch_template", "task/{id}").startsWith("{id}")) return false;
   if (!cfgBool(ctx, "git.branch_per_task", true)) return false;
-  return recorded().has(b);
+  return recorded2().has(b);
 }
 __name(branchDeletable, "branchDeletable");
 async function checkedOut(ctx, b) {
@@ -42528,10 +44266,10 @@ async function leaveOrigin(s, go2) {
   return said;
 }
 __name(leaveOrigin, "leaveOrigin");
-async function leaveLocal(s, b, merged0, recorded) {
+async function leaveLocal(s, b, merged0, recorded2) {
   const ctx = s.ctx;
   if (!cfgBool(ctx, "git.delete_merged_branches", true)) return "";
-  if (!branchDeletable(ctx, b, recorded)) return "";
+  if (!branchDeletable(ctx, b, recorded2)) return "";
   if (await checkedOut(ctx, b)) return `housekeeping: kept branch ${b}: it is checked out in a worktree
 `;
   if (!await gitOk2(ctx, ["show-ref", "--verify", "--quiet", `refs/heads/${b}`])) return "";
@@ -42634,8 +44372,8 @@ async function notJigs(ctx, base2, ref, label2) {
     ".ai/manifest",
     "AGENTS.md"
   ]);
-  const list3 = await git(ctx, ctx.root, ["rev-list", `${base2}..${ref}`]);
-  const shas = (list3.code === 0 ? text(list3.stdout) : "").split("\n").filter((x) => x !== "");
+  const list5 = await git(ctx, ctx.root, ["rev-list", `${base2}..${ref}`]);
+  const shas = (list5.code === 0 ? text(list5.stdout) : "").split("\n").filter((x) => x !== "");
   if (shas.length === 0) return { ok: false, first: "" };
   for (const sha4 of shas) {
     const subject = text((await git(ctx, ctx.root, ["log", "-1", "--format=%s", sha4])).stdout).replace(/\n$/, "");
@@ -42786,7 +44524,7 @@ async function branchSweep(s, keep) {
   if (!cfgBool(ctx, "git.delete_merged_branches", true)) return;
   if (cloneRoot(ctx.root) !== ctx.root) return;
   let rec;
-  const recorded = /* @__PURE__ */ __name(() => rec ??= recordedBranches(ctx), "recorded");
+  const recorded2 = /* @__PURE__ */ __name(() => rec ??= recordedBranches(ctx), "recorded");
   const defRef = await baseRef(ctx, s.defaultBase);
   if (defRef === "") return;
   let remoteRights = false;
@@ -42809,10 +44547,10 @@ async function branchSweep(s, keep) {
   const h2 = await git(ctx, ctx.root, ["for-each-ref", "--format=%(refname:strip=2)", "refs/heads/"]);
   const o = await git(ctx, ctx.root, ["for-each-ref", "--format=%(refname:strip=3)", "refs/remotes/origin/"]);
   for (const r of [h2, o]) for (const n of text(r.stdout).split("\n")) if (n !== "" && n !== "HEAD") names4.add(n);
-  const list3 = [...names4].sort((a, b) => Buffer.compare(Buffer.from(a), Buffer.from(b)));
+  const list5 = [...names4].sort((a, b) => Buffer.compare(Buffer.from(a), Buffer.from(b)));
   const originGo = [];
-  for (const b of list3) {
-    if (!branchDeletable(ctx, b, recorded)) continue;
+  for (const b of list5) {
+    if (!branchDeletable(ctx, b, recorded2)) continue;
     if (keep.has(b)) continue;
     if (await checkedOut(ctx, b)) continue;
     let landed2 = false;
@@ -42841,7 +44579,7 @@ async function branchSweep(s, keep) {
     const rsha = remoteOk ? originHead(heads, b) : "";
     const merged2 = sha4;
     if (sha4 === "" || rsha === "" || sha4 !== rsha) sha4 = "";
-    const out5 = await leaveLocal(s, b, merged2, recorded);
+    const out5 = await leaveLocal(s, b, merged2, recorded2);
     branchSay(s, b, out5);
     if (!out5.includes(`: kept branch ${b}:`) && sha4 !== "") originGo.push([b, sha4]);
     if (remoteOk && haveTrack && rsha === "" && !await gitOk2(ctx, ["show-ref", "--verify", "--quiet", `refs/heads/${b}`])) {
@@ -44007,7 +45745,7 @@ function sameBytes(a, b) {
 __name(sameBytes, "sameBytes");
 var LETTERS2 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
 function makeTempFile3(dir, prefix) {
-  for (let attempt = 0; attempt < 100; attempt++) {
+  for (let attempt2 = 0; attempt2 < 100; attempt2++) {
     let suffix = "";
     for (let i = 0; i < 6; i++) suffix += LETTERS2[Math.floor(Math.random() * LETTERS2.length)];
     const file2 = `${dir}/${prefix}.${suffix}`;
@@ -44292,8 +46030,8 @@ async function checkoutOccupants(ctx, ignore, parked) {
   const self = checkoutSession(ctx);
   const now = Math.floor(Date.now() / 1e3);
   const l = await git(ctx, ctx.root, ["worktree", "list", "--porcelain"]);
-  const list3 = l.code === 0 ? text(l.stdout) : "";
-  const listed = new Set(textLines(list3));
+  const list5 = l.code === 0 ? text(l.stdout) : "";
+  const listed = new Set(textLines(list5));
   const out5 = [];
   for (const name of (readDir(working) ?? []).sort(byteCompare)) {
     const f = paths.join(working, name);
@@ -44304,7 +46042,7 @@ async function checkoutOccupants(ctx, ignore, parked) {
     const state = stateFile(ctx, name);
     if (isRegularFile(state)) {
       const b = recordValue(state, "branch");
-      if (b !== void 0 && b !== "" && list3 !== "" && b !== head && listed.has(`branch refs/heads/${b}`)) continue;
+      if (b !== void 0 && b !== "" && list5 !== "" && b !== head && listed.has(`branch refs/heads/${b}`)) continue;
     }
     const age = now < mtime ? 0 : now - mtime;
     if (age > ttl) continue;
@@ -44352,7 +46090,7 @@ async function finishedBranch(ctx) {
   const base2 = cfg(ctx, ctx.keys, "git.base_branch", "main");
   const branch = await gitLine(ctx, ["symbolic-ref", "--quiet", "--short", "HEAD"]);
   const tip = branch === "" ? "" : await gitLine(ctx, ["rev-parse", "--verify", "--quiet", "HEAD^{commit}"]);
-  const no2 = /* @__PURE__ */ __name((why, task) => ({ branch, base: base2, task, finished: void 0, why, tip }), "no");
+  const no2 = /* @__PURE__ */ __name((why2, task) => ({ branch, base: base2, task, finished: void 0, why: why2, tip }), "no");
   if (branch === "") return no2("HEAD is detached");
   if (branch === base2) return no2(`${branch} is the base branch`);
   if (branch.startsWith("epic/") || branch.startsWith("spec/")) return no2(`${branch} is an epic or spec branch, which only a person retires`);
@@ -44432,8 +46170,8 @@ async function leaveBlockers(ctx, f, mode) {
   const status = await git(ctx, ctx.root, ["status", "--porcelain"]);
   if (status.code !== 0 || text(status.stdout) !== "") out5.push({ code: "uncommitted-changes", text: "this checkout has uncommitted changes" });
   if (verifyHere(ctx)) out5.push({ code: "verify-running", text: "`jig verify` is running in this checkout" });
-  const elsewhere = await worktreeOf(ctx, f.base);
-  if (elsewhere !== "") out5.push({ code: "base-elsewhere", text: `${f.base} is checked out in another worktree (${elsewhere})` });
+  const elsewhere2 = await worktreeOf(ctx, f.base);
+  if (elsewhere2 !== "") out5.push({ code: "base-elsewhere", text: `${f.base} is checked out in another worktree (${elsewhere2})` });
   else if ((await git(ctx, ctx.root, ["rev-parse", "--verify", "--quiet", `refs/heads/${f.base}`])).code !== 0) {
     out5.push({ code: "base-missing", text: `there is no local branch ${f.base} to go back to` });
   }
@@ -45022,9 +46760,9 @@ var ProfileRun = class {
    * `jp_full_left_to_ci <check> <why>`: where a narrowed run would start `check`'s full set because of `why`: under `ci`, print the
    * skip line and return true so the caller runs nothing; otherwise false.
    */
-  fullLeftToCi(check4, why) {
+  fullLeftToCi(check4, why2) {
     if (!this.ciRunsFull()) return false;
-    this.say(`${this.profile}: ${check4}: skip (scope: ${why}, full set left to CI)`);
+    this.say(`${this.profile}: ${check4}: skip (scope: ${why2}, full set left to CI)`);
     return true;
   }
   // --- the tools -----------------------------------------------------------------------------------------
@@ -45297,10 +47035,10 @@ var dart = /* @__PURE__ */ __name(async (input2, host) => {
         if (filters.some((f) => f !== "" && !p2.exists(f))) filters = ["ALL"];
       }
       const all = filters.length === 1 && filters[0] === "ALL";
-      const why = all ? allReason(p2.decideCause(builtin2)) : "";
+      const why2 = all ? allReason(p2.decideCause(builtin2)) : "";
       const mode = p2.scoped() && filters.length > 0 && !all ? "narrowed" : "full";
-      if (p2.scoped() && filters.length === 0) p2.planSelect(testsLabel, filters, "test files", why);
-      else if (p2.checkCmd("tests", testsLabel, mode, [runner])) p2.planSelect(testsLabel, filters, "test files", why);
+      if (p2.scoped() && filters.length === 0) p2.planSelect(testsLabel, filters, "test files", why2);
+      else if (p2.checkCmd("tests", testsLabel, mode, [runner])) p2.planSelect(testsLabel, filters, "test files", why2);
     }
     return p2.exit(0);
   }
@@ -45364,10 +47102,10 @@ var dart = /* @__PURE__ */ __name(async (input2, host) => {
       if (filters.length === 0) {
         p2.skip(testsLabel, "scope: no changed file maps to a test");
       } else if (filters.length === 1 && filters[0] === "ALL") {
-        const why = allReason(p2.decideCause(builtin2));
-        if (!p2.fullLeftToCi(testsLabel, why)) {
+        const why2 = allReason(p2.decideCause(builtin2));
+        if (!p2.fullLeftToCi(testsLabel, why2)) {
           const cmd = p2.checkCmd("tests", testsLabel, "full", [runner]);
-          if (cmd !== void 0) await p2.run(testsLabel, `${v}, scope: ${why}, ran full set`, cmd);
+          if (cmd !== void 0) await p2.run(testsLabel, `${v}, scope: ${why2}, ran full set`, cmd);
         }
       } else {
         const missing = p2.firstMissing(filters);
@@ -46042,8 +47780,8 @@ var node2 = /* @__PURE__ */ __name(async (input2, host) => {
       return;
     }
     if (filters.length === 1 && filters[0] === "ALL") {
-      const why = allReason(p2.decideCause(builtinJest));
-      if (!p2.fullLeftToCi(TEST_LABEL3, why)) await fullTest(`${mv}, scope: ${why}, ran full set`);
+      const why2 = allReason(p2.decideCause(builtinJest));
+      if (!p2.fullLeftToCi(TEST_LABEL3, why2)) await fullTest(`${mv}, scope: ${why2}, ran full set`);
       return;
     }
     const missing = p2.firstMissing(filters);
@@ -46070,8 +47808,8 @@ var node2 = /* @__PURE__ */ __name(async (input2, host) => {
       return;
     }
     if (filters.length === 1 && filters[0] === "ALL") {
-      const why = allReason(p2.decideCause(builtinVitest));
-      if (!p2.fullLeftToCi(TEST_LABEL3, why)) await fullTest(`${mv}, scope: ${why}, ran full set`);
+      const why2 = allReason(p2.decideCause(builtinVitest));
+      if (!p2.fullLeftToCi(TEST_LABEL3, why2)) await fullTest(`${mv}, scope: ${why2}, ran full set`);
       return;
     }
     const missing = p2.firstMissing(filters);
@@ -46115,13 +47853,13 @@ var node2 = /* @__PURE__ */ __name(async (input2, host) => {
         p2.select(builtinVitest);
         const filters = existingOrAll(p2.selection);
         const all = filters.length === 1 && filters[0] === "ALL";
-        const why = all ? allReason(p2.decideCause(builtinVitest)) : "";
+        const why2 = all ? allReason(p2.decideCause(builtinVitest)) : "";
         if (filters.length === 0) {
-          p2.planSelect(TEST_LABEL3, filters, "test files", why);
+          p2.planSelect(TEST_LABEL3, filters, "test files", why2);
         } else if (all) {
-          if (testCmd() !== void 0) p2.planSelect(TEST_LABEL3, filters, "test files", why);
+          if (testCmd() !== void 0) p2.planSelect(TEST_LABEL3, filters, "test files", why2);
         } else if (p2.checkCmd("tests", TEST_LABEL3, "narrowed", [runnerBin, "run"]) !== void 0) {
-          p2.planSelect(TEST_LABEL3, filters, "test files", why);
+          p2.planSelect(TEST_LABEL3, filters, "test files", why2);
         }
       }
     }
@@ -46260,9 +47998,9 @@ var php = /* @__PURE__ */ __name(async (input2, host) => {
         if (filters.some((f) => f !== "" && !p2.exists(f))) filters = ["ALL"];
       }
       const all = filters.length === 1 && filters[0] === "ALL";
-      const why = all ? allReason(p2.decideCause(builtin2)) : "";
-      if (p2.scoped() && filters.length === 0) p2.planSelect(testLabel, filters, "test files", why);
-      else if (explainCmd("tests", testLabel, filters, [testBin])) p2.planSelect(testLabel, filters, "test files", why);
+      const why2 = all ? allReason(p2.decideCause(builtin2)) : "";
+      if (p2.scoped() && filters.length === 0) p2.planSelect(testLabel, filters, "test files", why2);
+      else if (explainCmd("tests", testLabel, filters, [testBin])) p2.planSelect(testLabel, filters, "test files", why2);
     }
     for (const role of ["static", "style"]) {
       const check4 = role === "static" ? "phpstan" : "pint";
@@ -46306,10 +48044,10 @@ var php = /* @__PURE__ */ __name(async (input2, host) => {
       if (filters.length === 0) {
         p2.skip(testLabel, "scope: no changed file maps to a test");
       } else if (filters.length === 1 && filters[0] === "ALL") {
-        const why = allReason(p2.decideCause(builtin2));
-        if (!p2.fullLeftToCi(testLabel, why)) {
+        const why2 = allReason(p2.decideCause(builtin2));
+        if (!p2.fullLeftToCi(testLabel, why2)) {
           const cmd = p2.checkCmd("tests", testLabel, "full", [testBin]);
-          if (cmd !== void 0) await p2.run(testLabel, `${v}, scope: ${why}, ran full set`, cmd);
+          if (cmd !== void 0) await p2.run(testLabel, `${v}, scope: ${why2}, ran full set`, cmd);
         }
       } else {
         const missing = p2.firstMissing(filters);
@@ -46507,10 +48245,10 @@ var python = /* @__PURE__ */ __name(async (input2, host) => {
           if (filters.some((f) => f !== "" && !p2.exists(f))) filters = ["ALL"];
         }
         const all = filters.length === 1 && filters[0] === "ALL";
-        const why = all ? allReason(p2.decideCause(builtin2)) : "";
+        const why2 = all ? allReason(p2.decideCause(builtin2)) : "";
         const mode = p2.scoped() && filters.length > 0 && !all ? "narrowed" : "full";
-        if (p2.scoped() && filters.length === 0) p2.planSelect(label2, filters, "test files", why);
-        else if (p2.checkCmd(role, label2, mode, [t])) p2.planSelect(label2, filters, "test files", why);
+        if (p2.scoped() && filters.length === 0) p2.planSelect(label2, filters, "test files", why2);
+        else if (p2.checkCmd(role, label2, mode, [t])) p2.planSelect(label2, filters, "test files", why2);
       }
     }
     return p2.exit(0);
@@ -46590,8 +48328,8 @@ var python = /* @__PURE__ */ __name(async (input2, host) => {
         if (filters.length === 0) {
           p2.skip(TEST_LABEL, "scope: no changed file maps to a test");
         } else if (filters.length === 1 && filters[0] === "ALL") {
-          const why = allReason(p2.decideCause(builtin2));
-          if (!p2.fullLeftToCi(TEST_LABEL, why)) await runPytest("full", `${v}, scope: ${why}, ran full set`);
+          const why2 = allReason(p2.decideCause(builtin2));
+          if (!p2.fullLeftToCi(TEST_LABEL, why2)) await runPytest("full", `${v}, scope: ${why2}, ran full set`);
         } else {
           const missing = p2.firstMissing(filters);
           if (missing !== void 0) {
@@ -46713,10 +48451,10 @@ var ruby = /* @__PURE__ */ __name(async (input2, host) => {
     if (filters.length === 0) {
       p2.skip(testLabel, "scope: no changed file maps to a test");
     } else if (filters.length === 1 && filters[0] === "ALL") {
-      const why = allReason(p2.decideCause(builtin2));
-      if (!p2.fullLeftToCi(testLabel, why)) {
+      const why2 = allReason(p2.decideCause(builtin2));
+      if (!p2.fullLeftToCi(testLabel, why2)) {
         const cmd = p2.checkCmd("tests", testLabel, "full", defaults);
-        if (cmd !== void 0) await p2.run(testLabel, `${note}, scope: ${why}, ran full set`, cmd);
+        if (cmd !== void 0) await p2.run(testLabel, `${note}, scope: ${why2}, ran full set`, cmd);
       }
     } else {
       const missing = p2.firstMissing(filters);
@@ -46747,13 +48485,13 @@ var ruby = /* @__PURE__ */ __name(async (input2, host) => {
       if (filters.some((f) => f !== "" && !p2.exists(f))) filters = ["ALL"];
     }
     const all = filters.length === 1 && filters[0] === "ALL";
-    const why = all ? allReason(p2.decideCause(builtin2)) : "";
+    const why2 = all ? allReason(p2.decideCause(builtin2)) : "";
     if (p2.scoped() && filters.length === 0) {
-      p2.planSelect(testLabel, filters, "test files", why);
+      p2.planSelect(testLabel, filters, "test files", why2);
     } else if (filters.length > 0 && !all && p2.scoped()) {
-      if (p2.checkCmd("tests", testLabel, "narrowed", testCmd)) p2.planSelect(testLabel, filters, "test files", why);
+      if (p2.checkCmd("tests", testLabel, "narrowed", testCmd)) p2.planSelect(testLabel, filters, "test files", why2);
     } else if (p2.checkCmd("tests", testLabel, "full", testCmd)) {
-      p2.planSelect(testLabel, filters, "test files", why);
+      p2.planSelect(testLabel, filters, "test files", why2);
     }
     return p2.exit(0);
   }
@@ -47292,11 +49030,11 @@ var shell = /* @__PURE__ */ __name(async (input2, host) => {
     if (scVersion === "") scVersion = "unknown";
     const scWide = shellcheckrcChanged();
     const scCi = scWide && fullRunCi;
-    const list3 = scCi ? [] : scoped && !scWide ? changedScripts() : await allScripts();
+    const list5 = scCi ? [] : scoped && !scWide ? changedScripts() : await allScripts();
     let scChecked = 0;
     let scFailed = false;
     let scTable = false;
-    for (const f of list3) {
+    for (const f of list5) {
       if (f === "") continue;
       scChecked++;
       const cmd = p2.checkCmd("lint", LINT_LABEL3, "narrowed", ["shellcheck"], [f]);
@@ -47661,18 +49399,18 @@ var Profiles = class _Profiles {
       } else if (value.startsWith("[") && value.endsWith("]")) {
         return err("inline lists are not supported; write plain words separated by blanks");
       }
-      let sub = 0;
+      let sub2 = 0;
       let rest = value;
       while (rest.includes(tok2)) {
-        sub++;
+        sub2++;
         rest = rest.slice(rest.indexOf(tok2) + tok2.length);
       }
       const whole = value.split(/[ \t]+/).filter((w) => w === tok2).length;
       if (field === "narrowed") {
-        if (sub < 1) return err(`narrowed needs exactly one ${tok2}, found none`);
-        if (sub > 1) return err(`narrowed has more than one ${tok2}`);
+        if (sub2 < 1) return err(`narrowed needs exactly one ${tok2}, found none`);
+        if (sub2 > 1) return err(`narrowed has more than one ${tok2}`);
         if (whole !== 1) return err(`${tok2} must be a whole word, not part of one`);
-      } else if (sub !== 0) {
+      } else if (sub2 !== 0) {
         return err(`${tok2} is only for narrowed, not ${field}`);
       }
     }
@@ -48492,9 +50230,9 @@ ${lines7.join("\n")}
 `;
 }
 __name(deferredTail, "deferredTail");
-function stillOn(ctx, id, why, out5) {
+function stillOn(ctx, id, why2, out5) {
   if (stateGet(ctx, id, "autopilot") !== "on") return;
-  out5(`autopilot: the run of ${id} is still on: ship again once it can merge, or end it: jig task autopilot ${id} end --reason "not merged: ${why !== "" ? why : "<why>"}"
+  out5(`autopilot: the run of ${id} is still on: ship again once it can merge, or end it: jig task autopilot ${id} end --reason "not merged: ${why2 !== "" ? why2 : "<why>"}"
 `);
 }
 __name(stillOn, "stillOn");
@@ -48743,8 +50481,8 @@ async function taskWorktrees(ctx) {
   return out5;
 }
 __name(taskWorktrees, "taskWorktrees");
-function worktreeFor(branch, list3) {
-  for (const [b, p2] of list3) if (b === branch) return p2;
+function worktreeFor(branch, list5) {
+  for (const [b, p2] of list5) if (b === branch) return p2;
   return "";
 }
 __name(worktreeFor, "worktreeFor");
@@ -48806,8 +50544,8 @@ async function answeredWork(ctx, repo) {
   return text(un.stdout) !== "" ? "unpushed" : "";
 }
 __name(answeredWork, "answeredWork");
-async function worktreeUnshared(ctx, path, list3) {
-  for (const rel0 of list3) {
+async function worktreeUnshared(ctx, path, list5) {
+  for (const rel0 of list5) {
     const rel = rel0.endsWith("/") ? rel0.slice(0, -1) : rel0;
     if (rel === "") continue;
     const p2 = `${path}/${rel}`;
@@ -48824,10 +50562,10 @@ async function worktreeUnshared(ctx, path, list3) {
   return void 0;
 }
 __name(worktreeUnshared, "worktreeUnshared");
-function ignoredSummary(list3) {
+function ignoredSummary(list5) {
   let n = 0;
   let out5 = "";
-  for (const l of list3) {
+  for (const l of list5) {
     if (l === "" || /^[ \t]*$/.test(l)) continue;
     if (l.startsWith(".ai/")) continue;
     n++;
@@ -49010,8 +50748,8 @@ async function worktrees(ctx) {
   return rows;
 }
 __name(worktrees, "worktrees");
-function treeOf(list3, branch) {
-  return list3.find((t) => t.branch === branch);
+function treeOf(list5, branch) {
+  return list5.find((t) => t.branch === branch);
 }
 __name(treeOf, "treeOf");
 async function openBranches(ctx) {
@@ -49046,11 +50784,11 @@ async function mergeTree(ctx, into, other) {
 }
 __name(mergeTree, "mergeTree");
 async function behindBranches(ctx, to, against) {
-  const list3 = await worktrees(ctx);
+  const list5 = await worktrees(ctx);
   const out5 = [];
   for (const b of await openBranches(ctx)) {
     if (b.version === "" || !versionNewer(versionCore(to), versionCore(b.version))) continue;
-    const t = treeOf(list3, b.branch);
+    const t = treeOf(list5, b.branch);
     const worktree = t === void 0 ? null : physicalDir2(t.path) ?? t.path;
     let conflicts = null;
     if (against !== "") {
@@ -49196,9 +50934,9 @@ async function cmdUpgradeBranches(ctx, io, f) {
     const verifyHolder = verifyTtl > 0 ? busyHolder(paths.join(cloneRoot(ctx.root), ".ai", "runtime", "verify"), verifyTtl) : void 0;
     const err = /* @__PURE__ */ __name((t) => io.err(t), "err");
     {
-      const list3 = await worktrees(ctx);
+      const list5 = await worktrees(ctx);
       for (const b of open2) {
-        const t = treeOf(list3, b.branch);
+        const t = treeOf(list5, b.branch);
         let e;
         try {
           e = await oneBranch(ctx, b, top, t, f, err, verifyHolder);
@@ -49250,8 +50988,8 @@ async function oneBranch(ctx, b, top, t, f, err, verifyHolder) {
   const bref = await baseRef2(ctx, b.base);
   const baseVersion = bref === "" ? "" : await versionAt(ctx, bref);
   if (bref === "" || baseVersion === "" || !versionNewer(versionCore(baseVersion), versionCore(b.version)) || versionNewer(versionCore(top), versionCore(baseVersion))) {
-    const why = bref === "" ? `${b.base} is neither here nor on origin; fetch it` : `${b.base} is on Jig ${baseVersion !== "" ? baseVersion : "unknown"}, not ${top}`;
-    return skip(wtOf, new Skip("base-behind", `${why}; bring the upgrade into ${b.base} first (by its pull request), then run again`), baseVersion);
+    const why2 = bref === "" ? `${b.base} is neither here nor on origin; fetch it` : `${b.base} is on Jig ${baseVersion !== "" ? baseVersion : "unknown"}, not ${top}`;
+    return skip(wtOf, new Skip("base-behind", `${why2}; bring the upgrade into ${b.base} first (by its pull request), then run again`), baseVersion);
   }
   const to = baseVersion;
   const origin = await sha2(ctx, `refs/remotes/origin/${b.branch}`);
@@ -49413,7 +51151,7 @@ function namesMarker(group, marker2) {
   return group["hooks"].some((h2) => isObject2(h2) && [h2["command"], h2["commandWindows"]].some((c) => typeof c === "string" && c.includes(marker2)));
 }
 __name(namesMarker, "namesMarker");
-function read(text3, event, marker2) {
+function read2(text3, event, marker2) {
   const bom = text3.startsWith(BOM) ? BOM : "";
   const body = text3.slice(bom.length);
   let parsed;
@@ -49437,12 +51175,12 @@ function read(text3, event, marker2) {
   const events = hooksNode === void 0 ? [] : hooksNode.members.filter((m) => m.key === event);
   if (events.length > 1) return refuse2(`"hooks.${event}" appears twice`);
   const eventNode = events[0]?.value;
-  const list3 = isObject2(hooks) ? hooks[event] : void 0;
-  if (eventNode !== void 0 && !Array.isArray(list3)) return refuse2(`"hooks.${event}" is not a list`);
-  const ours = Array.isArray(list3) ? list3.flatMap((g, k) => namesMarker(g, marker2) ? [k] : []) : [];
+  const list5 = isObject2(hooks) ? hooks[event] : void 0;
+  if (eventNode !== void 0 && !Array.isArray(list5)) return refuse2(`"hooks.${event}" is not a list`);
+  const ours = Array.isArray(list5) ? list5.flatMap((g, k) => namesMarker(g, marker2) ? [k] : []) : [];
   return { ok: true, r: { body, bom, root: parsed, tree, hooksNode, eventNode, ours } };
 }
-__name(read, "read");
+__name(read2, "read");
 var splice = /* @__PURE__ */ __name((s, a, b, inserted) => s.slice(0, a) + inserted + s.slice(b), "splice");
 function append(s, c, make, shape3) {
   const children = c.kind === "array" ? c.items.map((n) => ({ start: n.start, end: n.end })) : c.members.map((m) => ({ start: m.start, end: m.value.end }));
@@ -49485,11 +51223,11 @@ function insertGroup(r, event, group) {
 __name(insertGroup, "insertGroup");
 function replaceGroup(r, event, index, group) {
   const shape3 = shapeOf(r.body);
-  const list3 = r.eventNode;
-  const node3 = list3.items[index];
+  const list5 = r.eventNode;
+  const node3 = list5.items[index];
   const at = lineIndent(r.body, node3.start);
   const pretty = /[\r\n]/.test(r.body.slice(node3.start, node3.end));
-  const ind = at.alone ? at.indent : lineIndent(r.body, list3.start).indent;
+  const ind = at.alone ? at.indent : lineIndent(r.body, list5.start).indent;
   const expected = clone2(r.root);
   expected["hooks"][event][index] = group;
   return { ok: true, text: splice(r.body, node3.start, node3.end, render(group, pretty, ind, shape3)), expected };
@@ -49517,7 +51255,7 @@ function planHook(i) {
     return made.ok ? { action: "install", text: made.text, record: now } : none("keep-malformed", { reason: made.reason });
   }, "missing");
   if (i.text === void 0) return missing(void 0);
-  const parsed = read(i.text, entry.event, entry.marker);
+  const parsed = read2(i.text, entry.event, entry.marker);
   if (!parsed.ok) return i.text.includes(entry.marker) || i.elsewhere ? none("nothing") : none("keep-malformed", { reason: parsed.reason });
   const r = parsed.r;
   if (r.ours.length === 0) return i.text.includes(entry.marker) ? none("nothing") : missing(r);
@@ -49688,9 +51426,9 @@ async function sectionHash(ctx, file2) {
   return stdinHash(ctx, sectionRead(file2));
 }
 __name(sectionHash, "sectionHash");
-async function sectionReportState(ctx, file2, recorded) {
-  if (sectionState(file2) !== "ok" || recorded === "") return "unmarked";
-  return await sectionHash(ctx, file2) === (recorded.split(" ")[0] ?? "") ? "current" : "modified";
+async function sectionReportState(ctx, file2, recorded2) {
+  if (sectionState(file2) !== "ok" || recorded2 === "") return "unmarked";
+  return await sectionHash(ctx, file2) === (recorded2.split(" ")[0] ?? "") ? "current" : "modified";
 }
 __name(sectionReportState, "sectionReportState");
 function sectionWrite(file2, section) {
@@ -49720,6 +51458,53 @@ function sectionWrite(file2, section) {
   return true;
 }
 __name(sectionWrite, "sectionWrite");
+
+// src/core/install/source.ts
+init_paths();
+function strictDeclared(dir) {
+  return declaredVersion(`${dir}/scripts`);
+}
+__name(strictDeclared, "strictDeclared");
+function sameDir2(a, b) {
+  if (a === "" || b === "") return false;
+  return (physicalDir2(a) ?? a) === (physicalDir2(b) ?? b);
+}
+__name(sameDir2, "sameDir");
+function manifestSource(ctx) {
+  const src = manifestHeader(ctx, "jig.source") ?? "";
+  if (src === ".") return ctx.root;
+  if (src === "global") return globalSource(ctx.env) ?? "";
+  return paths.fromOs(fromGitBash(src));
+}
+__name(manifestSource, "manifestSource");
+function globalUsable(ctx, global) {
+  const g = strictDeclared(global);
+  if (g === void 0) return true;
+  const p2 = manifestHeader(ctx, "jig.version");
+  if (p2 === void 0) return true;
+  return !versionNewer(p2, g);
+}
+__name(globalUsable, "globalUsable");
+function recordedOrGlobalSource(ctx) {
+  let src = manifestSource(ctx);
+  if (src !== "" && !isSourceRoot(src)) src = "";
+  const global = globalSource(ctx.env) ?? "";
+  if (src === "") src = global;
+  if (src !== "" && sameDir2(src, global) && !globalUsable(ctx, src)) src = "";
+  return src;
+}
+__name(recordedOrGlobalSource, "recordedOrGlobalSource");
+function plainSource(ctx, selfRoot) {
+  let src = "";
+  if (selfRoot !== void 0 && isSourceRoot(selfRoot)) src = selfRoot;
+  else {
+    const pinned = ctx.env["JIG_SOURCE"] ?? "";
+    if (pinned !== "" && isSourceRoot(pinned)) src = pinned;
+  }
+  if (src === "") src = recordedOrGlobalSource(ctx);
+  return src === "" ? void 0 : src;
+}
+__name(plainSource, "plainSource");
 
 // src/core/install/init.ts
 function parseFlags2(args) {
@@ -49961,6 +51746,14 @@ function logicalCwd(env, cwd) {
   return a !== void 0 && a === b ? paths.fromOs(pwd) : cwd;
 }
 __name(logicalCwd, "logicalCwd");
+async function requireSameVersion(ctx, source, installed, link2, unreleased) {
+  const taken = link2 ? sourceDeclared(source) : await sourceTakenVersion(ctx, source) ?? "";
+  if (taken === (link2 ? versionCore(installed) : installed)) return;
+  const way = versionNewer(installed, taken) ? "pass --from <dir>" : `run \`jig upgrade${unreleased ? " --unreleased" : ""}\`, then \`jig init\` again`;
+  const age = versionNewer(installed, taken) ? "is older than" : "is not at the version of";
+  throw die(`init: the framework source ${source} (${taken === "" ? "?" : taken}) ${age} this project (${installed}); nothing was changed; ${way}`);
+}
+__name(requireSameVersion, "requireSameVersion");
 async function cmdInit(opts) {
   const { ctx, out: out5 } = opts;
   const f = parseFlags2(opts.args);
@@ -49983,7 +51776,15 @@ async function cmdInit(opts) {
     const pinned = ctx.env["JIG_SOURCE"];
     if (source === "" && pinned !== void 0 && pinned !== "" && isSourceRoot(pinned)) source = pinned;
   }
-  if (source === "") throw die("init: cannot determine the framework source root; pass --from <dir>");
+  const installed = source === "" && f.from === void 0 ? manifestHeader(ctx, "jig.version") : void 0;
+  if (installed !== void 0) source = recordedOrGlobalSource(ctx);
+  if (source === "") {
+    const global = installed === void 0 ? void 0 : globalSource(ctx.env);
+    if (global !== void 0) {
+      throw die(`init: cannot determine the framework source root: the global jig (${strictDeclared(global) ?? "?"}) is older than this project (${installed}); run \`jig self-update\`, or pass --from <dir>`);
+    }
+    throw die("init: cannot determine the framework source root; pass --from <dir>");
+  }
   if (!isSourceRoot(source)) throw die(`init: not a framework source root (missing skills/, templates/ or scripts/jig): ${source}`);
   let link2 = f.link;
   if (!f.linkGiven && isFile2(`${root}/.ai/manifest`)) link2 = manifestHeader(ctx, "jig.mode") === "link";
@@ -49991,6 +51792,7 @@ async function cmdInit(opts) {
     requireBundledSource("init", source);
     await requireReleasedSource(ctx, "init", source, f.unreleased);
   }
+  if (installed !== void 0) await requireSameVersion(ctx, source, installed, link2, f.unreleased);
   const linksWork = opts.symlinksWork ?? (() => symlinksWork(bashTempDir(ctx.env)));
   if (link2 && !linksWork()) {
     throw die("init: --link needs symbolic links, which cannot be made here; use copy mode (without --link)");
@@ -50308,30 +52110,14 @@ function versionLt(a, b) {
   return false;
 }
 __name(versionLt, "versionLt");
-function strictDeclared(dir) {
-  return declaredVersion(`${dir}/scripts`);
-}
-__name(strictDeclared, "strictDeclared");
 function cfgBool2(ctx, key2, fallback) {
   return ["true", "yes", "1", "on"].includes(cfg(ctx, ctx.keys, key2, fallback));
 }
 __name(cfgBool2, "cfgBool");
-function sameDir2(a, b) {
-  if (a === "" || b === "") return false;
-  return (physicalDir2(a) ?? a) === (physicalDir2(b) ?? b);
-}
-__name(sameDir2, "sameDir");
 function header(ctx, key2) {
   return manifestHeader(ctx, key2) ?? "";
 }
 __name(header, "header");
-function manifestSource(ctx) {
-  const src = header(ctx, "jig.source");
-  if (src === ".") return ctx.root;
-  if (src === "global") return globalSource(ctx.env) ?? "";
-  return paths.fromOs(fromGitBash(src));
-}
-__name(manifestSource, "manifestSource");
 function declaredOrRunning(ctx, source) {
   const v = sourceDeclared(source);
   return v !== "" ? v : fallbackVersion(ctx);
@@ -50464,8 +52250,8 @@ function effectiveOf(agentGit, upgradeMerge) {
 }
 __name(effectiveOf, "effectiveOf");
 function notMergedReason(said) {
-  const reasons = said.split("\n").filter((l) => l.startsWith("not merged: ")).map((l) => l.slice("not merged: ".length));
-  return reasons.length > 0 ? reasons[reasons.length - 1] : "";
+  const reasons2 = said.split("\n").filter((l) => l.startsWith("not merged: ")).map((l) => l.slice("not merged: ".length));
+  return reasons2.length > 0 ? reasons2[reasons2.length - 1] : "";
 }
 __name(notMergedReason, "notMergedReason");
 function unmergedRefusal(to, name, base2, pr) {
@@ -50731,8 +52517,8 @@ var Upgrade = class _Upgrade {
         const sp = l.indexOf(" ");
         if (l.slice(0, sp) !== verb) continue;
         const rel = l.slice(sp + 1);
-        const part = rel.split("/");
-        const a = part.length > 2 ? `${part[0]}/${part[1]}` : part.length === 2 ? part[0] : rel;
+        const part2 = rel.split("/");
+        const a = part2.length > 2 ? `${part2[0]}/${part2[1]}` : part2.length === 2 ? part2[0] : rel;
         if (!count.has(a)) order.push(a);
         count.set(a, (count.get(a) ?? 0) + 1);
         total++;
@@ -50786,33 +52572,9 @@ var Upgrade = class _Upgrade {
     return cfgWords(this.ctx, "adapters", "claude codex");
   }
   // --- the source ---
-  /** `_upgrade_global_usable`: false only when both versions are releases and the global one is the older. */
-  globalUsable(global) {
-    const g = strictDeclared(global);
-    if (g === void 0) return true;
-    const p2 = manifestHeader(this.ctx, "jig.version");
-    if (p2 === void 0) return true;
-    return !versionNewer(p2, g);
-  }
-  /**
-   * `upgrade_source`: the checkout this jig runs from (`selfRoot`, or JIG_SOURCE), else the recorded source when it is a
-   * framework checkout here, else the global framework; a global framework older than this install is none.
-   */
+  /** `upgrade_source`, as core/install/source.ts finds it for this project. */
   plainSource(selfRoot) {
-    let src = "";
-    if (selfRoot !== void 0 && isSourceRoot(selfRoot)) src = selfRoot;
-    else {
-      const pinned = this.ctx.env["JIG_SOURCE"] ?? "";
-      if (pinned !== "" && isSourceRoot(pinned)) src = pinned;
-    }
-    if (src === "") {
-      src = manifestSource(this.ctx);
-      if (src !== "" && !isSourceRoot(src)) src = "";
-      const global = globalSource(this.ctx.env) ?? "";
-      if (src === "") src = global;
-      if (src !== "" && sameDir2(src, global) && !this.globalUsable(src)) src = "";
-    }
-    return src === "" ? void 0 : src;
+    return plainSource(this.ctx, selfRoot);
   }
   /** `_upgrade_no_source_message`. */
   noSourceMessage() {
@@ -50830,10 +52592,10 @@ var Upgrade = class _Upgrade {
   }
   /** `_upgrade_kept_source_note <source> <mode>`. */
   keptSourceNote(source, mode) {
-    const recorded = manifestSource(this.ctx);
-    if (recorded === "" || !isDir2(recorded)) return;
+    const recorded2 = manifestSource(this.ctx);
+    if (recorded2 === "" || !isDir2(recorded2)) return;
     this.note(
-      `nothing was placed from ${source}, so this project stays installed from ${recorded}`,
+      `nothing was placed from ${source}, so this project stays installed from ${recorded2}`,
       `to install it from that checkout instead, run \`jig init${mode === "link" ? " --link" : ""} --from ${source}\``
     );
   }
@@ -50878,11 +52640,11 @@ var Upgrade = class _Upgrade {
       this.note("could not confirm this install is complete; run `jig doctor`");
       return 2;
     }
-    const pending2 = nonEmptyLines(captured2).filter((l) => /^(install|link|replace) /.test(l));
-    if (pending2.length === 0) return 0;
-    this.note(`${pending2.length} item(s) still not installed; run \`jig upgrade\` again`, "", "fail");
+    const pending3 = nonEmptyLines(captured2).filter((l) => /^(install|link|replace) /.test(l));
+    if (pending3.length === 0) return 0;
+    this.note(`${pending3.length} item(s) still not installed; run \`jig upgrade\` again`, "", "fail");
     const indent = this.out.terminal ? "      " : "  ";
-    this.say(pending2.map((l) => `${indent}${l}`).join("\n"));
+    this.say(pending3.map((l) => `${indent}${l}`).join("\n"));
     return 1;
   }
   // --- the checks before a real run ---
@@ -50895,7 +52657,7 @@ var Upgrade = class _Upgrade {
     const ttl = busySeconds(this.ctx);
     const self = checkoutSession(this.ctx);
     const now = Math.floor(Date.now() / 1e3);
-    const list3 = (await this.git(["worktree", "list", "--porcelain"])).out;
+    const list5 = (await this.git(["worktree", "list", "--porcelain"])).out;
     const stateOf4 = /* @__PURE__ */ __name((id) => `${this.ctx.root}/.ai/workspace/tasks/${id}/state`, "stateOf");
     const out5 = [];
     const names4 = (readDir2(working) ?? []).filter((n) => !n.startsWith(".")).sort(byteCompare);
@@ -50907,7 +52669,7 @@ var Upgrade = class _Upgrade {
       if (!validTaskId(name)) continue;
       if (self !== "" && name === self) continue;
       const b = isFile2(stateOf4(name)) ? recordValue(stateOf4(name), "branch") : void 0;
-      if (b !== void 0 && b !== "" && list3 !== "" && b !== head && list3.split("\n").includes(`branch refs/heads/${b}`)) continue;
+      if (b !== void 0 && b !== "" && list5 !== "" && b !== head && list5.split("\n").includes(`branch refs/heads/${b}`)) continue;
       const age = now < mtime ? 0 : now - mtime;
       if (age > ttl) continue;
       if (recordValue(f, "ended") !== void 0) continue;
@@ -50934,11 +52696,11 @@ var Upgrade = class _Upgrade {
     const bv = bref === "" ? "" : await versionAt(ctx, bref);
     const carries = bv !== "" && !versionNewer(versionCore(to), versionCore(bv));
     const against = carries ? bref : this.d.commit;
-    const list3 = await behindBranches(ctx, to, against);
-    this.d.branches = list3;
-    if (list3.length === 0) return;
-    this.say(`branches on an older Jig than ${to}: ${list3.length}`);
-    for (const b of list3) {
+    const list5 = await behindBranches(ctx, to, against);
+    this.d.branches = list5;
+    if (list5.length === 0) return;
+    this.say(`branches on an older Jig than ${to}: ${list5.length}`);
+    for (const b of list5) {
       const wt = b.worktree === null ? "" : ` worktree ${b.worktree}`;
       const may = b.conflicts !== null && b.conflicts.length > 0 ? ` may conflict: ${b.conflicts.join(", ")}` : "";
       this.say(`  ${b.branch} ${b.version}${wt}${may}`);
@@ -50960,12 +52722,12 @@ var Upgrade = class _Upgrade {
   /** `_upgrade_stop_reasons <source> <path>`: why a real run must not start here, one reason each. */
   async stopReasons(source, where3) {
     const to = declaredOrRunning(this.ctx, source);
-    const reasons = [];
+    const reasons2 = [];
     const cur = await this.currentBranch();
     if (where3 !== "tree" && !ownBranch(cur, await sourceTakenVersion(this.ctx, source) ?? to)) {
       const st = await this.git(["status", "--porcelain"]);
       if (nonEmptyLines(st.out).some((l) => !l.startsWith("??"))) {
-        reasons.push("the working tree has uncommitted changes; commit them, stash them (`git stash`), or finish the task they belong to, then run `jig upgrade` again");
+        reasons2.push("the working tree has uncommitted changes; commit them, stash them (`git stash`), or finish the task they belong to, then run `jig upgrade` again");
       }
     }
     const crlf = await this.git(["config", "--bool", "--get", "core.autocrlf"]);
@@ -50975,7 +52737,7 @@ var Upgrade = class _Upgrade {
       if (eol !== "lf") {
         const tpl = readText3(`${source}/templates/gitattributes`) ?? "";
         const lines7 = tpl.split("\n").filter((l, i, all) => !(i === all.length - 1 && l === "")).filter((l) => !l.startsWith("#") && l !== "");
-        reasons.push(
+        reasons2.push(
           `core.autocrlf is true here and Jig's files are not pinned to LF, so they would be checked out with CRLF; add these lines to .gitattributes, commit, and run again: ${lines7.join("; ")}`
         );
       }
@@ -50983,28 +52745,28 @@ var Upgrade = class _Upgrade {
     if (where3 !== "tree" && cfgBool2(this.ctx, "git.branch_per_task", "true")) {
       for (const name of await this.occupants(cur)) {
         const hint = cloneRoot(this.ctx.root) !== this.ctx.root ? "this is a worktree of its own, so run `jig upgrade` in the main checkout instead" : `if that work is yours or its session has ended, give it a worktree of its own with \`jig task start ${name} --worktree\` (this checkout goes back to its base branch), then run \`jig upgrade\` again; if another session is still working on it, run the upgrade when it has finished`;
-        reasons.push(`task ${name} is started and its branch ${cur} is checked out here (record .ai/runtime/working/${name}); the upgrade would take this checkout off it; ${hint}`);
+        reasons2.push(`task ${name} is started and its branch ${cur} is checked out here (record .ai/runtime/working/${name}); the upgrade would take this checkout off it; ${hint}`);
       }
     }
     if (where3 !== "tree") {
       const holder = this.verifyHere();
-      if (holder !== void 0) reasons.push(`\`jig verify\` is running in this checkout (for ${checkoutAgo(Number(holder.split(" ")[0]))}); run the upgrade when it has finished`);
+      if (holder !== void 0) reasons2.push(`\`jig verify\` is running in this checkout (for ${checkoutAgo(Number(holder.split(" ")[0]))}); run the upgrade when it has finished`);
     }
-    return reasons;
+    return reasons2;
   }
   /** `_upgrade_preflight <source> <dry-run> <path>`: refuse a real run for every reason at once; a dry run only notes them. */
   async preflight(source, dry, where3) {
-    const reasons = await this.stopReasons(source, where3);
-    if (reasons.length === 0) return;
+    const reasons2 = await this.stopReasons(source, where3);
+    if (reasons2.length === 0) return;
     if (dry) {
-      for (const r of reasons) {
+      for (const r of reasons2) {
         this.say(`note: a real upgrade would stop: ${r}`);
         this.d.stops.push(r);
       }
       return;
     }
     throw new JigError("upgrade-blocked", `upgrade: nothing was changed:
-${reasons.map((r) => `  - ${r}`).join("\n")}`);
+${reasons2.map((r) => `  - ${r}`).join("\n")}`);
   }
   /** `_upgrade_effective`: the level the steps ship at, the key it came from, and who merges. */
   effective() {
@@ -51216,9 +52978,9 @@ ${reasons.map((r) => `  - ${r}`).join("\n")}`);
   async doSection(source, dry) {
     const file2 = `${this.ctx.root}/AGENTS.md`;
     const template3 = `${source}/templates/AGENTS.md`;
-    const recorded = header(this.ctx, "instructions.section");
-    this.section = { action: "", record: recorded };
-    const recHash = recorded.split(" ")[0];
+    const recorded2 = header(this.ctx, "instructions.section");
+    this.section = { action: "", record: recorded2 };
+    const recHash = recorded2.split(" ")[0];
     if (!isFile2(file2) || !isFile2(template3)) return;
     const state = sectionState(file2);
     const set2 = /* @__PURE__ */ __name((action) => {
@@ -51229,7 +52991,7 @@ ${reasons.map((r) => `  - ${r}`).join("\n")}`);
       this.line("keep-malformed", "AGENTS.md (Jig section)");
       this.lineNote(`expected one ${BEGIN_MARK} and one ${END_MARK}, in that order`);
     }, "malformed");
-    if (recorded === "") {
+    if (recorded2 === "") {
       if (state === "absent") {
         set2("keep-unmarked");
         this.line("keep-unmarked", "AGENTS.md");
@@ -51422,10 +53184,10 @@ ${reasons.map((r) => `  - ${r}`).join("\n")}`);
     const lint = [...this.bundleArrives ? lintIgnoreSteps(this.ctx.root) : [], ...hookSteps];
     if (!versionLt(from.split("+")[0], "0.16.0")) return lint;
     const steps2 = [...lint];
-    const recorded = header(this.ctx, "instructions.section");
+    const recorded2 = header(this.ctx, "instructions.section");
     const agents = `${this.ctx.root}/AGENTS.md`;
     let state = "unmarked";
-    if (sectionState(agents) === "ok" && recorded !== "") state = await sectionHash(this.ctx, agents) === recorded.split(" ")[0] ? "current" : "modified";
+    if (sectionState(agents) === "ok" && recorded2 !== "") state = await sectionHash(this.ctx, agents) === recorded2.split(" ")[0] ? "current" : "modified";
     if (state === "unmarked") {
       steps2.push(
         "- Run the jig-init skill, so upgrades can reach your AGENTS.md. It adds the markers and records Jig's claim to that section, with your consent; without that claim `jig upgrade` reports `keep-unmarked AGENTS.md` and never touches it, however well-formed the markers are."
@@ -51706,14 +53468,14 @@ ${leftOut2.join("\n")}`);
     return cfg(this.ctx, this.ctx.keys, "agent.git", "none");
   }
   /** `_upgrade_tree_fall_back` and `_upgrade_hook_fall_back`: give the tree and the lock back, say why, go on in the checkout. */
-  async fallBack(source, to, label2, why, ignored2) {
+  async fallBack(source, to, label2, why2, ignored2) {
     await this.closeTree();
     this.swap(this.main);
     this.tree = "";
     this.d.path = "checkout";
     this.d.ignored = [...ignored2];
-    this.d.fellBack = why;
-    if (why === "gitignored") {
+    this.d.fellBack = why2;
+    if (why2 === "gitignored") {
       this.say(
         `note: this project's .gitignore ignores framework files the upgrade places (${ignored2.join(" ").split(" ").join(", ")}), so a commit made in Jig's tree could not carry them; the upgrade works in your checkout instead`
       );
@@ -52397,7 +54159,7 @@ function phaseCounts(text3, merged2, items) {
   let total = 0;
   let filed = 0;
   let fog = 0;
-  let pending2 = false;
+  let pending3 = false;
   let ichecked = false;
   let idone = false;
   let itid = "";
@@ -52418,10 +54180,10 @@ function phaseCounts(text3, merged2, items) {
     }
   }, "flush");
   const emit2 = /* @__PURE__ */ __name(() => {
-    if (!pending2) return;
+    if (!pending3) return;
     const t = itext.replace(/\t/g, " ").replace(RE_TRAIL_SP, "");
     out5.push({ kind: "item", checked: ichecked, done: idone, task: itid, fog: ifog, first: ifirst, last: ilast, text: t });
-    pending2 = false;
+    pending3 = false;
   }, "emit");
   const lines7 = awkLines(text3);
   for (let i = 0; i < lines7.length; i++) {
@@ -52457,7 +54219,7 @@ function phaseCounts(text3, merged2, items) {
       else if (tid !== "") filed++;
       else if (isfog) fog++;
       if (items) {
-        pending2 = true;
+        pending3 = true;
         ichecked = checked2;
         idone = isdone;
         itid = tid;
@@ -52468,7 +54230,7 @@ function phaseCounts(text3, merged2, items) {
       }
       continue;
     }
-    if (pending2 && RE_CONT.test(line)) {
+    if (pending3 && RE_CONT.test(line)) {
       const t = line.replace(RE_LEAD_SP, "");
       itext = `${itext.replace(RE_TRAIL_SP, "")} ${t}`;
       ilast = nr;
@@ -52737,13 +54499,13 @@ function purgedMerged(root) {
 __name(purgedMerged, "purgedMerged");
 function mergedTaskWhy(root) {
   const ws = paths.join(root, AI_DIR4, "workspace", "tasks");
-  const why = /* @__PURE__ */ new Map();
-  for (const id of closedTaskIds(ws)) why.set(id, "closed");
-  for (const id of housekeepingMerged(root)) if (!why.has(id)) why.set(id, "housekeeping");
+  const why2 = /* @__PURE__ */ new Map();
+  for (const id of closedTaskIds(ws)) why2.set(id, "closed");
+  for (const id of housekeepingMerged(root)) if (!why2.has(id)) why2.set(id, "housekeeping");
   for (const id of purgedMerged(root)) {
-    if (validId(id) && !isDir(paths.join(ws, id)) && !why.has(id)) why.set(id, "housekeeping");
+    if (validId(id) && !isDir(paths.join(ws, id)) && !why2.has(id)) why2.set(id, "housekeeping");
   }
-  return why;
+  return why2;
 }
 __name(mergedTaskWhy, "mergedTaskWhy");
 function mergedTaskIds(root) {
@@ -53264,8 +55026,8 @@ async function checkoutLines(ctx) {
     const ttl = busySeconds(ctx);
     const self = checkoutSession(ctx);
     const now = Math.floor(Date.now() / 1e3);
-    const list3 = await worktreeList(ctx);
-    const listed = new Set(textLines(list3));
+    const list5 = await worktreeList(ctx);
+    const listed = new Set(textLines(list5));
     for (const name of names4) {
       const f = paths.join(working, name);
       const mtime = mtimeSeconds(f);
@@ -53274,7 +55036,7 @@ async function checkoutLines(ctx) {
       if (self !== "" && name === self) continue;
       if (isFile(stateFile(ctx, name))) {
         const branch = recordValue(stateFile(ctx, name), "branch");
-        if (branch !== void 0 && branch !== "" && list3 !== "" && branch !== head && listed.has(`branch refs/heads/${branch}`)) continue;
+        if (branch !== void 0 && branch !== "" && list5 !== "" && branch !== head && listed.has(`branch refs/heads/${branch}`)) continue;
       }
       const age = now < mtime ? 0 : now - mtime;
       if (age > ttl) continue;
@@ -53400,7 +55162,7 @@ function taskFlags(ctx) {
   return out5;
 }
 __name(taskFlags, "taskFlags");
-function lastRun(ctx) {
+function lastRun2(ctx) {
   const log2 = readText(logFile(ctx));
   if (log2 === void 0) return void 0;
   let at = "";
@@ -53414,7 +55176,7 @@ function lastRun(ctx) {
   }
   return at === "" ? void 0 : { at, forge };
 }
-__name(lastRun, "lastRun");
+__name(lastRun2, "lastRun");
 
 // src/core/status/kept.ts
 init_paths();
@@ -53470,14 +55232,14 @@ var WORDS = {
     step: /* @__PURE__ */ __name((n) => `Settle what git names. When you need nothing from it: git worktree remove --force ${n.worktree}.`, "step")
   }
 };
-var CAUSES = {
+var CAUSES2 = {
   unreadable: { clause: "has a repository git cannot read in an ignored folder", step: /* @__PURE__ */ __name((n) => `Take out what you need from ${n.folder}, then delete that folder.`, "step") },
   uncommitted: { clause: NOWHERE_ELSE, step: /* @__PURE__ */ __name((n) => `Commit and push it from ${n.repo}, ${orDelete(n)}`, "step") },
   "no-remote": { clause: NOWHERE_ELSE, step: /* @__PURE__ */ __name((n) => `Give ${n.repo} a remote and push every branch to it, ${orDelete(n)}`, "step") },
   unpushed: { clause: NOWHERE_ELSE, step: /* @__PURE__ */ __name((n) => `Push every branch of ${n.repo} and drop the stashes you do not need, ${orDelete(n)}`, "step") }
 };
 function wordsOf(g) {
-  if (Object.hasOwn(CAUSES, g.cause)) return CAUSES[g.cause];
+  if (Object.hasOwn(CAUSES2, g.cause)) return CAUSES2[g.cause];
   return Object.hasOwn(WORDS, g.reason) ? WORDS[g.reason] : void 0;
 }
 __name(wordsOf, "wordsOf");
@@ -53769,9 +55531,9 @@ async function drop(r, args) {
 }
 __name(drop, "drop");
 async function draft(r, args) {
-  const sub = args[0] ?? "";
+  const sub2 = args[0] ?? "";
   const rest = args.slice(1);
-  switch (sub) {
+  switch (sub2) {
     case "write":
       return write(r, rest);
     case "rename":
@@ -53783,7 +55545,7 @@ async function draft(r, args) {
     case "":
       throw die(`spec draft: missing subcommand (${DRAFT_USAGE})`);
     default:
-      throw die(`spec draft: unknown subcommand: ${sub} (${DRAFT_USAGE})`);
+      throw die(`spec draft: unknown subcommand: ${sub2} (${DRAFT_USAGE})`);
   }
 }
 __name(draft, "draft");
@@ -54149,7 +55911,7 @@ async function listJson(ctx, out5) {
 }
 __name(listJson, "listJson");
 var READ_USAGE = "usage: jig spec read <id> spec|roadmap [--json]";
-async function read2(ctx, args, json2, out5) {
+async function read3(ctx, args, json2, out5) {
   if (args.length !== 2) throw new JigError("usage", `spec read: ${READ_USAGE}`);
   const [id, kind] = args;
   if (id.startsWith("-")) throw new JigError("usage", `spec read: unexpected argument: ${id} (${READ_USAGE})`);
@@ -54192,7 +55954,7 @@ async function read2(ctx, args, json2, out5) {
 `
   );
 }
-__name(read2, "read");
+__name(read3, "read");
 
 // src/core/status/specs.ts
 function u(s) {
@@ -54303,280 +56065,6 @@ init_clock();
 init_errors();
 init_paths();
 
-// src/core/metrics/transcripts.ts
-init_paths();
-init_state_read();
-function addTokens(lists) {
-  const by = /* @__PURE__ */ new Map();
-  for (const list3 of lists) {
-    for (const r of list3) {
-      const key2 = `${r.model}	${r.speed}`;
-      const o = by.get(key2);
-      by.set(
-        key2,
-        o === void 0 ? r : {
-          model: r.model,
-          speed: r.speed,
-          messages: o.messages + r.messages,
-          input: o.input + r.input,
-          output: o.output + r.output,
-          cache_read: o.cache_read + r.cache_read,
-          cache_write_5m: o.cache_write_5m + r.cache_write_5m,
-          cache_write_1h: o.cache_write_1h + r.cache_write_1h
-        }
-      );
-    }
-  }
-  return [...by.values()].sort((a, b) => a.model === b.model ? a.speed < b.speed ? -1 : 1 : a.model < b.model ? -1 : 1);
-}
-__name(addTokens, "addTokens");
-function totalTokens(rows) {
-  return rows.reduce((n, r) => n + r.input + r.output + r.cache_read + r.cache_write_5m + r.cache_write_1h, 0);
-}
-__name(totalTokens, "totalTokens");
-var isObj = /* @__PURE__ */ __name((v) => typeof v === "object" && v !== null && !Array.isArray(v), "isObj");
-var num = /* @__PURE__ */ __name((v) => typeof v === "number" && Number.isFinite(v) ? v : 0, "num");
-function parse3(line) {
-  try {
-    const v = JSON.parse(line);
-    return isObj(v) ? v : void 0;
-  } catch {
-    return void 0;
-  }
-}
-__name(parse3, "parse");
-function blocks(line) {
-  const message = line["message"];
-  if (!isObj(message)) return [];
-  const content = message["content"];
-  return Array.isArray(content) ? content.filter(isObj) : [];
-}
-__name(blocks, "blocks");
-function toolUseIds(text3) {
-  const ids = /* @__PURE__ */ new Set();
-  for (const raw of text3.split("\n")) {
-    if (!raw.includes('"tool_use"')) continue;
-    const line = parse3(raw);
-    if (line === void 0) continue;
-    for (const b of blocks(line)) if (b["type"] === "tool_use" && typeof b["id"] === "string") ids.add(b["id"]);
-  }
-  return ids;
-}
-__name(toolUseIds, "toolUseIds");
-function ranCommand(text3, needle) {
-  return firstRanAt(text3, needle) !== void 0;
-}
-__name(ranCommand, "ranCommand");
-function configDir(env) {
-  const dir = env["CLAUDE_CONFIG_DIR"];
-  if (dir !== void 0 && dir !== "") return dir;
-  const home = env["HOME"];
-  return home === void 0 || home === "" ? void 0 : paths.join(home, ".claude");
-}
-__name(configDir, "configDir");
-function discover(base2, session) {
-  const projects = paths.join(base2, "projects");
-  const mains = [];
-  const subs = [];
-  for (const e of readDirEntries(projects) ?? []) {
-    if (e.kind !== "dir") continue;
-    const main3 = paths.join(projects, e.name, `${session}.jsonl`);
-    if (isFile(main3)) mains.push(main3);
-    const dir = paths.join(projects, e.name, session, "subagents");
-    for (const s of readDirEntries(dir) ?? []) {
-      if (s.kind !== "file" || !/^agent-.*\.jsonl$/.test(s.name)) continue;
-      subs.push({ file: paths.join(dir, s.name), meta: paths.join(dir, s.name.replace(/\.jsonl$/, ".meta.json")) });
-    }
-  }
-  return { mains, subs };
-}
-__name(discover, "discover");
-function toolUseIdOfMeta(file2) {
-  const text3 = readText(file2);
-  if (text3 === void 0) return void 0;
-  const v = parse3(text3);
-  const id = v?.["toolUseId"];
-  return typeof id === "string" ? id : void 0;
-}
-__name(toolUseIdOfMeta, "toolUseIdOfMeta");
-function claudeSession(env) {
-  const session = env["CLAUDE_CODE_SESSION_ID"] ?? "";
-  return session !== "" && validTaskId(session) ? session : "";
-}
-__name(claudeSession, "claudeSession");
-function stageNeedle(task) {
-  return `autopilot ${task} stage`;
-}
-__name(stageNeedle, "stageNeedle");
-function sessionFiles(env) {
-  const session = claudeSession(env);
-  if (session === "") return "no Claude Code session id";
-  const base2 = configDir(env);
-  if (base2 === void 0) return "no Claude Code configuration directory";
-  return discover(base2, session);
-}
-__name(sessionFiles, "sessionFiles");
-function ownRoots(task, found, fromMs) {
-  const needle = stageNeedle(task);
-  const roots2 = [];
-  for (const file2 of [...found.mains, ...found.subs.map((s) => s.file)]) {
-    const m = mtimeMs(file2);
-    if (m === void 0 || m < fromMs) continue;
-    const text3 = readText(file2);
-    if (text3 !== void 0 && ranCommand(text3, needle)) roots2.push({ file: file2, text: text3 });
-  }
-  return roots2;
-}
-__name(ownRoots, "ownRoots");
-function owned(roots2, found, fromMs) {
-  const own2 = new Set(roots2.map((r) => r.file));
-  const ids = /* @__PURE__ */ new Set();
-  const take2 = /* @__PURE__ */ __name((text3) => {
-    for (const id of toolUseIds(text3)) ids.add(id);
-  }, "take");
-  for (const r of roots2) take2(r.text);
-  const pending2 = found.subs.filter((s) => !own2.has(s.file) && (mtimeMs(s.file) ?? 0) >= fromMs);
-  for (let grew = true; grew; ) {
-    grew = false;
-    for (const s of pending2) {
-      if (own2.has(s.file)) continue;
-      const id = toolUseIdOfMeta(s.meta);
-      if (id === void 0 || !ids.has(id)) continue;
-      own2.add(s.file);
-      take2(readText(s.file) ?? "");
-      grew = true;
-    }
-  }
-  return [...own2];
-}
-__name(owned, "owned");
-function lineUsage(line) {
-  if (line["type"] !== "assistant") return void 0;
-  const message = line["message"];
-  if (!isObj(message) || !isObj(message["usage"])) return void 0;
-  const model = message["model"];
-  if (typeof model !== "string" || model === "<synthetic>") return void 0;
-  const usage4 = message["usage"];
-  const creation = usage4["cache_creation"];
-  return {
-    model,
-    speed: typeof usage4["speed"] === "string" ? usage4["speed"] : "standard",
-    input: num(usage4["input_tokens"]),
-    output: num(usage4["output_tokens"]),
-    cache_read: num(usage4["cache_read_input_tokens"]),
-    cache_write_5m: isObj(creation) ? num(creation["ephemeral_5m_input_tokens"]) : num(usage4["cache_creation_input_tokens"]),
-    cache_write_1h: isObj(creation) ? num(creation["ephemeral_1h_input_tokens"]) : 0,
-    at: typeof line["timestamp"] === "string" ? Date.parse(line["timestamp"]) : Number.NaN,
-    id: typeof message["id"] === "string" ? message["id"] : void 0
-  };
-}
-__name(lineUsage, "lineUsage");
-function sum(files, fromMs, toMs) {
-  const seen = /* @__PURE__ */ new Set();
-  const by = /* @__PURE__ */ new Map();
-  for (const file2 of files) {
-    if ((mtimeMs(file2) ?? 0) < fromMs) continue;
-    for (const raw of (readText(file2) ?? "").split("\n")) {
-      if (!raw.includes('"usage"')) continue;
-      const stamp = /"timestamp":"([^"]*)"/.exec(raw);
-      if (stamp !== null) {
-        const t = Date.parse(stamp[1]);
-        if (Number.isFinite(t) && !(t >= fromMs && t < toMs)) continue;
-      }
-      const line = parse3(raw);
-      const u2 = line === void 0 ? void 0 : lineUsage(line);
-      if (u2 === void 0 || !(u2.at >= fromMs && u2.at < toMs)) continue;
-      if (u2.id !== void 0) {
-        if (seen.has(u2.id)) continue;
-        seen.add(u2.id);
-      }
-      const key2 = `${u2.model}	${u2.speed}`;
-      const row3 = by.get(key2) ?? { model: u2.model, speed: u2.speed, messages: 0, input: 0, output: 0, cache_read: 0, cache_write_5m: 0, cache_write_1h: 0 };
-      row3.messages += 1;
-      row3.input += u2.input;
-      row3.output += u2.output;
-      row3.cache_read += u2.cache_read;
-      row3.cache_write_5m += u2.cache_write_5m;
-      row3.cache_write_1h += u2.cache_write_1h;
-      by.set(key2, row3);
-    }
-  }
-  return addTokens([[...by.values()]]);
-}
-__name(sum, "sum");
-var NO_ROOT_SOURCE = "unavailable: no transcript marked a stage of this task";
-var PICKUP_SOURCE_PREFIX = "unavailable: after a pickup, closed by the coordinator";
-function windowTokens(ctx, q) {
-  const unavailable = /* @__PURE__ */ __name((why) => ({ tokens: null, source: `unavailable: ${why}` }), "unavailable");
-  try {
-    const found = sessionFiles(ctx.env);
-    if (typeof found === "string") return unavailable(found);
-    const fromMs = Date.parse(q.from);
-    const toMs = Date.parse(q.to);
-    if (!Number.isFinite(fromMs) || !Number.isFinite(toMs)) return unavailable("the window has no readable times");
-    const roots2 = ownRoots(q.task, found, fromMs);
-    if (roots2.length === 0) return { tokens: null, source: NO_ROOT_SOURCE };
-    const files = owned(roots2, found, fromMs);
-    return { tokens: sum(files, fromMs, toMs), source: `claude-code: ${files.length} transcript${files.length === 1 ? "" : "s"}` };
-  } catch (e) {
-    return unavailable(e instanceof Error ? e.message.split("\n")[0] ?? "error" : "error");
-  }
-}
-__name(windowTokens, "windowTokens");
-function firstRanAt(text3, needle) {
-  if (!text3.includes(needle)) return void 0;
-  let first;
-  for (const raw of text3.split("\n")) {
-    if (!raw.includes(needle) || !raw.includes('"tool_use"')) continue;
-    const line = parse3(raw);
-    if (line === void 0) continue;
-    const at = typeof line["timestamp"] === "string" ? Date.parse(line["timestamp"]) : Number.NaN;
-    if (!Number.isFinite(at)) continue;
-    for (const b of blocks(line)) {
-      if (b["type"] !== "tool_use") continue;
-      const input2 = b["input"];
-      if (isObj(input2) && typeof input2["command"] === "string" && input2["command"].includes(needle)) {
-        if (first === void 0 || at < first) first = at;
-      }
-    }
-  }
-  return first;
-}
-__name(firstRanAt, "firstRanAt");
-function firstRequest(text3, fromMs) {
-  let best;
-  for (const raw of text3.split("\n")) {
-    if (!raw.includes('"usage"')) continue;
-    const line = parse3(raw);
-    const u2 = line === void 0 ? void 0 : lineUsage(line);
-    if (u2 === void 0 || !Number.isFinite(u2.at) || u2.at < fromMs) continue;
-    if (best === void 0 || u2.at < best.at) best = { at: u2.at, tokens: u2.input + u2.cache_read + u2.cache_write_5m + u2.cache_write_1h };
-  }
-  return best?.tokens;
-}
-__name(firstRequest, "firstRequest");
-function startContext(ctx, q) {
-  const unavailable = /* @__PURE__ */ __name((why) => ({ tokens: null, source: `unavailable: ${why}` }), "unavailable");
-  try {
-    const found = sessionFiles(ctx.env);
-    if (typeof found === "string") return unavailable(found);
-    const fromMs = Date.parse(q.from);
-    if (!Number.isFinite(fromMs)) return unavailable("the run has no readable start time");
-    const needle = stageNeedle(q.task);
-    let root;
-    for (const { text: text3 } of ownRoots(q.task, found, fromMs)) {
-      const at = firstRanAt(text3, needle);
-      if (at !== void 0 && (root === void 0 || at < root.at)) root = { text: text3, at };
-    }
-    if (root === void 0) return { tokens: null, source: NO_ROOT_SOURCE };
-    const tokens = firstRequest(root.text, fromMs);
-    return tokens === void 0 ? unavailable("the task's transcript has no request") : { tokens, source: "claude-code" };
-  } catch (e) {
-    return unavailable(e instanceof Error ? e.message.split("\n")[0] ?? "error" : "error");
-  }
-}
-__name(startContext, "startContext");
-
 // src/core/task/reviewer.ts
 init_state_read();
 init_paths();
@@ -54612,7 +56100,7 @@ function scan3(t, text3, q, changed, signedMs) {
     const isUse = raw.includes('"tool_use"');
     const isResult = raw.includes('"tool_result"');
     if (!isUse && !isResult) continue;
-    const line = parse3(raw);
+    const line = parse(raw);
     if (line === void 0) continue;
     const at = typeof line["timestamp"] === "string" ? Date.parse(line["timestamp"]) : Number.NaN;
     for (const b of blocks(line)) {
@@ -54640,7 +56128,7 @@ function scan3(t, text3, q, changed, signedMs) {
 }
 __name(scan3, "scan");
 function attributeReview(ctx, q) {
-  const unknown2 = /* @__PURE__ */ __name((why) => ({ known: false, why }), "unknown");
+  const unknown2 = /* @__PURE__ */ __name((why2) => ({ known: false, why: why2 }), "unknown");
   try {
     const m = /^claude-code (\S+)$/.exec(q.session.trim());
     if (m === null) return unknown2(q.session.trim() === "" ? "the receipt names no session" : "the receipt was signed outside Claude Code");
@@ -54670,7 +56158,7 @@ function attributeReview(ctx, q) {
     for (const f of found.mains) load(f, "main thread", void 0);
     for (const s of found.subs) {
       const id = paths.basename(s.file).replace(/^agent-/, "").replace(/\.jsonl$/, "");
-      const meta3 = parse3(readText(s.meta) ?? "");
+      const meta3 = parse(readText(s.meta) ?? "");
       const type = meta3 !== void 0 && typeof meta3["agentType"] === "string" && meta3["agentType"] !== "" ? meta3["agentType"] : "agent";
       load(s.file, `subagent ${type} (agent-${id})`, toolUseIdOfMeta(s.meta));
     }
@@ -54729,7 +56217,7 @@ var SUBS = {
   changes: "usage: jig task changes <id> --base <ref> [--files <list>|-] [--format report|paths]\n",
   artifacts: "usage: jig task artifacts <id> [--provided discovery,design,...] | [--json]\n",
   artifact: "usage: jig task artifact write <id> <kind> [--from <file>|-]\n       jig task artifact append <id> <kind> [--from <file>|-]\n       jig task artifact read <id> <kind> [--json]\n       <kind>: task discovery spec alternatives design plan review verification handoff knowledge-map commit-message pr-body\n",
-  finding: "usage: jig task finding add <id> --severity P0|P1|P2|P3 --where <path[:line]|-> --summary <text>\n       jig task finding set <id> <F-id> open|fixed|closed|dismissed|deferred [--reason <text>]\n",
+  finding: "usage: jig task finding add <id> --severity P0|P1|P2|P3 --where <path[:line]|-> --summary <text> [--found-by review|verify|ci|pull-request|after-merge]\n       jig task finding set <id> <F-id> open|fixed|closed|dismissed|deferred [--reason <text>]\n",
   findings: "usage: jig task findings <id> [--blocking]\n       jig task findings --deferred\n",
   red: "usage: jig task red <id>\n       jig task red <id> --skip <file> --reason <text>   (a risk test that cannot be seen red)\n",
   receipt: "usage: jig task receipt <id> --stage review|architecture-review\n       jig task receipt <id> --check\n       jig task receipt <id> --since-review [--format report|paths]\n       jig task receipt <id> --fixes <F-id>[,<F-id>...] --evidence <text>\n       jig task receipt <id> --evidence <text>\n",
@@ -54744,9 +56232,9 @@ var SUBS = {
   waive: "usage: jig task waive <id> ready|consolidate|ship <path> --reason <text>\n       jig task waive <id> ready|consolidate|ship <path> --withdraw\n",
   route: "usage: jig task route <id>\n"
 };
-function taskUsage(sub = "") {
-  if (sub === "") return TASK;
-  return Object.prototype.hasOwnProperty.call(SUBS, sub) ? SUBS[sub] : void 0;
+function taskUsage(sub2 = "") {
+  if (sub2 === "") return TASK;
+  return Object.prototype.hasOwnProperty.call(SUBS, sub2) ? SUBS[sub2] : void 0;
 }
 __name(taskUsage, "taskUsage");
 
@@ -55118,9 +56606,7 @@ function receiptGloss(changed) {
 }
 __name(receiptGloss, "receiptGloss");
 async function signedBy(ctx, id) {
-  let runtime = stateGet(ctx, id, "executor_review_runtime");
-  const source = stateGet(ctx, id, "executor_review_runtime_source");
-  if (runtime === "" && (source === "" || source === "task")) runtime = cfg(ctx, ctx.keys, "executor.review_runtime", "");
+  const runtime = executorSetting(ctx, id, "review_runtime").value;
   if (runtime !== "" && runtime !== "claude") return { known: false, why: `the review runs in ${runtime}'s own process, entered by the coordinator` };
   const session = receiptGet(ctx, id, "review_session");
   if (session === "" || session === "-") return { known: false, why: "the receipt names no session" };
@@ -55195,11 +56681,11 @@ async function receiptWrite(ctx, id, stage3, emit2, err, opts = {}) {
   let stages = receiptGet(ctx, id, "stages");
   if (stages === "") stages = receiptGet(ctx, id, "stage");
   const seen = /* @__PURE__ */ new Set();
-  const list3 = [];
+  const list5 = [];
   for (const s of `${stages},${stage3}`.split(",")) {
     if (s.trim() === "" || seen.has(s)) continue;
     seen.add(s);
-    list3.push(s);
+    list5.push(s);
   }
   const session = claudeSession(ctx.env);
   const where3 = session !== "" ? `claude-code ${session}` : "-";
@@ -55208,7 +56694,7 @@ async function receiptWrite(ctx, id, stage3, emit2, err, opts = {}) {
 signed_at: ${nowUtc(ctx.clock)}
 `;
   let body = `stage: ${stage3}
-stages: ${list3.join(",")}
+stages: ${list5.join(",")}
 reviewed_at: ${today(ctx.clock)}
 tree: ${tree}
 diff: ${diff}
@@ -55275,9 +56761,9 @@ async function signAgainInputs(ctx, id, flag) {
   return { file: file2, ledger, changed };
 }
 __name(signAgainInputs, "signAgainInputs");
-async function receiptFixes(ctx, id, list3, evidence, emit2, err) {
+async function receiptFixes(ctx, id, list5, evidence, emit2, err) {
   const { file: file2, ledger, changed } = await signAgainInputs(ctx, id, "--fixes");
-  const ids = list3.split(",").map((f) => f.trim());
+  const ids = list5.split(",").map((f) => f.trim());
   const refusal2 = fixesRefusal(changed, ledger, ids, evidence);
   if (refusal2 !== "") throw die(refusal2);
   const day = today(ctx.clock);
@@ -55310,8 +56796,8 @@ evidence: ${evidence}
 `, carry: true });
 }
 __name(receiptP3Fixes, "receiptP3Fixes");
-function full(format, why, emit2, err) {
-  const line = `re-review: full \u2014 ${why}
+function full(format, why2, emit2, err) {
+  const line = `re-review: full \u2014 ${why2}
 `;
   if (format === "paths") err(line);
   else emit2(line);
@@ -55511,70 +56997,6 @@ init_errors();
 // src/core/metrics/capture.ts
 init_paths();
 
-// src/core/metrics/autopilot-journal.ts
-var POINTS = /* @__PURE__ */ new Set(["start", "stage", "resume", "stop", "end", "handover"]);
-var WORKING = /* @__PURE__ */ new Set(["start", "stage", "resume"]);
-var REVIEWS = /* @__PURE__ */ new Set(["review", "architecture-review", "independent-review"]);
-var seconds = /* @__PURE__ */ __name((from, to) => Math.round((Date.parse(to) - Date.parse(from)) / 1e3), "seconds");
-function lastRun2(journal3) {
-  const events = journalLines(journal3).filter((l) => l.terminated && Number.isFinite(Date.parse(l.at))).map((l) => ({ at: l.at, event: l.event, text: l.text }));
-  let start2 = -1;
-  events.forEach((e, i) => {
-    if (e.event === "start") start2 = i;
-  });
-  return start2 < 0 ? [] : events.slice(start2);
-}
-__name(lastRun2, "lastRun");
-function segments(run3) {
-  const out5 = [];
-  let prev;
-  let stage3 = "start";
-  run3.forEach((e, i) => {
-    if (!POINTS.has(e.event)) return;
-    if (prev !== void 0 && WORKING.has(prev.event)) {
-      const s = seconds(prev.at, e.at);
-      if (s > 0) out5.push({ stage: stage3, from: prev.at, to: e.at, seconds: s, closedBy: i });
-    }
-    if (e.event === "stage") stage3 = e.text;
-    prev = e;
-  });
-  return out5;
-}
-__name(segments, "segments");
-function runFacts(run3) {
-  const start2 = run3[0];
-  if (start2 === void 0) return void 0;
-  const count = /* @__PURE__ */ __name((event) => run3.filter((e) => e.event === event).length, "count");
-  const over2 = [...run3].reverse().find((e) => e.event === "end" || e.event === "handover");
-  let waiting = 0;
-  let stoppedAt;
-  for (const e of run3) {
-    if (e.event === "stop" && stoppedAt === void 0) stoppedAt = e.at;
-    else if (stoppedAt !== void 0 && (e.event === "answer" || e.event === "resume" || e.event === "handover")) {
-      waiting += Math.max(0, seconds(stoppedAt, e.at));
-      stoppedAt = void 0;
-    }
-  }
-  const named = [...run3].reverse().find((e) => e.event === "runner")?.text;
-  return {
-    mode: start2.text.startsWith("unattended") ? "unattended" : "attended",
-    started: start2.at,
-    ended: over2?.at ?? null,
-    end_reason: over2 === void 0 ? null : over2.event === "handover" ? "handover" : over2.text === "" ? null : over2.text,
-    stops: run3.filter((e) => e.event === "stop").map((e) => ({ at: e.at, reason: e.text })),
-    repairs: count("repair"),
-    resumes: count("resume"),
-    decides: count("decide"),
-    approves: count("approve"),
-    total: over2 === void 0 ? null : seconds(start2.at, over2.at),
-    waiting_person: waiting,
-    review_rounds: run3.filter((e) => e.event === "stage" && REVIEWS.has(e.text)).length,
-    runner: isRunner(named) ? named : null,
-    pickups: count("pickup")
-  };
-}
-__name(runFacts, "runFacts");
-
 // src/core/measure/change.ts
 async function gitOut3(ctx, args) {
   const r = await git(ctx, ctx.root, args);
@@ -55617,29 +57039,48 @@ async function keepChange(ctx, id, overwrite) {
   }
 }
 __name(keepChange, "keepChange");
-async function captureStage(ctx, id, event) {
+async function captureStage(ctx, id, event, err) {
   try {
-    const run3 = lastRun2(readAutopilotJournal(ctx, id));
+    const run3 = lastRun(readAutopilotJournal(ctx, id));
     const last = run3[run3.length - 1];
     if (last === void 0 || last.event !== event) return;
     if (event === "end") await keepChange(ctx, id, false);
     const seg = segments(run3).find((s) => s.closedBy === run3.length - 1);
     if (seg === void 0) return;
-    let got = windowTokens(ctx, { task: id, from: seg.from, to: seg.to });
+    const facts2 = windowFacts(ctx, { task: id, from: seg.from, to: seg.to }, seg.seconds, "autopilot");
+    const codex2 = codexWindowTokens(ctx, { task: id, from: seg.from, to: seg.to });
+    let got = combineTokens(ctx, facts2.got, codex2);
     if (got.tokens === null && got.source === NO_ROOT_SOURCE && run3.slice(0, -1).some((e) => e.event === "pickup")) {
       got = { tokens: null, source: `${PICKUP_SOURCE_PREFIX}, whose tokens are not the task's` };
     }
+    const found = /* @__PURE__ */ new Set();
+    if (facts2.got.tokens !== null) found.add("claude");
+    if (codex2.tokens !== null) found.add("codex");
+    got = executorGap(got, stretchExecutors(ctx, id, seg.stage, repairedSince(run3, seg.closedBy)), found);
     const context = seg.stage === "start" ? startContext(ctx, { task: id, from: run3[0]?.at ?? seg.from }) : void 0;
-    appendJournal(ctx, "stage", {
-      task: id,
-      stage: seg.stage,
-      from: seg.from,
-      to: seg.to,
-      seconds: seg.seconds,
-      tokens: got.tokens,
-      tokens_source: got.source,
-      ...context === void 0 ? {} : { context_start: context.tokens, context_start_source: context.source }
-    });
+    await ensureClone(ctx);
+    recordLines2(
+      ctx,
+      [
+        {
+          kind: "stage",
+          fields: {
+            task: id,
+            stage: seg.stage,
+            from: seg.from,
+            to: seg.to,
+            seconds: seg.seconds,
+            tokens: got.tokens,
+            tokens_source: got.source,
+            ...facts2.fields,
+            source: RUN_SOURCE,
+            ...context === void 0 ? {} : { context_start: context.tokens, context_start_source: context.source },
+            ...afterPrFields(ctx, id, seg, got, "autopilot")
+          }
+        }
+      ],
+      err
+    );
   } catch {
   }
 }
@@ -55676,9 +57117,9 @@ function leanNote(cls) {
     case "T1":
       return "the analysis is a few lines in task.md, not a document of its own";
     case "T2":
-      return "the plan is part of the analysis; one review round: a P0/P1 is fixed and re-reviewed, a P2/P3 is fixed in the same pass when cheap or deferred";
+      return "the plan is part of the analysis; one review round: a P0/P1 is fixed and re-reviewed; a P2 is fixed in the same pass only when cheap, else deferred; a P3 is always deferred";
     default:
-      return "the gate, the architecture review and verify are unchanged; one review round: a P0/P1 is fixed and re-reviewed, a P2/P3 is fixed in the same pass when cheap or deferred";
+      return "the gate, the architecture review and verify are unchanged; one review round: a P0/P1 is fixed and re-reviewed; a P2 is fixed in the same pass only when cheap, else deferred; a P3 is always deferred";
   }
 }
 __name(leanNote, "leanNote");
@@ -55745,22 +57186,12 @@ async function autopilotGitLines(ctx, id) {
 }
 __name(autopilotGitLines, "autopilotGitLines");
 function executorLines(ctx, id, stage3) {
-  const pick2 = /* @__PURE__ */ __name((field) => {
-    let value = stateGet(ctx, id, `executor_${field}`);
-    let source = stateGet(ctx, id, `executor_${field}_source`);
-    if (source === "") source = "task";
-    if (value === "" && source === "task") {
-      value = cfg(ctx, ctx.keys, `executor.${field}`, "");
-      source = "local config";
-    }
-    return { value, source };
-  }, "pick");
   let out5 = "";
-  const runtime = pick2(`${stage3}_runtime`);
+  const runtime = executorSetting(ctx, id, `${stage3}_runtime`);
   if (runtime.value !== "") {
     out5 += `executor: ${stage3} -> ${runtime.value} (executor.${stage3}_runtime; ${runtime.source})
 `;
-    const model = pick2(`${stage3}_model`);
+    const model = executorSetting(ctx, id, `${stage3}_model`);
     if (model.value !== "") out5 += `executor model: ${stage3} -> ${model.value} (executor.${stage3}_model; ${model.source})
 `;
   }
@@ -55957,6 +57388,7 @@ init_clock();
 init_paths();
 init_dirty();
 init_revision();
+init_state_read();
 var WAITING = /* @__PURE__ */ new Set([
   "write-busy",
   "stale-revision",
@@ -55970,12 +57402,12 @@ var WAITING = /* @__PURE__ */ new Set([
   "autopilot-stopped"
 ]);
 var STALL_SECONDS = 3600;
-function oneLine2(s) {
+function oneLine3(s) {
   return s.replace(/[\t\r\n]+/g, " ").trim();
 }
-__name(oneLine2, "oneLine");
+__name(oneLine3, "oneLine");
 function normalize2(s) {
-  return oneLine2(s).replace(/[0-9]+/g, "#").replace(/\s+/g, " ").slice(0, 200);
+  return oneLine3(s).replace(/[0-9]+/g, "#").replace(/\s+/g, " ").slice(0, 200);
 }
 __name(normalize2, "normalize");
 function loopsOn(ctx, id) {
@@ -56004,13 +57436,13 @@ function windowRows(ctx, id) {
 }
 __name(windowRows, "windowRows");
 function append2(ctx, id, kind, signature, change, words9) {
-  const f = [nowUtc(ctx.clock), kind, oneLine2(signature) || "-", change || "-", oneLine2(words9) || "-"];
+  const f = [nowUtc(ctx.clock), kind, oneLine3(signature) || "-", change || "-", oneLine3(words9) || "-"];
   appendTaskFile(ctx, id, "loops", `${f.join("	")}
 `);
 }
 __name(append2, "append");
 function journal(ctx, id, event, words9) {
-  appendTaskFile(ctx, id, "autopilot", `${nowUtc(ctx.clock)}	${event}	${oneLine2(words9)}
+  appendTaskFile(ctx, id, "autopilot", `${nowUtc(ctx.clock)}	${event}	${oneLine3(words9)}
 `);
 }
 __name(journal, "journal");
@@ -56027,7 +57459,7 @@ __name(changeOf2, "changeOf");
 async function noteRefusal(ctx, id, verb, code, message, err) {
   try {
     if (WAITING.has(code) || !loopsOn(ctx, id)) return;
-    const first = oneLine2(message.split("\n")[0] ?? "").replace(/^jig: error: /, "");
+    const first = oneLine3(message.split("\n")[0] ?? "").replace(/^jig: error: /, "");
     const signature = `task ${verb}: ${code}: ${normalize2(first)}`;
     const change = await changeOf2(ctx, id);
     append2(ctx, id, "refusal", signature, change, first);
@@ -56046,7 +57478,7 @@ async function noteRefusal(ctx, id, verb, code, message, err) {
       const writer = await Promise.resolve().then(() => (init_state(), state_exports));
       writer.writeTaskState(ctx, id, { autopilot: "stopped" });
       journal(ctx, id, "stop", stop2);
-      await captureStage(ctx, id, "stop");
+      await captureStage(ctx, id, "stop", err);
       notifyAutopilot(ctx, id, "stop", stop2);
       pageFlushLater();
       err(`jig: stuck: ${stop2}. The autopilot run is stopped; ask the person how to go on.
@@ -56056,6 +57488,25 @@ async function noteRefusal(ctx, id, verb, code, message, err) {
   }
 }
 __name(noteRefusal, "noteRefusal");
+var REFUSAL_WATCHED = { ship: 1, set: 1, gate: 1, land: 1, receipt: 1, finding: 2, artifact: 2 };
+var REFUSAL_COUNTED = { ...REFUSAL_WATCHED, autopilot: 1, start: 1, pause: 1, resume: 1, waive: 1 };
+async function recordRefusal(project3, rest, code, message, err) {
+  try {
+    if (project3 === void 0) return;
+    const verb = rest[0] ?? "";
+    const at = REFUSAL_COUNTED[verb];
+    if (at === void 0) return;
+    if (verb === "receipt" && (rest.includes("--check") || rest.includes("--since-review"))) return;
+    if (verb === "artifact" && rest[1] === "read") return;
+    const id = rest[at] ?? "";
+    if (!validTaskId(id)) return;
+    const ctx = await project3();
+    if (hasState(ctx, id)) recordLines2(ctx, [{ kind: "refusal", fields: { task: id, verb, code } }]);
+    if (REFUSAL_WATCHED[verb] !== void 0) await noteRefusal(ctx, id, verb, code, message, err);
+  } catch {
+  }
+}
+__name(recordRefusal, "recordRefusal");
 function redSignature(output2) {
   const lines7 = /* @__PURE__ */ new Set();
   for (const raw of output2.split("\n")) {
@@ -56213,8 +57664,8 @@ async function stalled(ctx, id, wt) {
   }
 }
 __name(stalled, "stalled");
-function idleWords(seconds2) {
-  const min = Math.floor(seconds2 / 60);
+function idleWords(seconds3) {
+  const min = Math.floor(seconds3 / 60);
   const h2 = Math.floor(min / 60);
   return h2 > 0 ? `${h2} h ${min % 60} min` : `${min} min`;
 }
@@ -56222,7 +57673,7 @@ __name(idleWords, "idleWords");
 
 // src/core/task/redfirst.ts
 var DOCS = ["task.md", "discovery.md", "plan.md", "design.md"];
-var oneLine3 = /* @__PURE__ */ __name((s) => s.replace(/[\t\r\n]+/g, " ").trim(), "oneLine");
+var oneLine4 = /* @__PURE__ */ __name((s) => s.replace(/[\t\r\n]+/g, " ").trim(), "oneLine");
 var ALONE = "alone";
 function riskTable(md, rules = paths) {
   const out5 = [];
@@ -56312,7 +57763,7 @@ async function changeOf3(ctx, id) {
 }
 __name(changeOf3, "changeOf");
 function append3(ctx, id, kind, file2, blob, change, words9) {
-  appendTaskFile(ctx, id, "red-first", `${[nowUtc(ctx.clock), kind, file2, blob, change, oneLine3(words9) || "-"].join("	")}
+  appendTaskFile(ctx, id, "red-first", `${[nowUtc(ctx.clock), kind, file2, blob, change, oneLine4(words9) || "-"].join("	")}
 `);
 }
 __name(append3, "append");
@@ -56321,8 +57772,8 @@ var PASS_LINE = /^[^:\s][^:]*: [^:]+: pass\b/m;
 async function noteVerify(ctx, args, rc, output2) {
   try {
     const at = args.lastIndexOf("--files");
-    const list3 = at < 0 ? void 0 : args[at + 1];
-    if (list3 === void 0 || list3 === "-") return;
+    const list5 = at < 0 ? void 0 : args[at + 1];
+    if (list5 === void 0 || list5 === "-") return;
     const red = rc !== 0 && FAIL_LINE.test(output2);
     const green = rc === 0 && PASS_LINE.test(output2);
     if (!red && !green) return;
@@ -56330,7 +57781,7 @@ async function noteVerify(ctx, args, rc, output2) {
     if (cur.kind !== "one") return;
     const table = taskRiskTable(ctx, cur.id);
     if (table === void 0) return;
-    const named = namedFiles(ctx, list3.replaceAll(",", "\n")).map((f) => paths.cleanRel(f));
+    const named = namedFiles(ctx, list5.replaceAll(",", "\n")).map((f) => paths.cleanRel(f));
     const maybe = table.filter((p2) => named.some((n) => paths.same(n, p2)));
     if (maybe.length === 0) return;
     let { dir, tests: risk } = await inChange(ctx, cur.id, maybe);
@@ -56350,7 +57801,7 @@ async function noteVerify(ctx, args, rc, output2) {
       let name = `${base2}.log`;
       for (let n = 2; isFile(paths.join(taskDir3, "red-first.d", name)); n++) name = `${base2}-${n}.log`;
       appendTaskFile(ctx, cur.id, `red-first.d/${name}`, output2);
-      words9 = `${oneLine3(redSignature(output2))} (log: .ai/workspace/tasks/${cur.id}/red-first.d/${name})`;
+      words9 = `${oneLine4(redSignature(output2))} (log: .ai/workspace/tasks/${cur.id}/red-first.d/${name})`;
     } else if (named.length === 1) {
       words9 = ALONE;
     }
@@ -56386,9 +57837,9 @@ async function taskRed(ctx, args) {
     if (risk === void 0 || !risk.tests.some((t) => paths.same(t, file2))) {
       throw die(`task red: ${skip} is not a risk test of ${id}: a file of this task's change that its "What can break" table names in backticks`);
     }
-    if (reason === void 0 || oneLine3(reason) === "") throw die(`task red: --skip needs --reason <why ${skip} cannot be seen red>`);
+    if (reason === void 0 || oneLine4(reason) === "") throw die(`task red: --skip needs --reason <why ${skip} cannot be seen red>`);
     append3(ctx, id, "skip", file2, await blobOf(ctx, risk.dir, file2), await changeOf3(ctx, id), reason);
-    return `skipped: ${file2}: ${oneLine3(reason)}
+    return `skipped: ${file2}: ${oneLine4(reason)}
 `;
   }
   if (risk === void 0) return `${id}: no risk table (a "What can break" table in task.md, discovery.md, plan.md or design.md)
@@ -56496,10 +57947,10 @@ async function guard3(ctx, id, cmd) {
   await workspaceRoot(ctx, id, cmd);
 }
 __name(guard3, "guard");
-function oneLine4(v) {
+function oneLine5(v) {
   return !v.includes("\n") && !v.includes("	");
 }
-__name(oneLine4, "oneLine");
+__name(oneLine5, "oneLine");
 var stateWriter;
 function setKey(ctx, id, key2, value) {
   stateWriter.writeTaskState(ctx, id, { [key2]: value });
@@ -56565,7 +58016,7 @@ function reasonArg(args, verb) {
   }
   if (reason === void 0) throw die(`task autopilot ${verb}: --reason is required`);
   if (reason === "") throw die(`task autopilot ${verb}: --reason must not be empty`);
-  if (!oneLine4(reason)) throw die(`task autopilot ${verb}: --reason must be a single line with no tab`);
+  if (!oneLine5(reason)) throw die(`task autopilot ${verb}: --reason must be a single line with no tab`);
   return reason;
 }
 __name(reasonArg, "reasonArg");
@@ -56593,7 +58044,7 @@ __name(answerArgs, "answerArgs");
 function checkAnswer(answer2, verb, missing) {
   if (answer2 === void 0) throw die(`task autopilot ${verb}: --answer is required: ${missing}`);
   if (answer2 === "") throw die(`task autopilot ${verb}: --answer must not be empty`);
-  if (!oneLine4(answer2)) throw die(`task autopilot ${verb}: --answer must be a single line with no tab`);
+  if (!oneLine5(answer2)) throw die(`task autopilot ${verb}: --answer must be a single line with no tab`);
   return answer2;
 }
 __name(checkAnswer, "checkAnswer");
@@ -56721,7 +58172,7 @@ async function stage(ctx, id, args, io) {
     return 4;
   }
   log(ctx, id, "stage", name);
-  await captureStage(ctx, id, "stage");
+  await captureStage(ctx, id, "stage", (t) => io.err(t));
   io.out(`stage: ${name}
 `);
   return 0;
@@ -56748,7 +58199,7 @@ async function repair(ctx, id, args, io) {
   setKey(ctx, id, "autopilot", "stopped");
   log(ctx, id, "stop", text3);
   notifyAutopilot(ctx, id, "stop", text3);
-  await captureStage(ctx, id, "stop");
+  await captureStage(ctx, id, "stop", (t) => io.err(t));
   io.out("stop: repair limit reached (2)\n");
   pageFlushLater();
   return 3;
@@ -56761,7 +58212,7 @@ async function stop(ctx, id, args, io) {
   setKey(ctx, id, "autopilot", "stopped");
   log(ctx, id, "stop", reason);
   notifyAutopilot(ctx, id, "stop", reason);
-  await captureStage(ctx, id, "stop");
+  await captureStage(ctx, id, "stop", (t) => io.err(t));
   io.out("autopilot: stopped\n");
   return 0;
 }
@@ -56827,9 +58278,9 @@ async function resume(ctx, id, args, io) {
   await guard3(ctx, id, "task autopilot resume");
   if (stateGet(ctx, id, "autopilot") !== "stopped") throw die(`task autopilot resume: not stopped: ${id}`);
   let text3;
-  let recorded = false;
+  let recorded2 = false;
   if (a.answer === void 0 && stateGet(ctx, id, "autopilot_answered") !== "") {
-    recorded = true;
+    recorded2 = true;
     text3 = lastAnswer(ctx, id);
     const refusal2 = resumeRefusal(ctx, id, modeOf(ctx, id) === "unattended" ? "human" : a.by);
     if (refusal2 !== "") throw die(refusal2);
@@ -56840,7 +58291,7 @@ async function resume(ctx, id, args, io) {
   }
   if (modeOf(ctx, id) === "unattended") {
     setKey(ctx, id, "autopilot", "on");
-    log(ctx, id, "resume", recorded ? text3 : `human: ${text3}`);
+    log(ctx, id, "resume", recorded2 ? text3 : `human: ${text3}`);
   } else {
     setKey(ctx, id, "autopilot", "on");
     setKey(ctx, id, "autopilot_repairs", "0");
@@ -56864,7 +58315,7 @@ async function handover(ctx, id, args, io) {
   dropKey(ctx, id, "autopilot_answered");
   log(ctx, id, "handover", `human: ${text3}`);
   notifyAutopilot(ctx, id, "handover", `taken over by a person: ${text3}`);
-  await captureStage(ctx, id, "handover");
+  await captureStage(ctx, id, "handover", (t) => io.err(t));
   io.out("autopilot: handed over; the task goes on without autopilot\n");
   return 0;
 }
@@ -56880,7 +58331,7 @@ async function end(ctx, id, args, io) {
       throw die(`task autopilot end: unknown argument: ${args[i]}`);
     }
   }
-  if (!oneLine4(reason)) throw die("task autopilot end: --reason must be a single line with no tab");
+  if (!oneLine5(reason)) throw die("task autopilot end: --reason must be a single line with no tab");
   await guard3(ctx, id, "task autopilot end");
   const run3 = stateGet(ctx, id, "autopilot");
   if (run3 === "stopped") throw die(`task autopilot end: ${id} is stopped; if a person takes the task on: jig task autopilot ${id} handover --by human --answer <text>`);
@@ -56892,7 +58343,7 @@ async function end(ctx, id, args, io) {
   setKey(ctx, id, "autopilot", "done");
   log(ctx, id, "end", reason);
   notifyAutopilot(ctx, id, "end", reason);
-  await captureStage(ctx, id, "end");
+  await captureStage(ctx, id, "end", (t) => io.err(t));
   io.out("autopilot: done\n");
   return 0;
 }
@@ -57293,17 +58744,17 @@ function hrParse(v0) {
   if (v === "*" || v === "x" || v === "X") return { ...r, wild: true };
   if (v === "" || /[^0-9.xX*]/.test(v)) return void 0;
   if (v.startsWith(".") || v.includes("..") || v.endsWith(".")) return void 0;
-  for (const part of v.split(".")) {
+  for (const part2 of v.split(".")) {
     if (r.wild) return void 0;
-    if (part === "*" || part === "x" || part === "X") {
+    if (part2 === "*" || part2 === "x" || part2 === "X") {
       r.wild = true;
       continue;
     }
-    if (part === "" || /[^0-9]/.test(part)) return void 0;
+    if (part2 === "" || /[^0-9]/.test(part2)) return void 0;
     r.n++;
-    if (r.n === 1) r.a = Number(part);
-    else if (r.n === 2) r.b = Number(part);
-    else if (r.n === 3) r.c = Number(part);
+    if (r.n === 1) r.a = Number(part2);
+    else if (r.n === 2) r.b = Number(part2);
+    else if (r.n === 3) r.c = Number(part2);
     else return void 0;
   }
   return r;
@@ -57406,13 +58857,13 @@ function hrSatisfies(host0, constraint, mode) {
   return 1;
 }
 __name(hrSatisfies, "hrSatisfies");
-function jsonString(file2, obj, key2) {
+function jsonString(file2, obj3, key2) {
   const raw = readText4(file2);
   if (raw === void 0) return "";
   const line = raw.replace(/[\r\n]/g, "");
-  const i = line.indexOf(`"${obj}"`);
+  const i = line.indexOf(`"${obj3}"`);
   if (i < 0) return "";
-  let s = line.slice(i + obj.length + 2);
+  let s = line.slice(i + obj3.length + 2);
   const open2 = /^[ \t]*:[ \t]*\{/.exec(s);
   if (open2 === null) return "";
   s = s.slice(open2[0].length);
@@ -58181,20 +59632,20 @@ async function checkFrameworkVersion(ctx, seen, r) {
 }
 __name(checkFrameworkVersion, "checkFrameworkVersion");
 async function checkUpgrade(ctx, seen, r) {
-  const pending2 = await upgradePending(ctx);
-  if (pending2.code === 4) {
+  const pending3 = await upgradePending(ctx);
+  if (pending3.code === 4) {
     r.warn("upgrade check", "not measured: the framework source is not a release", "run `jig upgrade --dry-run` to see where it stands");
     return;
   }
-  if (pending2.code === 5) {
+  if (pending3.code === 5) {
     r.warn("upgrade check", "not measured: the framework source carries no scripts/jig.mjs", "run `jig upgrade --dry-run` to see the ways out");
     return;
   }
-  if (pending2.code !== 0) {
+  if (pending3.code !== 0) {
     r.fail("upgrade check", "cannot determine pending state", "run `jig upgrade --dry-run` to see the error");
     return;
   }
-  const n = pending2.lines.filter((l) => l !== "").length;
+  const n = pending3.lines.filter((l) => l !== "").length;
   if (n === 0) {
     r.pass("upgrade check", "up to date");
     return;
@@ -58567,14 +60018,14 @@ async function ownCommits(ctx, stip, bsha, excl, held2) {
   if (listing === void 0) return [];
   const e = email3.toLowerCase();
   const n = name.toLowerCase();
-  let list3 = [];
+  let list5 = [];
   for (const line of textLines(listing)) {
     const f = line.split("	");
     if ((f[0] ?? "") === "") continue;
     if (!(e !== "" && (f[1] ?? "").toLowerCase() === e || n !== "" && (f[2] ?? "").toLowerCase() === n)) continue;
-    list3.push({ sha: f[0], date: f[3] ?? "", subject: f.slice(4).join(" ") });
+    list5.push({ sha: f[0], date: f[3] ?? "", subject: f.slice(4).join(" ") });
   }
-  if (list3.length === 0) return [];
+  if (list5.length === 0) return [];
   const ackf = await stagingAckFile(ctx);
   const acked = readText(ackf) ?? "";
   if (acked !== "") {
@@ -58585,21 +60036,21 @@ async function ownCommits(ctx, stip, bsha, excl, held2) {
       if (w[1] !== void 0) ack.add(w[1]);
     }
     const pid = /* @__PURE__ */ new Map();
-    for (const l of textLines(await patchIds2(ctx, list3.map((o) => o.sha)))) {
+    for (const l of textLines(await patchIds2(ctx, list5.map((o) => o.sha)))) {
       const w = l.split(/[ \t]+/).filter((x) => x !== "");
       if (w.length === 2) pid.set(w[1], w[0]);
     }
-    list3 = list3.filter((o) => {
+    list5 = list5.filter((o) => {
       const p2 = pid.get(o.sha);
       if (p2 !== void 0 && ack.has(p2)) return false;
       return !ack.has(o.sha);
     });
   }
-  if (list3.length === 0) return [];
+  if (list5.length === 0) return [];
   const kept = await held2();
-  list3 = list3.filter((o) => !kept.has(o.sha));
-  const gone = await settled(ctx, bsha, stip, list3.map((o) => o.sha));
-  return list3.filter((o) => !gone.has(o.sha));
+  list5 = list5.filter((o) => !kept.has(o.sha));
+  const gone = await settled(ctx, bsha, stip, list5.map((o) => o.sha));
+  return list5.filter((o) => !gone.has(o.sha));
 }
 __name(ownCommits, "ownCommits");
 
@@ -58694,9 +60145,9 @@ async function stagingDrift(ctx, staging, rows, cache, cap = 20) {
   if (bref === "") return void 0;
   const bsha = await revParse(ctx, bref);
   if (bsha === "") return void 0;
-  const stale = staleAfter(ctx);
-  const invalid = stale === void 0 ? cfg(ctx, ctx.keys, "git.staging_stale_after", "14d") : void 0;
-  const staleS = stale === void 0 ? -1 : durationSeconds(stale);
+  const stale2 = staleAfter(ctx);
+  const invalid = stale2 === void 0 ? cfg(ctx, ctx.keys, "git.staging_stale_after", "14d") : void 0;
+  const staleS = stale2 === void 0 ? -1 : durationSeconds(stale2);
   const { pre, suf } = templateParts(cfg(ctx, ctx.keys, "git.branch_template", "task/{id}"));
   const found = await driftRefs(ctx, rows, pre, suf, staging, dbase);
   const refs2 = { ...found, tasks: await epicBases(ctx, found.tasks, bsha) };
@@ -58982,7 +60433,7 @@ function latestReleaseAvailable(ctx) {
   return versionNewer(latest, g.declared) ? latest : "";
 }
 __name(latestReleaseAvailable, "latestReleaseAvailable");
-async function drift(ctx, pending2, out5) {
+async function drift(ctx, pending3, out5) {
   const present2 = [];
   const missing = [];
   for (const line of manifestEntries(ctx.root)) {
@@ -59004,7 +60455,7 @@ async function drift(ctx, pending2, out5) {
     if ((hashes[i] ?? "") !== mhash) modified.push(rel);
   });
   out5.push(
-    pending2 !== void 0 ? `drift: ${modified.length} modified, ${missing.length} missing, ${pending2} pending` : `drift: ${modified.length} modified, ${missing.length} missing`
+    pending3 !== void 0 ? `drift: ${modified.length} modified, ${missing.length} missing, ${pending3} pending` : `drift: ${modified.length} modified, ${missing.length} missing`
   );
   if (modified.length > 0) out5.push("modified:", ...modified.map((r) => `  ${r}`));
   if (missing.length > 0) out5.push("missing:", ...missing.map((r) => `  ${r}`));
@@ -59142,8 +60593,8 @@ __name(unreachedProfiles, "unreachedProfiles");
 function adapters(ctx, src) {
   if (src === "" || !isDir(paths.join(src, "adapters"))) return [];
   const words9 = cfgList(ctx, ctx.keys, "adapters");
-  const list3 = words9.length > 0 ? words9 : ["claude", "codex"];
-  return list3.filter((a) => /^[A-Za-z0-9_-]+$/.test(a) && adapterPresent(paths.join(src, "adapters"), a));
+  const list5 = words9.length > 0 ? words9 : ["claude", "codex"];
+  return list5.filter((a) => /^[A-Za-z0-9_-]+$/.test(a) && adapterPresent(paths.join(src, "adapters"), a));
 }
 __name(adapters, "adapters");
 function manifestSource2(ctx) {
@@ -59518,11 +60969,11 @@ function zoneName(d) {
   return a % 60 === 0 ? `${sign}${pad3(Math.trunc(a / 60))}` : `${sign}${pad3(Math.trunc(a / 60))}${pad3(a % 60)}`;
 }
 __name(zoneName, "zoneName");
-function localStamp(epoch, seconds2) {
+function localStamp(epoch, seconds3) {
   const d = new Date(epoch * 1e3);
   const day = `${pad3(d.getFullYear(), 4)}-${pad3(d.getMonth() + 1)}-${pad3(d.getDate())}`;
-  const time3 = `${pad3(d.getHours())}:${pad3(d.getMinutes())}${seconds2 ? `:${pad3(d.getSeconds())}` : ""}`;
-  return `${day} ${time3} ${zoneName(d)}`;
+  const time5 = `${pad3(d.getHours())}:${pad3(d.getMinutes())}${seconds3 ? `:${pad3(d.getSeconds())}` : ""}`;
+  return `${day} ${time5} ${zoneName(d)}`;
 }
 __name(localStamp, "localStamp");
 function utcEpoch(iso) {
@@ -59774,15 +61225,15 @@ function prWhyNot(ctx, id, f) {
   return "";
 }
 __name(prWhyNot, "prWhyNot");
-function prTodo(id, why, move3, approved = false) {
+function prTodo(id, why2, move3, approved = false) {
   const cmd = move3 === "land" ? `jig task land ${id} --by human` : `jig task merge-pr ${id} --by human`;
   const verb = move3 === "land" ? "Land" : "Merge";
   const word = move3 === "land" ? "lands" : "merges";
   const lead = approved ? " once it is approved" : "";
   const settled2 = approved ? "it is approved and that is settled" : "that is settled";
   const seen = approved ? "where the review stands" : "why it waits";
-  if (why === "") return `${verb} it${lead}: ${cmd}; see ${seen}: jig task pr-status ${id} --json`;
-  return `Not yet: ${why}. A person ${word} it once ${settled2}; see ${seen}: jig task pr-status ${id} --json`;
+  if (why2 === "") return `${verb} it${lead}: ${cmd}; see ${seen}: jig task pr-status ${id} --json`;
+  return `Not yet: ${why2}. A person ${word} it once ${settled2}; see ${seen}: jig task pr-status ${id} --json`;
 }
 __name(prTodo, "prTodo");
 async function prItems(ctx, prIds, hkNote, staging) {
@@ -59847,8 +61298,8 @@ async function prItems(ctx, prIds, hkNote, staging) {
       );
     } else if (openSet.has(id)) {
       const f = prFacts(ctx, cache, staging.prStaging, id, `open as of ${hkNote}`, url2, "merge");
-      const why = prWhyNot(ctx, id, f);
-      const still = why === "" ? f.move === "land" ? `jig task land ${id} --by human` : `jig task merge-pr ${id} --by human` : `not yet: ${why}; a person takes it once that is settled`;
+      const why2 = prWhyNot(ctx, id, f);
+      const still = why2 === "" ? f.move === "land" ? `jig task land ${id} --by human` : `jig task merge-pr ${id} --by human` : `not yet: ${why2}; a person takes it once that is settled`;
       out5.push(
         item(
           "pull-request-was-open",
@@ -59898,7 +61349,7 @@ function driftItems(staging) {
   }
   if (d.unowned !== void 0) {
     const cmd = d.unowned.command;
-    const list3 = d.unowned.commits.map((o) => `	${o.sha}${o.date}${o.subject}`).join("");
+    const list5 = d.unowned.commits.map((o) => `	${o.sha}${o.date}${o.subject}`).join("");
     out5.push(
       item(
         "staging-unowned",
@@ -59909,7 +61360,7 @@ function driftItems(staging) {
         `${d.unowned.count} commit(s) of yours on ${s} that the base does not have`,
         `Bring what the base still needs to it through a task; once you know the rest, run ${cmd} to stop being told (${cmd} --dry-run lists them). Jig takes nothing off ${s}.`,
         "",
-        `${d.unowned.count}${list3}`
+        `${d.unowned.count}${list5}`
       )
     );
   }
@@ -59947,8 +61398,8 @@ async function finishedCheckoutItem(ctx, lv) {
   const finished = lv.finished;
   const auto = (await leaveBlockers(ctx, lv, "auto"))[0];
   const command = (await leaveBlockers(ctx, lv, "command"))[0];
-  const why = finished === "merged" ? `its work is in ${lv.base}` : lv.task === void 0 ? finished : `task ${lv.task} is ${finished}`;
-  const detail = `${lv.branch} is finished (${why}); ` + (auto === void 0 ? "housekeeping switches this checkout to " + lv.base + " on its next run" : `not switched: ${auto.text}`);
+  const why2 = finished === "merged" ? `its work is in ${lv.base}` : lv.task === void 0 ? finished : `task ${lv.task} is ${finished}`;
+  const detail = `${lv.branch} is finished (${why2}); ` + (auto === void 0 ? "housekeeping switches this checkout to " + lv.base + " on its next run" : `not switched: ${auto.text}`);
   const base2 = item("checkout-on-finished-branch", "project", "", lv.task ?? "", "This checkout is still on a finished task's branch", detail, `jig checkout base --from ${lv.branch}`);
   return {
     ...base2,
@@ -60029,7 +61480,7 @@ async function attention(ctx, live3, counts, staging) {
     }
   }
   if (lv.finished !== void 0) items.push(await finishedCheckoutItem(ctx, lv));
-  const run3 = lastRun(ctx);
+  const run3 = lastRun2(ctx);
   const hkNote = run3 === void 0 ? "" : `housekeeping at ${whenLocal(run3.at)}`;
   const settled2 = new Set(hkIds(ctx, / remote=(merged|closed) /));
   const tasks2 = await taskItems(ctx, live3, settled2, staging);
@@ -60109,15 +61560,15 @@ function readCounts(ctx) {
   let at = "";
   let proposals = "";
   let sources = "";
-  let pending2 = "";
+  let pending3 = "";
   for (const line of text3.split("\n")) {
     const value = line.includes(": ") ? line.slice(line.indexOf(": ") + 2) : line;
     if (line.startsWith("at: ")) at = value;
     else if (line.startsWith("proposals: ")) proposals = value;
     else if (line.startsWith("sources_changed: ")) sources = value;
-    else if (line.startsWith("pending: ")) pending2 = value;
+    else if (line.startsWith("pending: ")) pending3 = value;
   }
-  return { proposals: number4(proposals), sources: number4(sources), pending: number4(pending2), at };
+  return { proposals: number4(proposals), sources: number4(sources), pending: number4(pending3), at };
 }
 __name(readCounts, "readCounts");
 function shown3(n) {
@@ -60355,8 +61806,8 @@ function planParse(lines7) {
   }, "endItem");
   const endWave = /* @__PURE__ */ __name(() => {
     if (wn === void 0) return;
-    for (const part of wtext.split(";")) {
-      let e = trim4(part);
+    for (const part2 of wtext.split(";")) {
+      let e = trim4(part2);
       e = trim4(e.replace(/\.$/, ""));
       if (e === "" || e.startsWith("<")) continue;
       went.push(e);
@@ -60498,8 +61949,8 @@ function planEnrich(ctx, rows, merged2) {
         if (checked2 === "1") state = "done";
       }
       if (mergedAs === "no") {
-        const why = merged2.get(tid);
-        if (why === "closed" || why === "housekeeping") mergedAs = why;
+        const why2 = merged2.get(tid);
+        if (why2 === "closed" || why2 === "housekeeping") mergedAs = why2;
       }
     }
     out5.push(["item", iphase, wave, tid, state, mergedAs, paused, autopilot, building, ititle].join("	"));
@@ -60661,8 +62112,8 @@ function planText(lines7, phase, title, source) {
       out5 += `  wave ${g(2)}  ${padBytes(g(3), bid)}  ${padBytes(label(g(4), "false", "-", "no"), bl)}  ${g(5)}
 `;
     } else if (g(1) === "problem") {
-      const why = g(3) === "unmatched" ? "names no roadmap item" : g(3) === "ambiguous" ? "names more than one roadmap item" : "names an item another wave entry names too";
-      out5 += `problem: wave ${g(2)} entry "${g(4)}" ${why}
+      const why2 = g(3) === "unmatched" ? "names no roadmap item" : g(3) === "ambiguous" ? "names more than one roadmap item" : "names an item another wave entry names too";
+      out5 += `problem: wave ${g(2)} entry "${g(4)}" ${why2}
 `;
     }
   }
@@ -60771,7 +62222,7 @@ function card(title, id, detail, todo, url2, badge) {
 `;
 }
 __name(card, "card");
-function needs(items, stale) {
+function needs(items, stale2) {
   let s = '<section id="needs">\n<h2>Needs you</h2>\n';
   if (items.length > 0) {
     s += '<div class="cards">\n';
@@ -60783,7 +62234,7 @@ function needs(items, stale) {
     s += "</div>\n";
   } else {
     s += '<p class="nothing">Nothing needs you right now.</p>\n';
-    if (stale) s += '<p class="muted">Pull request data is stale, so a pull request waiting for you may be missing here.</p>\n';
+    if (stale2) s += '<p class="muted">Pull request data is stale, so a pull request waiting for you may be missing here.</p>\n';
   }
   return `${s}</section>
 `;
@@ -60878,8 +62329,8 @@ function taskGroups(ctx, ids, phases) {
       if (kind !== pass) continue;
       const spec = paths.join(root, sid, "spec.md");
       const title = isFile(spec) ? u(specTitle(readByteString(spec) ?? "")) : "";
-      const sum2 = sums.get(sid);
-      groups.push({ key: sid, title: title !== "" ? title : sid, kind, done: sum2?.d, total: sum2?.t });
+      const sum3 = sums.get(sid);
+      groups.push({ key: sid, title: title !== "" ? title : sid, kind, done: sum3?.d, total: sum3?.t });
     }
   }
   return { groups, of };
@@ -60956,14 +62407,14 @@ ${taskTable(parked)}</details>
       if (id === "") continue;
       let goal = "";
       let at = "";
-      let why = "";
+      let why2 = "";
       if (validTaskId(id)) {
         const md = paths.join(ctx.root, ".ai", "workspace", "tasks", id, "task.md");
         goal = taskGoal(isFile(md) ? readText(md) : void 0);
         at = readStateValue(ctx, id, "archived_at") ?? "";
-        why = readStateValue(ctx, id, "archived_reason") ?? "";
+        why2 = readStateValue(ctx, id, "archived_reason") ?? "";
       }
-      s += `<tr><td><code>${h(id)}</code></td><td>${h(goal)}</td><td>${h(at)}</td><td>${h(why)}</td></tr>
+      s += `<tr><td><code>${h(id)}</code></td><td>${h(goal)}</td><td>${h(at)}</td><td>${h(why2)}</td></tr>
 `;
     }
     s += "</table></div>\n</details>\n";
@@ -61126,14 +62577,14 @@ function summary(ctx, f, counts) {
 `;
 }
 __name(summary, "summary");
-function freshness(run3, stale) {
+function freshness(run3, stale2) {
   if (run3 === void 0) return '<p class="muted">Housekeeping has not run yet: a pull request shows here only when jig opened it, until <code>jig housekeeping</code> runs.</p>\n';
-  const when = h(whenLocal(run3.at));
-  if (run3.forge === "none") return `<p class="muted">Housekeeping last ran at ${when}, with no GitHub or GitLab to ask: open pull requests are shown only for tasks jig opened them for.</p>
+  const when2 = h(whenLocal(run3.at));
+  if (run3.forge === "none") return `<p class="muted">Housekeeping last ran at ${when2}, with no GitHub or GitLab to ask: open pull requests are shown only for tasks jig opened them for.</p>
 `;
-  if (stale) return `<p class="muted">Pull request data from housekeeping at ${when} <span class="badge warn">stale</span> \u2014 run <code>jig housekeeping</code> to update it.</p>
+  if (stale2) return `<p class="muted">Pull request data from housekeeping at ${when2} <span class="badge warn">stale</span> \u2014 run <code>jig housekeeping</code> to update it.</p>
 `;
-  return `<p class="muted">Pull request data from housekeeping at ${when}.</p>
+  return `<p class="muted">Pull request data from housekeeping at ${when2}.</p>
 `;
 }
 __name(freshness, "freshness");
@@ -61152,12 +62603,12 @@ async function pageHtml(ctx, f, items, report2) {
 `;
   s += `<p class="muted">This page refreshes itself every ${REFRESH} seconds while it is open, and jig redraws it whenever a task changes.</p>
 `;
-  const run3 = lastRun(ctx);
-  const stale = run3 !== void 0 && hkStale(ctx, run3.at, run3.forge);
-  s += freshness(run3, stale);
+  const run3 = lastRun2(ctx);
+  const stale2 = run3 !== void 0 && hkStale(ctx, run3.at, run3.forge);
+  s += freshness(run3, stale2);
   if (f.counts.at !== "") s += `<p class="muted">Knowledge and upgrade counts from the last full <code>jig status</code> at ${h(whenLocal(f.counts.at))}.</p>
 `;
-  s += needs(items, stale);
+  s += needs(items, stale2);
   s += await phaseRun(ctx, f);
   s += tasksSection(ctx, f, phases);
   s += await specsSection(ctx, phases);
@@ -61261,7 +62712,7 @@ function gather2(lines7, out5) {
     g.needs[g.needs.length - 1]?.details.push([label2, text3]);
   }, "detail");
   let prevNeed = false;
-  let list3 = "";
+  let list5 = "";
   let tline = "";
   let waitb = false;
   let keptb = false;
@@ -61280,8 +62731,8 @@ function gather2(lines7, out5) {
         else detail(`${beforeFirst(t, "): ")})`, afterFirst(t, "): "));
         continue;
       }
-      if (list3 !== "") {
-        detail(list3, l.slice(2));
+      if (list5 !== "") {
+        detail(list5, l.slice(2));
         continue;
       }
       if (tline === "need") {
@@ -61294,7 +62745,7 @@ function gather2(lines7, out5) {
         continue;
       }
     }
-    list3 = "";
+    list5 = "";
     tline = "";
     waitb = false;
     keptb = false;
@@ -61346,7 +62797,7 @@ function gather2(lines7, out5) {
     else if (l === "drift: 0 modified, 0 missing, 0 pending") g.install.push(["drift", out5.join("0 modified", "0 missing", "0 pending")]);
     else if (l === "drift: 0 modified, 0 missing") g.install.push(["drift", out5.join("0 modified", "0 missing", "pending unknown")]);
     else if (l.startsWith("drift: ")) need2("warn", l);
-    else if (l === "modified:" || l === "missing:") list3 = l.slice(0, -1);
+    else if (l === "modified:" || l === "missing:") list5 = l.slice(0, -1);
     else if (l === "proposals: none") g.know.push(["proposals", "none", ""]);
     else if (l.startsWith("proposals: ") || l.startsWith("sources changed: ")) need2("warn", l);
     else if (l.startsWith("profiles unreached: ")) need2("warn", l);
@@ -61439,15 +62890,15 @@ function settings(g, out5) {
     const k = keys[i];
     const p2 = beforeFirst(k, ".");
     if (done.has(p2)) continue;
-    const sub = [];
+    const sub2 = [];
     for (let j = 0; j < keys.length; j++) {
       const kj = keys[j];
-      if (beforeFirst(kj, ".") === p2 && kj !== p2) sub.push(`${afterFirst(kj, ".")} ${vals[j]}`);
+      if (beforeFirst(kj, ".") === p2 && kj !== p2) sub2.push(`${afterFirst(kj, ".")} ${vals[j]}`);
     }
-    if (sub.length >= 2) {
+    if (sub2.length >= 2) {
       done.add(p2);
       labels.push(p2);
-      texts.push(sub);
+      texts.push(sub2);
     } else {
       labels.push(k);
       texts.push(vals[i] === "" ? [] : [vals[i]]);
@@ -61603,19 +63054,19 @@ function activityFold(others, more) {
 __name(activityFold, "activityFold");
 function fitIds(out5, room, list0) {
   const more = out5.more;
-  let list3 = list0;
+  let list5 = list0;
   let cut2 = false;
-  if (list3.endsWith(`, ${more}`)) {
-    list3 = list3.slice(0, list3.length - `, ${more}`.length);
+  if (list5.endsWith(`, ${more}`)) {
+    list5 = list5.slice(0, list5.length - `, ${more}`.length);
     cut2 = true;
   }
   let fit = "";
-  while (list3 !== "") {
-    const id = beforeFirst(list3, ", ");
-    list3 = id === list3 ? "" : afterFirst(list3, ", ");
+  while (list5 !== "") {
+    const id = beforeFirst(list5, ", ");
+    list5 = id === list5 ? "" : afterFirst(list5, ", ");
     const t = fit !== "" ? `${fit}, ${id}` : id;
     let need2 = out5.len(t);
-    if (list3 !== "" || cut2) need2 += 2 + out5.len(more);
+    if (list5 !== "" || cut2) need2 += 2 + out5.len(more);
     if (need2 > room) return fit !== "" ? `${fit}, ${more}` : more;
     fit = t;
   }
@@ -61836,14 +63287,14 @@ var KNOWN2 = [
 ];
 var KNOWLEDGE_JSON_WRITES = ["accept", "reject", "reviewed", "decide"];
 function isKnowledgeJson(args) {
-  const sub = args[0] ?? "";
-  return (sub === "proposed" || sub === "sources" || sub === "read") && args.slice(1).includes("--json");
+  const sub2 = args[0] ?? "";
+  return (sub2 === "proposed" || sub2 === "sources" || sub2 === "read") && args.slice(1).includes("--json");
 }
 __name(isKnowledgeJson, "isKnowledgeJson");
 function checkKnowledgeWords(args) {
-  const sub = args[0] ?? "";
-  if (!KNOWN2.includes(sub)) throw die(KM_USAGE);
-  if (sub === "read") throw die("usage: jig knowledge read <id> --json");
+  const sub2 = args[0] ?? "";
+  if (!KNOWN2.includes(sub2)) throw die(KM_USAGE);
+  if (sub2 === "read") throw die("usage: jig knowledge read <id> --json");
 }
 __name(checkKnowledgeWords, "checkKnowledgeWords");
 function parsePaths(args) {
@@ -61875,9 +63326,9 @@ function fullTouch(rc) {
 __name(fullTouch, "fullTouch");
 async function runKnowledge(ctx, args, stdin, out5) {
   checkKnowledgeWords(args);
-  const sub = args[0];
+  const sub2 = args[0];
   const rest = args.slice(1);
-  switch (sub) {
+  switch (sub2) {
     case "check":
       return knowledgeCheck(ctx, rest, out5);
     // A write that changes what the status page counts recounts and redraws it (`jig_status_page_touch --full`).
@@ -61921,9 +63372,9 @@ async function runKnowledge(ctx, args, stdin, out5) {
 }
 __name(runKnowledge, "runKnowledge");
 async function runKnowledgeJson(ctx, args, out5) {
-  const sub = args[0];
+  const sub2 = args[0];
   const rest = args.slice(1).filter((a) => a !== "--json");
-  switch (sub) {
+  switch (sub2) {
     case "proposed":
       if (rest.length > 0) throw new JigError("usage", "usage: jig knowledge proposed [--json]");
       out5.out(`${await proposedJson(ctx)}
@@ -62205,9 +63656,9 @@ __name(rememberSlow, "rememberSlow");
 init_paths();
 var PLACEMENT_TTL_SECONDS = 600;
 var PLACEMENT_ASK_SECONDS = 5;
-function boundedIo(io, seconds2) {
+function boundedIo(io, seconds3) {
   let cut2 = false;
-  const timeoutMs = seconds2 * 1e3;
+  const timeoutMs = seconds3 * 1e3;
   return {
     io: {
       exec: /* @__PURE__ */ __name(async (cmd, args, opts = {}) => {
@@ -62357,8 +63808,8 @@ function narrowedArgs(ctx, profile, role, selection) {
   return value.split(/[ \t]+/).filter((w) => w !== "").map((w) => w === "{selection}" ? selection : w);
 }
 __name(narrowedArgs, "narrowedArgs");
-function binIn(dir, sub, name) {
-  for (const s of ["", ".cmd", ".bat", ".exe"]) if (isFile4(`${dir}/${sub}/${name}${s}`)) return `${dir}/${sub}/${name}${s}`;
+function binIn(dir, sub2, name) {
+  for (const s of ["", ".cmd", ".bat", ".exe"]) if (isFile4(`${dir}/${sub2}/${name}${s}`)) return `${dir}/${sub2}/${name}${s}`;
   return void 0;
 }
 __name(binIn, "binIn");
@@ -62569,7 +64020,7 @@ function judge(check4, result, file2, rules) {
   return output2.trim() === "" ? { kind: "pass" } : { kind: "fail", output: output2 };
 }
 __name(judge, "judge");
-async function findingsOf(ctx, project3, payload, rules, seconds2, resolve2) {
+async function findingsOf(ctx, project3, payload, rules, seconds3, resolve2) {
   try {
     const now = ctx.clock.epoch();
     const where3 = await placementOf(ctx, now, resolve2);
@@ -62589,7 +64040,7 @@ async function findingsOf(ctx, project3, payload, rules, seconds2, resolve2) {
       const key2 = [check4.exe, check4.dir, ...check4.args].join("\0");
       let run3 = runs.get(key2);
       if (run3 === void 0) {
-        run3 = runBoundedTool(check4.exe, check4.args, { cwd: check4.dir, env: { NO_COLOR: "1", FORCE_COLOR: "0", ...toolPath === void 0 ? {} : { PATH: toolPath } }, tmpDir: runtimeDir(ctx), seconds: seconds2 }).then((r) => ({ code: r.code, output: r.output.toString("utf8") }));
+        run3 = runBoundedTool(check4.exe, check4.args, { cwd: check4.dir, env: { NO_COLOR: "1", FORCE_COLOR: "0", ...toolPath === void 0 ? {} : { PATH: toolPath } }, tmpDir: runtimeDir(ctx), seconds: seconds3 }).then((r) => ({ code: r.code, output: r.output.toString("utf8") }));
         runs.set(key2, run3);
       }
       return run3;
@@ -62630,11 +64081,11 @@ async function knowledgeOf(ctx, project3, payload, rules) {
   }
 }
 __name(knowledgeOf, "knowledgeOf");
-async function checkOnEdit(project3, payload, rules = paths, seconds2 = CHECK_SECONDS, resolve2) {
+async function checkOnEdit(project3, payload, rules = paths, seconds3 = CHECK_SECONDS, resolve2) {
   try {
     const ctx = await hookProject(project3, payload);
     if (ctx === void 0) return SILENT;
-    const [findings, handout] = await Promise.all([findingsOf(ctx, project3, payload, rules, seconds2, resolve2), knowledgeOf(ctx, project3, payload, rules)]);
+    const [findings, handout] = await Promise.all([findingsOf(ctx, project3, payload, rules, seconds3, resolve2), knowledgeOf(ctx, project3, payload, rules)]);
     const text3 = handout !== void 0 && handout.record() ? handout.text : "";
     if (findings !== "") return { code: 2, message: `${findings}${text3}` };
     if (text3 !== "") return { code: 0, message: "", stdout: contextJson(text3) };
@@ -62908,7 +64359,7 @@ function gateQuestionsWarn(id, root, err) {
   }
 }
 __name(gateQuestionsWarn, "gateQuestionsWarn");
-async function read3(ctx, asJson, id, kind, err) {
+async function read4(ctx, asJson, id, kind, err) {
   if (!validTaskId(id)) throw new JigError("usage", `task artifact: invalid task id: ${id}`);
   if (!writableKind(kind)) throw new JigError("usage", unknownKind(kind));
   const root = await workspaceRoot(ctx, id, "task artifact", err);
@@ -62926,7 +64377,7 @@ async function read3(ctx, asJson, id, kind, err) {
   return `{"task":${jsonQuote(id)},"kind":"${kind}","updated_at":${jsonStrOrNull(s.at ?? "")},"bytes":${jsonIntOrNull(s.bytes === void 0 ? "" : String(s.bytes))},"content":${jsonQuote(content)}}
 `;
 }
-__name(read3, "read");
+__name(read4, "read");
 async function taskArtifactJson(project3, args, err) {
   const rest = args.filter((a) => a !== "--json");
   const ctx = await project3();
@@ -62934,7 +64385,7 @@ async function taskArtifactJson(project3, args, err) {
   const r = rest.slice(1);
   if (r.length !== 2) throw usage("usage");
   if (`${r[0]}${r[1]}`.startsWith("-")) throw usage("usage");
-  return await read3(ctx, true, r[0], r[1], err);
+  return await read4(ctx, true, r[0], r[1], err);
 }
 __name(taskArtifactJson, "taskArtifactJson");
 async function taskArtifact(r, args) {
@@ -62945,7 +64396,7 @@ async function taskArtifact(r, args) {
   if (mode === "read") {
     if (rest.length !== 2) throw usage("failed");
     if (`${rest[0]}${rest[1]}`.startsWith("-")) throw usage("failed");
-    r.out(await read3(ctx, false, rest[0], rest[1], r.err));
+    r.out(await read4(ctx, false, rest[0], rest[1], r.err));
     return;
   }
   if (mode !== "write" && mode !== "append") throw usage("failed");
@@ -62997,9 +64448,476 @@ async function taskArtifact(r, args) {
 }
 __name(taskArtifact, "taskArtifact");
 
+// src/core/metrics/ci-runs.ts
+init_paths();
+var CI_RUNS_FILE = "ci-runs";
+var PAGE = 100;
+var RUNS_CAP = 30;
+var JOB_PAGES = 10;
+var FULL_PAGE = `the pull request has more CI runs than one page Jig reads (${PAGE})`;
+var TOO_MANY_RUNS = `the pull request has more CI runs than Jig reads (${RUNS_CAP})`;
+var TOO_MANY_JOBS = `the pull request has more CI jobs than Jig reads (${PAGE * JOB_PAGES} a run)`;
+var NO_CI_RUNS = "no CI run of the pull_request or push event is on the pull request's branch";
+var TOO_MANY_COMMITS = `the pull request has more commits than one page Jig reads (${PAGE})`;
+var NOT_JSON = "the forge's answer was not JSON Jig can read";
+var obj = /* @__PURE__ */ __name((v) => typeof v === "object" && v !== null && !Array.isArray(v) ? v : {}, "obj");
+var str3 = /* @__PURE__ */ __name((v) => typeof v === "string" ? v : "", "str");
+var list3 = /* @__PURE__ */ __name((v) => Array.isArray(v) ? v.map(obj) : [], "list");
+var time3 = /* @__PURE__ */ __name((s) => s === null || s === "" ? Number.NaN : Date.parse(s), "time");
+function parse5(text3) {
+  try {
+    return JSON.parse(text3);
+  } catch {
+    return void 0;
+  }
+}
+__name(parse5, "parse");
+function ndjson(text3) {
+  const out5 = [];
+  for (const line of text3.split("\n")) {
+    if (line.trim() === "") continue;
+    const v = parse5(line);
+    if (v === void 0) return void 0;
+    out5.push(obj(v));
+  }
+  return out5;
+}
+__name(ndjson, "ndjson");
+function githubPullRequest(prText) {
+  const v = parse5(prText);
+  if (v === void 0) return { why: NOT_JSON };
+  const pr = obj(v);
+  const opened = str3(pr["created_at"]);
+  const ref = str3(obj(pr["head"])["ref"]);
+  if (Number.isNaN(time3(opened)) || ref === "") return { why: "the forge gave no usable time or branch for the pull request" };
+  const repo = str3(obj(obj(pr["head"])["repo"])["full_name"]);
+  const closed = str3(pr["closed_at"]);
+  return { pr: { forge: "github", opened, merged: str3(pr["merged_at"]) || null }, ref, repo: repo === "" ? null : repo, closed: Number.isNaN(time3(closed)) ? null : closed };
+}
+__name(githubPullRequest, "githubPullRequest");
+function listedRuns(runsText, number5, repo, opened, closed) {
+  const v = parse5(runsText);
+  const runs = obj(v)["workflow_runs"];
+  if (v === void 0 || !Array.isArray(runs)) return { why: NOT_JSON };
+  const total = obj(v)["total_count"];
+  if (runs.length >= PAGE || typeof total === "number" && total > runs.length) return { why: FULL_PAGE };
+  return list3(runs).filter((r) => {
+    const named = list3(r["pull_requests"]);
+    if (named.length > 0 && !named.some((p2) => String(p2["number"]) === number5)) return false;
+    const where3 = str3(obj(r["head_repository"])["full_name"]);
+    if (repo !== null && where3 !== "" && where3 !== repo) return false;
+    const created = time3(str3(r["created_at"]));
+    if (Number.isNaN(created)) return true;
+    if (opened !== null && created < time3(opened)) return false;
+    return closed === null || created <= time3(closed);
+  }).map((r) => ({
+    id: String(r["id"]),
+    attempts: Math.max(1, Number(r["run_attempt"]) || 1),
+    workflow: String(r["workflow_id"] ?? ""),
+    sha: str3(r["head_sha"]),
+    created: str3(r["created_at"])
+  }));
+}
+__name(listedRuns, "listedRuns");
+function githubRuns(runsText, number5, repo, window) {
+  const mine = listedRuns(runsText, number5, repo, window?.opened ?? null, window?.closed ?? null);
+  return !("why" in mine) && mine.length > RUNS_CAP ? { why: TOO_MANY_RUNS } : mine;
+}
+__name(githubRuns, "githubRuns");
+function githubPushRuns(runsText, number5, repo, closed) {
+  return listedRuns(runsText, number5, repo, null, closed);
+}
+__name(githubPushRuns, "githubPushRuns");
+function ownPushRuns(pullRequestRuns, pushRuns) {
+  const key2 = /* @__PURE__ */ __name((r) => `${r.workflow} ${r.sha}`, "key");
+  const seen = new Set(pullRequestRuns.filter((r) => r.workflow !== "" && r.sha !== "").map(key2));
+  return pushRuns.filter((r) => !seen.has(key2(r)));
+}
+__name(ownPushRuns, "ownPushRuns");
+var sinceOpening = /* @__PURE__ */ __name((r, opened) => time3(r.created) >= time3(opened), "sinceOpening");
+function beforeOpening(pullRequestRuns, pushRuns, opened) {
+  return ownPushRuns(pullRequestRuns, pushRuns).some((r) => !sinceOpening(r, opened));
+}
+__name(beforeOpening, "beforeOpening");
+function pullCommits(text3) {
+  const v = parse5(text3);
+  if (!Array.isArray(v)) return { why: NOT_JSON };
+  if (v.length >= PAGE) return { why: TOO_MANY_COMMITS };
+  return new Set(list3(v).map((c) => str3(c["sha"])).filter((sha4) => sha4 !== ""));
+}
+__name(pullCommits, "pullCommits");
+function chooseRuns(pullRequestRuns, pushRuns, opened, commits = /* @__PURE__ */ new Set()) {
+  if ("why" in pullRequestRuns) return pullRequestRuns;
+  if ("why" in pushRuns) return pushRuns;
+  const pushed = ownPushRuns(pullRequestRuns, pushRuns).filter((r) => sinceOpening(r, opened) || commits.has(r.sha));
+  const runs = [...pullRequestRuns, ...pushed];
+  if (runs.length > RUNS_CAP) return { why: TOO_MANY_RUNS };
+  return runs.length > 0 ? runs : { why: NO_CI_RUNS };
+}
+__name(chooseRuns, "chooseRuns");
+function jobsPage(text3) {
+  const v = parse5(text3);
+  const jobs = obj(v)["jobs"];
+  if (v === void 0 || !Array.isArray(jobs)) return void 0;
+  const total = obj(v)["total_count"];
+  return { count: jobs.length, total: typeof total === "number" ? total : null };
+}
+__name(jobsPage, "jobsPage");
+var RED_CONCLUSIONS = /* @__PURE__ */ new Set(["failure", "timed_out", "startup_failure"]);
+function githubJobs(pages) {
+  const jobs = [];
+  let total = null;
+  let listed = 0;
+  for (const text3 of pages) {
+    const page = jobsPage(text3);
+    if (page === void 0) return { why: NOT_JSON };
+    total ??= page.total;
+    for (const j of list3(obj(parse5(text3))["jobs"])) {
+      listed += 1;
+      const conclusion = str3(j["conclusion"]);
+      const started2 = str3(j["started_at"]) || null;
+      const attempt2 = Math.max(1, Number(j["run_attempt"]) || 1);
+      if (attempt2 > 1 && time3(started2) < time3(str3(j["created_at"]))) continue;
+      jobs.push({
+        name: str3(j["name"]),
+        attempt: attempt2,
+        created: str3(j["created_at"]) || null,
+        started: started2,
+        completed: str3(j["completed_at"]) || null,
+        red: RED_CONCLUSIONS.has(conclusion),
+        skipped: conclusion === "skipped" || started2 === null
+      });
+    }
+  }
+  if (total !== null && listed < total || total === null && listed > 0 && listed % PAGE === 0) return { why: TOO_MANY_JOBS };
+  return jobs;
+}
+__name(githubJobs, "githubJobs");
+function githubCiFacts(runs, jobPages) {
+  const attempts = [];
+  let reruns = 0;
+  for (const [i, run3] of runs.entries()) {
+    const jobs = githubJobs(jobPages[i] ?? []);
+    if ("why" in jobs) return jobs;
+    reruns += run3.attempts - 1;
+    const byAttempt = /* @__PURE__ */ new Map();
+    for (const j of jobs) byAttempt.set(j.attempt, [...byAttempt.get(j.attempt) ?? [], j]);
+    for (const k of [...byAttempt.keys()].sort((a, b) => a - b)) attempts.push({ jobs: byAttempt.get(k) });
+  }
+  return { forge: "github", runs: runs.length, reruns, attempts };
+}
+__name(githubCiFacts, "githubCiFacts");
+function gitlabPullRequest(mrText) {
+  const v = parse5(mrText);
+  if (v === void 0) return { why: NOT_JSON };
+  const mr = obj(v);
+  const opened = str3(mr["created_at"]);
+  if (Number.isNaN(time3(opened))) return { why: "the forge gave no usable time for the merge request" };
+  return { forge: "gitlab", opened, merged: str3(mr["merged_at"]) || null };
+}
+__name(gitlabPullRequest, "gitlabPullRequest");
+function gitlabPipelines(text3) {
+  const rows = ndjson(text3);
+  if (rows === void 0) return { why: NOT_JSON };
+  if (rows.length > RUNS_CAP) return { why: TOO_MANY_RUNS };
+  return rows.map((r) => ({ id: String(r["id"]), sha: str3(r["sha"]), at: time3(str3(r["created_at"])) })).sort((a, b) => Number.isNaN(a.at) || Number.isNaN(b.at) ? 0 : a.at - b.at).map(({ id, sha: sha4 }) => ({ id, sha: sha4 }));
+}
+__name(gitlabPipelines, "gitlabPipelines");
+function queuedAt(job) {
+  const started2 = time3(str3(job["started_at"]));
+  const queued = job["queued_duration"];
+  if (!Number.isNaN(started2) && typeof queued === "number" && Number.isFinite(queued) && queued >= 0) return new Date(Math.round((started2 - queued * 1e3) / 1e3) * 1e3).toISOString();
+  return str3(job["created_at"]) || null;
+}
+__name(queuedAt, "queuedAt");
+var IDLE_MS = 3e4;
+function pipelineAttempts(jobs) {
+  const spanOf = /* @__PURE__ */ __name((j) => {
+    const from = time3(j.created ?? j.started);
+    const to = time3(j.completed);
+    return !Number.isNaN(from) && to >= from ? [from, to] : void 0;
+  }, "spanOf");
+  const stretches = [];
+  for (const s of unite(jobs.map(spanOf).filter((x) => x !== void 0))) {
+    const last = stretches[stretches.length - 1];
+    if (last !== void 0 && s[0] - last[1] < IDLE_MS) last[1] = Math.max(last[1], s[1]);
+    else stretches.push([s[0], s[1]]);
+  }
+  if (stretches.length === 0) return [{ jobs }];
+  const attempts = stretches.map(() => ({ jobs: [] }));
+  for (const j of jobs) {
+    const at = spanOf(j)?.[0] ?? time3(j.created);
+    const i = stretches.findIndex(([from, to]) => at >= from && at <= to);
+    attempts[Math.max(0, i)].jobs.push(j);
+  }
+  return attempts;
+}
+__name(pipelineAttempts, "pipelineAttempts");
+function gitlabCiFacts(pipelines, jobsTexts) {
+  const attempts = [];
+  const seen = /* @__PURE__ */ new Set();
+  let reruns = 0;
+  for (const [i, p2] of pipelines.entries()) {
+    const rows = ndjson(jobsTexts[i] ?? "");
+    if (rows === void 0) return { why: NOT_JSON };
+    if (p2.sha !== "" && seen.has(p2.sha)) reruns += 1;
+    seen.add(p2.sha);
+    const names4 = /* @__PURE__ */ new Map();
+    const jobs = rows.map((j) => {
+      const name = str3(j["name"]);
+      names4.set(name, (names4.get(name) ?? 0) + 1);
+      const status = str3(j["status"]);
+      const started2 = str3(j["started_at"]) || null;
+      return {
+        name,
+        attempt: 1,
+        created: queuedAt(j),
+        started: started2,
+        completed: str3(j["finished_at"]) || null,
+        red: status === "failed" && j["allow_failure"] !== true,
+        skipped: status === "skipped" || started2 === null
+      };
+    });
+    for (const n of names4.values()) reruns += n - 1;
+    attempts.push(...pipelineAttempts(jobs));
+  }
+  return { forge: "gitlab", runs: pipelines.length, reruns, attempts };
+}
+__name(gitlabCiFacts, "gitlabCiFacts");
+function windowOf(a) {
+  const from = Math.min(...a.jobs.map((j) => time3(j.created ?? j.started)).filter((n) => !Number.isNaN(n)));
+  const to = Math.max(...a.jobs.map((j) => time3(j.completed)).filter((n) => !Number.isNaN(n)));
+  return Number.isFinite(from) && Number.isFinite(to) && to >= from ? [from, to] : void 0;
+}
+__name(windowOf, "windowOf");
+function unite(ws) {
+  const out5 = [];
+  for (const w of [...ws].sort((a, b) => a[0] - b[0] || a[1] - b[1])) {
+    const last = out5[out5.length - 1];
+    if (last !== void 0 && w[0] <= last[1]) last[1] = Math.max(last[1], w[1]);
+    else out5.push([w[0], w[1]]);
+  }
+  return out5;
+}
+__name(unite, "unite");
+var seconds2 = /* @__PURE__ */ __name((ms) => Math.round(ms / 1e3), "seconds");
+function ciOf(facts2) {
+  let runMs = 0;
+  let waitMs = 0;
+  let redRuns = 0;
+  const redNames = /* @__PURE__ */ new Map();
+  const spans = [];
+  for (const a of facts2.attempts) {
+    if (a.jobs.some((j) => j.red)) redRuns += 1;
+    for (const j of a.jobs) {
+      if (j.red) redNames.set(j.name, (redNames.get(j.name) ?? 0) + 1);
+      const wait = time3(j.started) - time3(j.created);
+      if (!j.skipped && !Number.isNaN(wait)) waitMs += Math.max(0, wait);
+    }
+    const starts = a.jobs.map((j) => time3(j.started)).filter((n) => !Number.isNaN(n));
+    const ends = a.jobs.map((j) => time3(j.completed)).filter((n) => !Number.isNaN(n));
+    if (starts.length > 0 && ends.length > 0) runMs += Math.max(0, Math.max(...ends) - Math.min(...starts));
+    const w = windowOf(a);
+    if (w !== void 0) spans.push(w);
+  }
+  const united = unite(spans);
+  const names4 = [...redNames.entries()].sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0).map(([name, failures]) => ({ name, failures }));
+  const iso = /* @__PURE__ */ __name((n) => new Date(n).toISOString().replace(/\.000Z$/, "Z"), "iso");
+  return {
+    value: {
+      forge: facts2.forge,
+      runs: facts2.runs,
+      reruns: facts2.reruns,
+      red_runs: redRuns,
+      red_jobs: names4.reduce((n, x) => n + x.failures, 0),
+      red_job_names: names4,
+      run_seconds: seconds2(runMs),
+      runner_wait_seconds: seconds2(waitMs),
+      wall_seconds: seconds2(united.reduce((n, w) => n + (w[1] - w[0]), 0))
+    },
+    windows: united.map(([a, b]) => [iso(a), iso(b)])
+  };
+}
+__name(ciOf, "ciOf");
+function keepCiRuns(dir, what) {
+  try {
+    makeDirs2(dir);
+    writeViaTemp2(paths.join(dir, CI_RUNS_FILE), `${JSON.stringify(what)}
+`);
+  } catch {
+  }
+}
+__name(keepCiRuns, "keepCiRuns");
+var part = /* @__PURE__ */ __name((v) => typeof obj(v)["unavailable"] === "string" || typeof obj(v)["forge"] === "string", "part");
+function readCiRuns(dir) {
+  try {
+    const text3 = readText(paths.join(dir, CI_RUNS_FILE));
+    if (text3 === void 0) return void 0;
+    const v = parse5(text3);
+    if (typeof v !== "object" || v === null || Array.isArray(v)) return void 0;
+    const o = v;
+    if (typeof o["unavailable"] === "string") return { unavailable: o["unavailable"] };
+    const windows = Array.isArray(o["windows"]) ? o["windows"].filter((w) => Array.isArray(w) && w.length === 2 && typeof w[0] === "string" && typeof w[1] === "string") : [];
+    if (!part(o["pull_request"]) || !part(o["ci"])) return void 0;
+    return { pull_request: o["pull_request"], ci: o["ci"], windows };
+  } catch {
+    return void 0;
+  }
+}
+__name(readCiRuns, "readCiRuns");
+
+// src/core/metrics/external-review.ts
+init_paths();
+var EXTERNAL_REVIEW_FILE = "external-review";
+var PAGE2 = 100;
+var FULL_PAGE2 = `the pull request has more reviews, review comments or events than one page Jig reads (${PAGE2})`;
+var NOT_JSON2 = "the forge's answer was not JSON Jig can read";
+var NO_REVIEW = "nobody but the author reviewed the pull request";
+var obj2 = /* @__PURE__ */ __name((v) => typeof v === "object" && v !== null && !Array.isArray(v) ? v : {}, "obj");
+var str4 = /* @__PURE__ */ __name((v) => typeof v === "string" ? v : "", "str");
+var list4 = /* @__PURE__ */ __name((v) => Array.isArray(v) ? v.map(obj2) : [], "list");
+var time4 = /* @__PURE__ */ __name((s) => Date.parse(s), "time");
+function parse6(text3) {
+  try {
+    return JSON.parse(text3);
+  } catch {
+    return void 0;
+  }
+}
+__name(parse6, "parse");
+function githubFacts(prText, reviewsText, commentsText, eventsText) {
+  const pr = parse6(prText);
+  const reviews = parse6(reviewsText);
+  const comments = parse6(commentsText);
+  const events = parse6(eventsText);
+  if (pr === void 0 || !Array.isArray(reviews) || !Array.isArray(comments) || !Array.isArray(events)) return { why: NOT_JSON2 };
+  if (reviews.length >= PAGE2 || comments.length >= PAGE2 || events.length >= PAGE2) return { why: FULL_PAGE2 };
+  const author = str4(obj2(obj2(pr)["user"])["login"]);
+  const created = str4(obj2(pr)["created_at"]);
+  const given = list4(comments).filter((c) => str4(obj2(c["user"])["login"]) !== author);
+  const out5 = [];
+  for (const r of list4(reviews)) {
+    const at = str4(r["submitted_at"]);
+    const login = str4(obj2(r["user"])["login"]);
+    const state = { APPROVED: "approved", CHANGES_REQUESTED: "changes_requested", COMMENTED: "commented", DISMISSED: "dismissed" }[str4(r["state"])];
+    if (at === "" || state === void 0 || login === "" || login === author) continue;
+    out5.push({
+      at,
+      author: login,
+      bot: str4(obj2(r["user"])["type"]) === "Bot",
+      state,
+      comments: given.filter((c) => c["pull_request_review_id"] === r["id"]).length,
+      head: str4(r["commit_id"]) || null
+    });
+  }
+  return { forge: "github", author, opened: openedAt(created, list4(events).filter((e) => str4(e["event"]) === "ready_for_review").map((e) => str4(e["created_at"])), out5), reviews: out5 };
+}
+__name(githubFacts, "githubFacts");
+function openedAt(created, ready, reviews) {
+  const first = Math.min(...reviews.map((r) => time4(r.at)));
+  const before2 = ready.filter((r) => !Number.isNaN(time4(r)) && (reviews.length === 0 || time4(r) <= first)).sort((a, b) => time4(a) - time4(b));
+  return before2[before2.length - 1] ?? created;
+}
+__name(openedAt, "openedAt");
+function gitlabFacts(mrText, notesText) {
+  const mr = parse6(mrText);
+  if (mr === void 0) return { why: NOT_JSON2 };
+  const notes = [];
+  for (const line of notesText.split("\n")) {
+    if (line.trim() === "") continue;
+    const n = parse6(line);
+    if (n === void 0) return { why: NOT_JSON2 };
+    notes.push(obj2(n));
+  }
+  notes.sort((a, b) => time4(str4(a["created_at"])) - time4(str4(b["created_at"])));
+  const author = str4(obj2(obj2(mr)["author"])["username"]);
+  const out5 = [];
+  const ready = [];
+  let head = 0;
+  for (const n of notes) {
+    const at = str4(n["created_at"]);
+    const body = str4(n["body"]);
+    const who = obj2(n["author"]);
+    const login = str4(who["username"]);
+    const bot = who["bot"] === true || /^(project|group)_[0-9]+_bot/.test(login);
+    const event = /* @__PURE__ */ __name((state, comments) => ({ at, author: login, bot, state, comments, head: String(head) }), "event");
+    if (n["system"] === true) {
+      if (body.startsWith("added ") && body.includes("commit")) head += 1;
+      else if (body.includes("marked this merge request as **ready**") || body.includes("as ready")) ready.push(at);
+      else if (login !== author && login !== "" && body.startsWith("approved this merge request")) out5.push(event("approved", 0));
+      else if (login !== author && login !== "" && body.startsWith("requested changes")) out5.push(event("changes_requested", 0));
+      continue;
+    }
+    if (login === "" || login === author) continue;
+    const last = out5[out5.length - 1];
+    if (last !== void 0 && last.state === "commented" && last.author === login && last.head === String(head)) last.comments += 1;
+    else out5.push(event("commented", 1));
+  }
+  return { forge: "gitlab", author, opened: openedAt(str4(obj2(mr)["created_at"]), ready, out5), reviews: out5 };
+}
+__name(gitlabFacts, "gitlabFacts");
+function externalReviewOf(facts2) {
+  const sorted = facts2.reviews.map((r, i) => ({ r, i })).sort((a, b) => time4(a.r.at) - time4(b.r.at) || a.i - b.i).map((x) => x.r);
+  const byLogin = /* @__PURE__ */ new Map();
+  let rounds = 0;
+  let head;
+  for (const r of sorted) {
+    const mine = byLogin.get(r.author) ?? { login: r.author, kind: r.bot ? "bot" : "human", reviews: 0, comments: 0 };
+    mine.reviews += 1;
+    mine.comments += r.comments;
+    byLogin.set(r.author, mine);
+    if (rounds === 0) rounds = 1;
+    else if (r.head !== null && head !== void 0 && head !== null && r.head !== head) rounds += 1;
+    if (r.head !== null) head = r.head;
+  }
+  const first = sorted[0];
+  const firstSeconds = first === void 0 ? null : Math.max(0, Math.floor((time4(first.at) - time4(facts2.opened)) / 1e3));
+  const reviewers = [...byLogin.values()].sort((a, b) => a.login < b.login ? -1 : a.login > b.login ? 1 : 0);
+  const value = {
+    forge: facts2.forge,
+    reviews: sorted.length,
+    by_kind: { human: sorted.filter((r) => !r.bot).length, bot: sorted.filter((r) => r.bot).length },
+    reviewers,
+    comments: sorted.reduce((n, r) => n + r.comments, 0),
+    changes_requested: sorted.filter((r) => r.state === "changes_requested").length,
+    approvals: sorted.filter((r) => r.state === "approved").length,
+    rounds,
+    first_review_seconds: firstSeconds !== null && Number.isNaN(firstSeconds) ? null : firstSeconds
+  };
+  const why2 = firstReviewWhy(value);
+  return { value, missing: why2 === null ? {} : { "external_review.first_review_seconds": why2 } };
+}
+__name(externalReviewOf, "externalReviewOf");
+function firstReviewWhy(value) {
+  if (value.first_review_seconds !== null) return null;
+  return value.reviews === 0 ? NO_REVIEW : "the forge gave no usable time for the pull request or its first review";
+}
+__name(firstReviewWhy, "firstReviewWhy");
+function keepExternalReview(dir, what) {
+  try {
+    makeDirs2(dir);
+    writeViaTemp2(paths.join(dir, EXTERNAL_REVIEW_FILE), `${JSON.stringify(what)}
+`);
+  } catch {
+  }
+}
+__name(keepExternalReview, "keepExternalReview");
+function readExternalReview(dir) {
+  const text3 = readText(paths.join(dir, EXTERNAL_REVIEW_FILE));
+  if (text3 === void 0) return void 0;
+  const v = parse6(text3);
+  if (typeof v !== "object" || v === null || Array.isArray(v)) return void 0;
+  const o = v;
+  if (typeof o["unavailable"] === "string") return { unavailable: o["unavailable"] };
+  return typeof o["forge"] === "string" && typeof o["reviews"] === "number" ? o : void 0;
+}
+__name(readExternalReview, "readExternalReview");
+
 // src/core/metrics/derive.ts
-var SEVERITIES2 = ["P0", "P1", "P2", "P3"];
-var STATUSES = ["open", "fixed", "closed", "dismissed"];
+var FINDER_WHY = { old: "recorded before Jig kept who found a finding", none: "nobody said who found it: no --found-by, and no review or verify stage was in progress" };
+var ROUND_WHY = { old: "recorded before Jig kept the review round", none: "the task had neither an autopilot run nor stage marks when the finding was recorded" };
+var SEVERITIES3 = ["P0", "P1", "P2", "P3"];
+var STATUSES2 = ["open", "fixed", "closed", "dismissed"];
 async function changeOf4(ctx, id) {
   const size = await changeSize(ctx, stateGet(ctx, id, "base_commit"), stateGet(ctx, id, "branch"));
   if (size !== void 0) return { change: { commits: size.commits, files: size.files, added: size.added, deleted: size.deleted }, why: null };
@@ -63012,18 +64930,100 @@ async function changeOf4(ctx, id) {
   return { change: null, why: based ? "the branch is gone and no change size was kept at the end of the run" : "the task has no branch and fork point" };
 }
 __name(changeOf4, "changeOf");
+var NO_STAGE = "no stage was captured";
+function sumKept(rows, key2) {
+  if (rows.length === 0) return { seconds: null, why: NO_STAGE };
+  let total = 0;
+  for (const l of rows) {
+    const n = l[key2];
+    if (typeof n !== "number") return { seconds: null, why: key2 in l && typeof l["tokens_source"] === "string" ? l["tokens_source"] : "not recorded" };
+    total += n;
+  }
+  return { seconds: total, why: "claude-code transcripts" };
+}
+__name(sumKept, "sumKept");
+function externalReviewField(ctx, id, prUrl, missing) {
+  if (prUrl === "") {
+    missing["external_review"] = "no pull request is recorded for the task";
+    return null;
+  }
+  const kept = readExternalReview(workspaceDir(ctx, id));
+  if (kept === void 0) {
+    missing["external_review"] = "read from the forge when housekeeping files the closed task";
+    return null;
+  }
+  if ("unavailable" in kept) {
+    missing["external_review"] = kept.unavailable;
+    return null;
+  }
+  const why2 = firstReviewWhy(kept);
+  if (why2 !== null) missing["external_review.first_review_seconds"] = why2;
+  return kept;
+}
+__name(externalReviewField, "externalReviewField");
+var sinceStart = /* @__PURE__ */ __name((from, to, before2) => {
+  const s = Math.round((Date.parse(to) - Date.parse(from)) / 1e3);
+  return Number.isFinite(s) && s >= 0 ? { value: s } : { why: before2 };
+}, "sinceStart");
+function ciFields(ctx, id, prUrl, missing) {
+  const out5 = { ci: null, pull_request: null };
+  const reasons2 = /* @__PURE__ */ __name((why2) => {
+    missing["ci"] = why2;
+    missing["pull_request"] = why2;
+    return out5;
+  }, "reasons");
+  if (prUrl === "") return reasons2("no pull request is recorded for the task");
+  const kept = readCiRuns(workspaceDir(ctx, id));
+  if (kept === void 0) return reasons2("read from the forge when housekeeping files the closed task");
+  if ("unavailable" in kept) return reasons2(kept.unavailable);
+  const first = firstStart(readAutopilotJournal(ctx, id));
+  const pr = kept.pull_request;
+  if ("unavailable" in pr) missing["pull_request"] = pr.unavailable;
+  else {
+    const count = /* @__PURE__ */ __name((to, key2, notYet) => {
+      let why2;
+      if (to === null) why2 = notYet;
+      else if (first === void 0) why2 = "the task has no autopilot run to count from";
+      else {
+        const s = sinceStart(first, to, `the pull request was ${key2 === "seconds_to_open" ? "opened" : "merged"} before the task's first autopilot run started`);
+        if ("value" in s) return s.value;
+        why2 = s.why;
+      }
+      missing[`pull_request.${key2}`] = why2;
+      return null;
+    }, "count");
+    if (pr.merged === null) missing["pull_request.merged"] = "the pull request was not merged";
+    out5.pull_request = { ...pr, seconds_to_open: count(pr.opened, "seconds_to_open", ""), seconds_to_merge: count(pr.merged, "seconds_to_merge", "the pull request was not merged") };
+  }
+  if ("unavailable" in kept.ci) missing["ci"] = kept.ci.unavailable;
+  else out5.ci = kept.ci;
+  return out5;
+}
+__name(ciFields, "ciFields");
 async function deriveTask(ctx, id) {
   const missing = {};
   const cls = stateGet(ctx, id, "class");
   if (cls === "") missing["class"] = "the task has no class";
   const depth = routeDepth(ctx, id).depth;
   const stages = cls === "" ? "" : routeStages(cls, depth);
-  const run3 = lastRun2(readAutopilotJournal(ctx, id));
+  const run3 = lastRun(readAutopilotJournal(ctx, id));
   const facts2 = runFacts(run3);
+  const marks = facts2 === void 0 ? markFacts(ctx, id) : void 0;
+  const after = facts2 === void 0 ? [] : marksAfterRun(ctx, id);
+  const afterSegments = segments(after);
+  const rows = readStageLines(ctx, id).get(id) ?? [];
+  const person = marks === void 0 ? void 0 : sumKept(rows.filter((l) => l["source"] === MARKS_SOURCE), "person_seconds");
   if (cls === "") missing["route"] = "the task has no class";
   if (facts2 === void 0) {
-    const why2 = "the task has no autopilot run";
-    for (const k of ["autopilot", "seconds.total", "seconds.waiting_person", "review_rounds"]) missing[k] = why2;
+    const why3 = "the task has no autopilot run";
+    missing["autopilot"] = why3;
+    if (marks === void 0) {
+      for (const k of ["seconds.total", "seconds.waiting_person", "review_rounds"]) missing[k] = why3;
+      missing["stages_source"] = "the task has neither an autopilot run nor stage marks";
+    } else {
+      if (marks.total === null) missing["seconds.total"] = "no ship ended the stage marks";
+      if (person?.seconds === null) missing["seconds.waiting_person"] = person.why === NO_STAGE ? "no stretch of the stage marks was captured" : person.why;
+    }
   } else {
     if (facts2.total === null) missing["seconds.total"] = "the run has not ended";
     if (facts2.ended === null) missing["autopilot.ended"] = "the run has not ended";
@@ -63032,8 +65032,8 @@ async function deriveTask(ctx, id) {
   }
   const gate = await gateState(ctx, id);
   const design = readText(paths.join(workspaceDir(ctx, id), "design.md"));
-  const { change, why } = await changeOf4(ctx, id);
-  if (change === null && why !== null) missing["change"] = why;
+  const { change, why: why2 } = await changeOf4(ctx, id);
+  if (change === null && why2 !== null) missing["change"] = why2;
   const prUrl = stateGet(ctx, id, "pr_url");
   if (prUrl === "") missing["pr_url"] = "no pull request is recorded for the task";
   if (stateGet(ctx, id, "status") === "") missing["status"] = "the task has no status";
@@ -63042,13 +65042,16 @@ async function deriveTask(ctx, id) {
     if (stateGet(ctx, id, "gate_by") === "") missing["gate.by"] = "nobody has decided at the gate";
     if (design === void 0 || gateQuestionCount(design) === void 0) missing["gate.questions"] = "the design has no Gate questions section";
   }
+  const externalReview = externalReviewField(ctx, id, prUrl, missing);
+  const ci = ciFields(ctx, id, prUrl, missing);
   const findings = readLedger(ctx, id);
   const created = stateGet(ctx, id, "created_at");
   if (created === "") missing["created"] = "the task has no created_at";
+  const waitingCi = sumKept(rows, "ci_seconds");
   const bySeverity = {};
-  for (const s of SEVERITIES2) bySeverity[s] = findings.filter((f) => f.severity === s).length;
+  for (const s of SEVERITIES3) bySeverity[s] = findings.filter((f) => f.severity === s).length;
   const byStatus = {};
-  for (const s of STATUSES) byStatus[s] = findings.filter((f) => f.status === s).length;
+  for (const s of STATUSES2) byStatus[s] = findings.filter((f) => f.status === s).length;
   return {
     task: id,
     class: cls === "" ? null : cls,
@@ -63069,14 +65072,18 @@ async function deriveTask(ctx, id) {
       runner: facts2.runner,
       pickups: facts2.pickups
     },
-    stages: segments(run3).map((s) => ({ stage: s.stage, from: s.from, to: s.to, seconds: s.seconds })),
+    stages_source: facts2 !== void 0 ? after.length > 0 ? `${RUN_SOURCE} and ${MARKS_SOURCE}` : RUN_SOURCE : marks === void 0 ? null : MARKS_SOURCE,
+    stages: (marks?.stages ?? [...segments(run3), ...afterSegments]).map((s) => ({ stage: s.stage, from: s.from, to: s.to, seconds: s.seconds })),
     seconds: {
-      total: facts2?.total ?? null,
-      waiting_person: facts2 === void 0 ? null : facts2.waiting_person,
-      waiting_ci: null,
-      waiting_ci_source: "not recorded"
+      total: facts2?.total ?? marks?.total ?? null,
+      waiting_person: facts2 !== void 0 ? facts2.waiting_person : person?.seconds ?? null,
+      waiting_ci: waitingCi.seconds,
+      waiting_ci_source: waitingCi.why
     },
-    review_rounds: facts2 === void 0 ? null : facts2.review_rounds,
+    review_rounds: facts2 === void 0 ? marks?.rounds ?? null : facts2.review_rounds + reviewRounds(after),
+    external_review: externalReview,
+    ci: ci.ci,
+    pull_request: ci.pull_request,
     findings: { by_severity: bySeverity, by_status: byStatus },
     gate: gate === "" ? null : {
       state: gate,
@@ -63106,30 +65113,438 @@ function sumStageTokens(lines7) {
   return { tokens: addTokens(lists), why: null };
 }
 __name(sumStageTokens, "sumStageTokens");
-async function recordTask(ctx, id) {
+function finderFields(f, roundFrom = "the autopilot journal") {
+  const round4 = f.round === "" ? Number.NaN : Number(f.round);
+  const known = Number.isInteger(round4);
+  return {
+    finder: f.finder === "" ? null : f.finder,
+    finder_source: f.finder !== "" ? "the findings ledger" : f.kept ? FINDER_WHY.none : FINDER_WHY.old,
+    round: known ? round4 : null,
+    round_source: known ? roundFrom : f.kept ? ROUND_WHY.none : ROUND_WHY.old
+  };
+}
+__name(finderFields, "finderFields");
+async function recordTask(ctx, id, err) {
   try {
     const fields4 = await deriveTask(ctx, id);
-    const { tokens, why } = sumStageTokens(stageLines(readJournal(ctx), id));
-    const missing = { ...fields4["missing"], ...tokens === null && why !== null ? { tokens: why } : {} };
-    appendJournal(ctx, "task", { ...fields4, tokens, missing });
-    for (const f of readLedger(ctx, id)) {
-      appendJournal(ctx, "finding", {
-        task: id,
-        finding: f.id,
-        severity: f.severity,
-        status: f.status,
-        where: f.where === "" || f.where === "-" ? null : f.where,
-        summary: f.summary,
-        date: f.date === "" ? null : f.date,
-        reason: f.reason === "" ? null : f.reason,
-        finder: null,
-        finder_source: "not recorded"
-      });
-    }
+    const { tokens, why: why2 } = sumStageTokens(readStageLines(ctx, id).get(id) ?? []);
+    const missing = { ...fields4["missing"], ...tokens === null && why2 !== null ? { tokens: why2 } : {} };
+    await ensureClone(ctx);
+    recordLines2(
+      ctx,
+      [
+        { kind: "task", fields: { ...fields4, tokens, missing } },
+        ...readLedger(ctx, id).map((f) => ({
+          kind: "finding",
+          fields: {
+            task: id,
+            finding: f.id,
+            severity: f.severity,
+            status: f.status,
+            where: f.where === "" || f.where === "-" ? null : f.where,
+            summary: f.summary,
+            date: f.date === "" ? null : f.date,
+            reason: f.reason === "" ? null : f.reason,
+            ...finderFields(f, roundSource(ctx, id))
+          }
+        }))
+      ],
+      err
+    );
   } catch {
   }
 }
 __name(recordTask, "recordTask");
+
+// src/core/metrics/spend.ts
+init_clock();
+init_paths();
+init_revision();
+init_state_read();
+var DAY_MS3 = 864e5;
+var SETTLE_MS = 36e5;
+var HEAD_BYTES2 = 65536;
+function folderName(path) {
+  return path.replace(/[^A-Za-z0-9]/g, "-");
+}
+__name(folderName, "folderName");
+function worktreeRootOf(ctx, base2) {
+  const raw = cfg(ctx, ctx.keys, "git.worktree_root", "");
+  if (raw === "") return paths.join(paths.dirname(base2), `${paths.basename(base2)}.worktrees`);
+  return absoluteRoot(raw) ?? paths.resolve(base2, raw);
+}
+__name(worktreeRootOf, "worktreeRootOf");
+function knownTasks(ctx) {
+  const ids = new Set(taskIdsWithState(ctx));
+  for (const id of readTaskLines(ctx).keys()) ids.add(id);
+  for (const id of readStageLines(ctx).keys()) ids.add(id);
+  return [...ids].filter((id) => validTaskId(id));
+}
+__name(knownTasks, "knownTasks");
+async function trackedSubs(ctx, clone4, shas) {
+  const subs = /* @__PURE__ */ new Set();
+  for (const sha4 of shas) {
+    const tree = await git(ctx, clone4, ["ls-tree", "-r", "-d", "-z", "--name-only", sha4]);
+    if (tree.code !== 0) continue;
+    for (const sub2 of text(tree.stdout).split("\0")) if (sub2 !== "") subs.add(folderName(`/${sub2}`));
+  }
+  return subs;
+}
+__name(trackedSubs, "trackedSubs");
+async function projectOf(ctx) {
+  const clone4 = cloneRoot(ctx.root);
+  const checkouts = /* @__PURE__ */ new Set([clone4]);
+  const heads = /* @__PURE__ */ new Set();
+  const listed = await git(ctx, clone4, ["worktree", "list", "--porcelain"]);
+  if (listed.code === 0) {
+    for (const line of text(listed.stdout).split("\n")) {
+      if (line.startsWith("worktree ")) checkouts.add(line.slice(9).trim());
+      if (line.startsWith("HEAD ")) heads.add(line.slice(5).trim());
+    }
+  }
+  const ids = knownTasks(ctx);
+  const dirs = new Set(checkouts);
+  const roots2 = /* @__PURE__ */ new Set();
+  for (const c of checkouts) roots2.add(worktreeRootOf(ctx, c));
+  for (const root of roots2) for (const id of ids) dirs.add(paths.join(root, id));
+  for (const d of [...dirs]) {
+    const real = physicalDir(d);
+    if (real !== void 0) dirs.add(real);
+  }
+  for (const root of roots2) {
+    const realRoot = physicalDir(root);
+    if (realRoot !== void 0) for (const id of ids) dirs.add(paths.join(realRoot, id));
+  }
+  return { dirs, names: new Set([...dirs].map(folderName)), subs: await trackedSubs(ctx, clone4, heads) };
+}
+__name(projectOf, "projectOf");
+function matches(project3, folder) {
+  if (project3.names.has(folder)) return true;
+  for (let at = folder.indexOf("-", 1); at !== -1; at = folder.indexOf("-", at + 1)) {
+    if (project3.subs.has(folder.slice(at)) && project3.names.has(folder.slice(0, at))) return true;
+  }
+  return false;
+}
+__name(matches, "matches");
+function sessionsOf(folder) {
+  const by = /* @__PURE__ */ new Map();
+  const session = /* @__PURE__ */ __name((id) => {
+    const s = by.get(id) ?? { subagents: [] };
+    by.set(id, s);
+    return s;
+  }, "session");
+  const entries = [...readDirEntries(folder) ?? []].sort((a, b) => a.name < b.name ? -1 : 1);
+  for (const e of entries) {
+    if (e.kind === "file" && e.name.endsWith(".jsonl")) session(e.name.slice(0, -6)).main = paths.join(folder, e.name);
+    if (e.kind === "dir") {
+      const dir = paths.join(folder, e.name, "subagents");
+      for (const s of [...readDirEntries(dir) ?? []].sort((a, b) => a.name < b.name ? -1 : 1)) {
+        if (s.kind === "file" && /^agent-.*\.jsonl$/.test(s.name)) session(e.name).subagents.push(paths.join(dir, s.name));
+      }
+    }
+  }
+  return [...by.values()];
+}
+__name(sessionsOf, "sessionsOf");
+function cwdIn(body) {
+  for (const raw of body.split("\n")) {
+    if (!raw.includes('"cwd"')) continue;
+    const cwd = parse(raw)?.["cwd"];
+    if (typeof cwd === "string") return cwd;
+  }
+  return void 0;
+}
+__name(cwdIn, "cwdIn");
+function ofProject(project3, session) {
+  if (session.main === void 0) return true;
+  const cwd = cwdIn(readHead(session.main, HEAD_BYTES2)?.toString("utf8") ?? "") ?? cwdIn(readText(session.main) ?? "");
+  if (cwd === void 0) return true;
+  const at = paths.fromOs(cwd);
+  return [...project3.dirs].some((d) => paths.inside(d, at));
+}
+__name(ofProject, "ofProject");
+var claudeCode = {
+  runtime: "claude-code",
+  read(ctx, fromMs) {
+    const base2 = configDir(ctx.env);
+    if (base2 === void 0) return Promise.resolve("no Claude Code configuration directory");
+    const projects = paths.join(base2, "projects");
+    const listing = readDirEntries(projects);
+    if (listing === void 0) return Promise.resolve("no Claude Code projects directory");
+    return projectOf(ctx).then((project3) => {
+      const folders = [...listing].sort((a, b) => a.name < b.name ? -1 : 1).filter((e) => e.kind === "dir" && matches(project3, e.name));
+      if (folders.length === 0) return `no transcript folder of this project under ${projects}`;
+      const files = [];
+      let kept = 0;
+      let foreign = 0;
+      const older = [];
+      let oldestMs;
+      for (const e of folders) {
+        const mains = [];
+        const subagents = [];
+        for (const session of sessionsOf(paths.join(projects, e.name))) {
+          const all = session.main === void 0 ? session.subagents : [session.main, ...session.subagents];
+          const at = new Map(all.map((file2) => [file2, mtimeMs(file2) ?? 0]));
+          const lastMs = Math.max(0, ...at.values());
+          if (lastMs < fromMs) {
+            older.push(session);
+            continue;
+          }
+          if (!ofProject(project3, session)) {
+            foreign += 1;
+            continue;
+          }
+          kept += 1;
+          const recent = /* @__PURE__ */ __name((file2) => (at.get(file2) ?? 0) >= fromMs, "recent");
+          if (session.main !== void 0 && recent(session.main)) mains.push(session.main);
+          subagents.push(...session.subagents.filter(recent));
+          if (lastMs > 0) oldestMs = Math.min(oldestMs ?? lastMs, lastMs);
+        }
+        files.push(...mains, ...subagents);
+      }
+      if (kept === 0 && foreign > 0 && !older.some((session) => ofProject(project3, session))) return "every session in this project's transcript folders ran outside its directories";
+      const seen = /* @__PURE__ */ new Set();
+      const byDay = /* @__PURE__ */ new Map();
+      for (const file2 of files) {
+        for (const raw of (readText(file2) ?? "").split("\n")) {
+          if (!raw.includes('"usage"')) continue;
+          const line = parse(raw);
+          const u2 = line === void 0 ? void 0 : lineUsage(line);
+          if (u2 === void 0 || !(u2.at >= fromMs)) continue;
+          if (u2.id !== void 0) {
+            if (seen.has(u2.id)) continue;
+            seen.add(u2.id);
+          }
+          const day = new Date(u2.at).toISOString().slice(0, 10);
+          const d = byDay.get(day) ?? { rows: /* @__PURE__ */ new Map(), files: /* @__PURE__ */ new Set() };
+          byDay.set(day, d);
+          d.files.add(file2);
+          const key2 = `${u2.model}	${u2.speed}`;
+          const row3 = d.rows.get(key2) ?? { model: u2.model, speed: u2.speed, messages: 0, input: 0, output: 0, cache_read: 0, cache_write_5m: 0, cache_write_1h: 0 };
+          row3.messages += 1;
+          row3.input += u2.input;
+          row3.output += u2.output;
+          row3.cache_read += u2.cache_read;
+          row3.cache_write_5m += u2.cache_write_5m;
+          row3.cache_write_1h += u2.cache_write_1h;
+          d.rows.set(key2, row3);
+        }
+      }
+      const days = /* @__PURE__ */ new Map();
+      for (const [day, d] of byDay) days.set(day, { tokens: addTokens([[...d.rows.values()]]), files: d.files.size });
+      return { days, oldestMs };
+    });
+  }
+};
+var SOURCES = [claudeCode];
+function stored(data) {
+  const { day, runtime, tokens, files, captured_at, final, partial: partial2 } = data;
+  if (typeof day !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(day) || typeof runtime !== "string" || !Array.isArray(tokens)) return void 0;
+  return {
+    day,
+    runtime,
+    tokens,
+    files: typeof files === "number" ? files : 0,
+    captured_at: typeof captured_at === "string" ? captured_at : "",
+    final: final === true,
+    partial: partial2 === true
+  };
+}
+__name(stored, "stored");
+var dayStart = /* @__PURE__ */ __name((day) => Date.parse(`${day}T00:00:00Z`), "dayStart");
+function recordedDays(ctx) {
+  return readEvents(ctx, "spend_day").map((e) => stored(e.data)).filter((s) => s !== void 0).sort((a, b) => a.day < b.day ? -1 : a.day > b.day ? 1 : 0);
+}
+__name(recordedDays, "recordedDays");
+var unavailableSource = /* @__PURE__ */ __name((source) => `spend_unavailable:${source.runtime}`, "unavailableSource");
+function reasons(ctx) {
+  const by = /* @__PURE__ */ new Map();
+  for (const e of readEvents(ctx, "spend_unavailable")) {
+    const { runtime, reason } = e.data;
+    if (typeof runtime !== "string") continue;
+    if (typeof reason === "string") by.set(runtime, reason);
+    else by.delete(runtime);
+  }
+  return [...by].map(([runtime, reason]) => ({ runtime, reason }));
+}
+__name(reasons, "reasons");
+async function captureFrom(ctx, source, err) {
+  const before2 = recordedDays(ctx).filter((s) => s.runtime === source.runtime);
+  const open2 = before2.filter((s) => !s.final);
+  const last = before2[before2.length - 1];
+  const fromMs = open2[0] !== void 0 ? dayStart(open2[0].day) : last !== void 0 ? dayStart(last.day) + DAY_MS3 : 0;
+  const read5 = await source.read(ctx, fromMs);
+  if (typeof read5 === "string") {
+    replaceEvents(ctx, [{ kind: "spend_unavailable", at: nowUtc(ctx.clock), source: unavailableSource(source), data: { runtime: source.runtime, reason: read5, at: nowUtc(ctx.clock) } }], err);
+    return;
+  }
+  const nowMs = ctx.clock.epoch() * 1e3;
+  const at = nowUtc(ctx.clock);
+  const prior = new Map(before2.map((s) => [s.day, s]));
+  const days = /* @__PURE__ */ new Set([...read5.days.keys(), ...open2.map((s) => s.day)]);
+  const earliest = [...read5.days.keys()].sort()[0];
+  const horizon = read5.oldestMs === void 0 ? void 0 : new Date(read5.oldestMs).toISOString().slice(0, 10);
+  const rows = [];
+  for (const day of [...days].sort()) {
+    const was = prior.get(day);
+    if (was?.final === true) continue;
+    const got = read5.days.get(day);
+    let tokens = got?.tokens ?? [];
+    let files = got?.files ?? 0;
+    if (was !== void 0 && totalTokens(was.tokens) > totalTokens(tokens)) {
+      tokens = was.tokens;
+      files = Math.max(files, was.files);
+    }
+    const data = {
+      day,
+      runtime: source.runtime,
+      tokens,
+      files,
+      captured_at: at,
+      final: nowMs >= dayStart(day) + DAY_MS3 + SETTLE_MS,
+      // With no record at all, a day up to the one the oldest session on disk was last written may have lost sessions deleted since.
+      partial: was !== void 0 ? was.partial : before2.length === 0 && (day === earliest || horizon !== void 0 && day <= horizon)
+    };
+    rows.push({ kind: "spend_day", at: `${day}T00:00:00Z`, source: `spend_day:${source.runtime}:${day}`, data });
+  }
+  if (reasons(ctx).some((r) => r.runtime === source.runtime)) rows.push({ kind: "spend_unavailable", at, source: unavailableSource(source), data: { runtime: source.runtime, reason: null, at } });
+  if (rows.length > 0) replaceEvents(ctx, rows, err);
+}
+__name(captureFrom, "captureFrom");
+async function captureSpend(ctx, err) {
+  for (const source of SOURCES) {
+    try {
+      await captureFrom(ctx, source, err);
+    } catch {
+    }
+  }
+}
+__name(captureSpend, "captureSpend");
+var round2 = /* @__PURE__ */ __name((n) => Math.round(n * 1e6) / 1e6, "round");
+var share = /* @__PURE__ */ __name((part2, whole) => part2 === null || whole === null || whole === 0 ? null : round2(part2 / whole), "share");
+function byModel(rows) {
+  const models = [...new Set(rows.map((r) => r.model))].sort();
+  return Object.fromEntries(models.map((m) => {
+    const mine = rows.filter((r) => r.model === m);
+    return [m, { tokens_total: totalTokens(mine), cost_usd: costOf(mine).cost_usd }];
+  }));
+}
+__name(byModel, "byModel");
+function daysOf(ctx, since) {
+  const by = /* @__PURE__ */ new Map();
+  for (const s of recordedDays(ctx)) {
+    if (since !== void 0 && s.day < since) continue;
+    const d = by.get(s.day);
+    by.set(s.day, {
+      day: s.day,
+      tokens: addTokens([d?.tokens ?? [], s.tokens]),
+      files: (d?.files ?? 0) + s.files,
+      final: (d?.final ?? true) && s.final,
+      partial: (d?.partial ?? false) || s.partial,
+      captured_at: d !== void 0 && d.captured_at > s.captured_at ? d.captured_at : s.captured_at
+    });
+  }
+  return [...by.values()].sort((a, b) => a.day < b.day ? -1 : 1);
+}
+__name(daysOf, "daysOf");
+var recorded = /* @__PURE__ */ __name((r) => SOURCES.some((s) => s.runtime === (r.runtime ?? "claude-code")), "recorded");
+function spendData(ctx, since) {
+  const days = daysOf(ctx, since);
+  const known = new Set(days.map((d) => d.day));
+  const stageTokens = /* @__PURE__ */ new Map();
+  const unknown2 = /* @__PURE__ */ new Map();
+  for (const lines7 of readStageLines(ctx).values()) {
+    for (const l of lines7) {
+      const day = typeof l["to"] === "string" ? l["to"].slice(0, 10) : "";
+      if (!known.has(day)) continue;
+      const t = l["tokens"];
+      if (t === null && typeof l["tokens_source"] === "string" && l["tokens_source"].startsWith(PICKUP_SOURCE_PREFIX)) continue;
+      if (Array.isArray(t)) stageTokens.set(day, [...stageTokens.get(day) ?? [], t.filter(recorded)]);
+      else unknown2.set(day, (unknown2.get(day) ?? 0) + 1);
+    }
+  }
+  const closed = /* @__PURE__ */ new Map();
+  for (const [id, l] of readTaskLines(ctx)) {
+    const day = l.at.slice(0, 10);
+    if (known.has(day)) closed.set(day, [...closed.get(day) ?? [], id]);
+  }
+  const missing = {};
+  const unattributed = /* @__PURE__ */ __name((cost2, tasks3) => cost2 === null || tasks3 === null ? null : round2(cost2 - tasks3), "unattributed");
+  const byDay = days.map((d) => {
+    const cost2 = costOf(d.tokens);
+    const tasks3 = costOf(addTokens(stageTokens.get(d.day) ?? []));
+    const un2 = unattributed(cost2.cost_usd, tasks3.cost_usd);
+    return {
+      day: d.day,
+      models: byModel(d.tokens),
+      tokens_total: totalTokens(d.tokens),
+      cost_usd: cost2.cost_usd,
+      final: d.final,
+      partial: d.partial,
+      captured_at: d.captured_at,
+      tasks_closed: (closed.get(d.day) ?? []).sort(),
+      tasks_cost_usd: tasks3.cost_usd,
+      stages_unknown: unknown2.get(d.day) ?? 0,
+      unattributed_cost_usd: un2,
+      unattributed_share: share(un2, cost2.cost_usd)
+    };
+  });
+  const base2 = {
+    runtimes: SOURCES.map((s) => s.runtime),
+    source: "Claude Code transcripts of this project's folders (checkout, worktrees, task worktrees), recorded by housekeeping once a day"
+  };
+  const why2 = reasons(ctx);
+  if (days.length === 0) {
+    return {
+      runtimes: base2.runtimes,
+      source: base2.source,
+      from: null,
+      to: null,
+      days: 0,
+      captured_at: null,
+      tokens: null,
+      tokens_total: null,
+      cost_usd: null,
+      cost_note: null,
+      tasks_cost_usd: null,
+      stages_unknown: 0,
+      unattributed_cost_usd: null,
+      unattributed_share: null,
+      models: {},
+      by_day: [],
+      missing: { tokens: `no day was recorded: ${why2[0]?.reason ?? "housekeeping records the project's spend once a day"}` }
+    };
+  }
+  const tokens = addTokens(days.map((d) => d.tokens));
+  const cost = costOf(tokens);
+  const tasks2 = costOf(addTokens([...stageTokens.values()].flat()));
+  const un = unattributed(cost.cost_usd, tasks2.cost_usd);
+  if (cost.cost_missing !== null) missing["cost_usd"] = cost.cost_missing;
+  if (tasks2.cost_missing !== null && tasks2.cost_missing !== "no token data") missing["tasks_cost_usd"] = tasks2.cost_missing;
+  if (why2.length > 0) missing["capture"] = why2.map((r) => `${r.runtime}: ${r.reason}`).join("; ");
+  if (un === null && cost.cost_usd !== null) missing["unattributed_cost_usd"] = "the tasks' cost is not known";
+  if (un === null && cost.cost_usd === null) missing["unattributed_cost_usd"] = "the cost of the spend is not known";
+  return {
+    runtimes: base2.runtimes,
+    source: base2.source,
+    from: days[0]?.day ?? null,
+    to: days[days.length - 1]?.day ?? null,
+    days: days.length,
+    captured_at: days.map((d) => d.captured_at).sort().pop() ?? null,
+    tokens,
+    tokens_total: totalTokens(tokens),
+    cost_usd: cost.cost_usd,
+    cost_note: cost.cost_note,
+    tasks_cost_usd: tasks2.cost_usd,
+    stages_unknown: [...unknown2.values()].reduce((n, x) => n + x, 0),
+    unattributed_cost_usd: un,
+    unattributed_share: share(un, cost.cost_usd),
+    models: byModel(tokens),
+    by_day: byDay,
+    missing
+  };
+}
+__name(spendData, "spendData");
 
 // src/core/housekeeping/housekeeping.ts
 init_paths();
@@ -63178,6 +65593,210 @@ function housekeepingDecide(d) {
   return { action, flags };
 }
 __name(housekeepingDecide, "housekeepingDecide");
+
+// src/core/housekeeping/external-review.ts
+var unanswered = /* @__PURE__ */ __name((r) => ({ unavailable: `the forge did not answer: ${firstLine2(r.stderr) || firstLine2(r.stdout)}`.trimEnd() }), "unanswered");
+function githubPullAddress(url2) {
+  const m = /^https?:\/\/[^/]+\/([^/]+)\/([^/]+)\/pull\/([0-9]+)/.exec(url2);
+  return m === null ? void 0 : { base: `repos/${m[1]}/${m[2]}`, number: m[3] };
+}
+__name(githubPullAddress, "githubPullAddress");
+function urlHost(url2) {
+  const m = /^https?:\/\/(?:[^/?#]*@)?([^/?#:]+)/i.exec(url2);
+  return m === null ? void 0 : m[1].toLowerCase();
+}
+__name(urlHost, "urlHost");
+var SSH_ENDPOINTS = { "ssh.github.com": "github.com", "altssh.gitlab.com": "gitlab.com" };
+var forgeHost = /* @__PURE__ */ __name((host) => SSH_ENDPOINTS[host.toLowerCase()] ?? host.toLowerCase(), "forgeHost");
+function originHost(url2) {
+  const web = urlHost(url2);
+  if (web !== void 0) return { host: forgeHost(web), ssh: false };
+  const m = /^ssh:\/\/(?:[^@/]*@)?([^/:]+)/i.exec(url2) ?? (url2.includes("://") ? null : /^(?:[^@/:]*@)?([^/:]{2,}):/.exec(url2));
+  return m === null ? void 0 : { host: forgeHost(m[1]), ssh: true };
+}
+__name(originHost, "originHost");
+function originPath(url2) {
+  const m = /^[a-z][a-z0-9+.-]*:\/\/[^/]+\/(.*)$/i.exec(url2) ?? (url2.includes("://") ? null : /^(?:[^@/:]*@)?[^/:]{2,}:(.*)$/.exec(url2));
+  return m === null ? "" : m[1].replace(/^\/+/, "").replace(/\/+$/, "").replace(/\.git$/, "");
+}
+__name(originPath, "originPath");
+function gitlabMergeAddress(url2, origin = "") {
+  const m = /^https?:\/\/[^/]+\/(.+?)(?:\/-)?\/merge_requests\/([0-9]+)(?:[/?#]|$)/.exec(url2);
+  if (m === null) return void 0;
+  const path = m[1];
+  const own2 = originPath(origin);
+  const project3 = own2 !== "" && path === own2 ? ":id" : encodeURIComponent(path);
+  return { project: project3, iid: m[2] };
+}
+__name(gitlabMergeAddress, "gitlabMergeAddress");
+function addressRefusal(prUrl, kind, origin, alias = "") {
+  const on = forgeByName(prUrl);
+  const elsewhere2 = `the pull request is on ${on}, not on this clone's forge ${kind}`;
+  if (on !== "none" && on !== kind) return elsewhere2;
+  const pr = urlHost(prUrl);
+  const from = originHost(origin);
+  if (pr === void 0 || from === void 0) return on === kind ? null : elsewhere2;
+  if (from.host === pr || from.ssh && (forgeHost(alias) === pr || on === kind)) return null;
+  return `the pull request is on ${pr}, not on origin's host ${from.host}`;
+}
+__name(addressRefusal, "addressRefusal");
+var ghApi = /* @__PURE__ */ __name((host, path) => host === "github.com" ? ["api", path] : ["api", "--hostname", host, path], "ghApi");
+async function githubReading(forge, host, url2) {
+  const at = githubPullAddress(url2);
+  if (at === void 0) return { why: `the pull request address is not one Jig reads: ${url2}` };
+  const base2 = at.base;
+  const n = at.number;
+  const answers = [];
+  for (const path of [`${base2}/pulls/${n}`, `${base2}/pulls/${n}/reviews?per_page=100`, `${base2}/pulls/${n}/comments?per_page=100`, `${base2}/issues/${n}/events?per_page=100`]) {
+    const r = await forge.gh(ghApi(host, path), false);
+    if (r.code !== 0) return { why: unanswered(r).unavailable };
+    answers.push(r.stdout);
+  }
+  return githubFacts(answers[0], answers[1], answers[2], answers[3]);
+}
+__name(githubReading, "githubReading");
+async function gitlabReading(forge, url2, origin) {
+  const at = gitlabMergeAddress(url2, origin);
+  if (at === void 0) return { why: `the merge request address is not one Jig reads: ${url2}` };
+  const request = `projects/${at.project}/merge_requests/${at.iid}`;
+  const mr = await forge.glab(["api", request]);
+  if (mr.code !== 0) return { why: unanswered(mr).unavailable };
+  const notes = await forge.glab(["api", "--paginate", "--output", "ndjson", `${request}/notes?sort=asc&order_by=created_at&per_page=100`]);
+  if (notes.code !== 0) return { why: unanswered(notes).unavailable };
+  return gitlabFacts(mr.stdout, notes.stdout);
+}
+__name(gitlabReading, "gitlabReading");
+async function pullRequestGuard(ctx, forge, fw, tid) {
+  const prUrl = stateGet(ctx, tid, "pr_url");
+  if (prUrl === "") return void 0;
+  const dir = workspaceDir(ctx, tid);
+  if (fw.kind !== "github" && fw.kind !== "gitlab") {
+    return { unavailable: fw.failed !== void 0 ? "the forge did not answer housekeeping's list of pull requests" : await forge.noneWhy() };
+  }
+  const origin = await forge.originUrl();
+  let why2 = addressRefusal(prUrl, fw.kind, origin);
+  if (why2 !== null && originHost(origin)?.ssh === true) why2 = addressRefusal(prUrl, fw.kind, origin, await forge.sshAlias(origin));
+  if (why2 !== null) return { unavailable: why2 };
+  return { prUrl, host: urlHost(prUrl) ?? "github.com", origin, dir, kind: fw.kind };
+}
+__name(pullRequestGuard, "pullRequestGuard");
+var rejected = /* @__PURE__ */ __name((e) => ({ unavailable: `the forge did not answer: ${e instanceof Error ? e.message : String(e)}`.split("\n")[0] }), "rejected");
+async function captureExternalReview(ctx, forge, fw, tid) {
+  try {
+    const guard4 = await pullRequestGuard(ctx, forge, fw, tid);
+    if (guard4 === void 0) return;
+    if ("unavailable" in guard4) {
+      keepExternalReview(workspaceDir(ctx, tid), guard4);
+      return;
+    }
+    const facts2 = guard4.kind === "github" ? await githubReading(forge, guard4.host, guard4.prUrl) : await gitlabReading(forge, guard4.prUrl, guard4.origin);
+    keepExternalReview(guard4.dir, "why" in facts2 ? { unavailable: facts2.why } : externalReviewOf(facts2).value);
+  } catch (e) {
+    try {
+      keepExternalReview(workspaceDir(ctx, tid), rejected(e));
+    } catch {
+    }
+  }
+}
+__name(captureExternalReview, "captureExternalReview");
+
+// src/core/housekeeping/ci-runs.ts
+function ciPart(facts2) {
+  if ("why" in facts2) return { ci: { unavailable: facts2.why }, windows: [] };
+  const { value, windows } = ciOf(facts2);
+  return { ci: value, windows };
+}
+__name(ciPart, "ciPart");
+async function githubJobPages(forge, host, base2, run3) {
+  const pages = [];
+  let seen = 0;
+  for (let k = 1; k <= JOB_PAGES; k++) {
+    const r = await forge.gh(ghApi(host, `${base2}/actions/runs/${run3.id}/jobs?filter=all&per_page=${PAGE}&page=${k}`), false);
+    if (r.code !== 0) return unanswered(r);
+    pages.push(r.stdout);
+    const page = jobsPage(r.stdout);
+    if (page === void 0) break;
+    seen += page.count;
+    if (page.count < PAGE || page.total !== null && seen >= page.total) break;
+  }
+  return pages;
+}
+__name(githubJobPages, "githubJobPages");
+async function githubReading2(forge, host, url2) {
+  const at = githubPullAddress(url2);
+  if (at === void 0) return { unavailable: `the pull request address is not one Jig reads: ${url2}` };
+  const get = /* @__PURE__ */ __name((path) => forge.gh(ghApi(host, `${at.base}/${path}`), false), "get");
+  const pr = await get(`pulls/${at.number}`);
+  if (pr.code !== 0) return unanswered(pr);
+  const head = githubPullRequest(pr.stdout);
+  if ("why" in head) return { unavailable: head.why };
+  const noCi = /* @__PURE__ */ __name((why2) => ({ pull_request: head.pr, ...ciPart({ why: why2 }) }), "noCi");
+  const branch = encodeURIComponent(head.ref);
+  const listed = await get(`actions/runs?branch=${branch}&event=pull_request&per_page=${PAGE}`);
+  if (listed.code !== 0) return noCi(unanswered(listed).unavailable);
+  const asked = githubRuns(listed.stdout, at.number, head.repo, { opened: head.pr.opened, closed: head.closed });
+  if ("why" in asked) return noCi(asked.why);
+  const more = await get(`actions/runs?branch=${branch}&event=push&per_page=${PAGE}`);
+  if (more.code !== 0) return noCi(unanswered(more).unavailable);
+  const pushed = githubPushRuns(more.stdout, at.number, head.repo, head.closed);
+  if ("why" in pushed) return noCi(pushed.why);
+  let commits = /* @__PURE__ */ new Set();
+  if (beforeOpening(asked, pushed, head.pr.opened)) {
+    const got = await get(`pulls/${at.number}/commits?per_page=${PAGE}`);
+    if (got.code !== 0) return noCi(unanswered(got).unavailable);
+    const shas = pullCommits(got.stdout);
+    if ("why" in shas) return noCi(shas.why);
+    commits = shas;
+  }
+  const runs = chooseRuns(asked, pushed, head.pr.opened, commits);
+  if ("why" in runs) return noCi(runs.why);
+  const pages = [];
+  for (const run3 of runs) {
+    const got = await githubJobPages(forge, host, at.base, run3);
+    if ("unavailable" in got) return noCi(got.unavailable);
+    pages.push(got);
+  }
+  return { pull_request: head.pr, ...ciPart(githubCiFacts(runs, pages)) };
+}
+__name(githubReading2, "githubReading");
+async function gitlabReading2(forge, url2, origin) {
+  const at = gitlabMergeAddress(url2, origin);
+  if (at === void 0) return { unavailable: `the merge request address is not one Jig reads: ${url2}` };
+  const project3 = `projects/${at.project}`;
+  const mr = await forge.glab(["api", `${project3}/merge_requests/${at.iid}`]);
+  if (mr.code !== 0) return unanswered(mr);
+  const opened = gitlabPullRequest(mr.stdout);
+  if ("why" in opened) return { unavailable: opened.why };
+  const listed = await forge.glab(["api", "--paginate", "--output", "ndjson", `${project3}/merge_requests/${at.iid}/pipelines?per_page=${PAGE}`]);
+  if (listed.code !== 0) return { pull_request: opened, ...ciPart({ why: unanswered(listed).unavailable }) };
+  const pipelines = gitlabPipelines(listed.stdout);
+  if ("why" in pipelines) return { pull_request: opened, ...ciPart(pipelines) };
+  const jobs = [];
+  for (const p2 of pipelines) {
+    const r = await forge.glab(["api", "--paginate", "--output", "ndjson", `${project3}/pipelines/${p2.id}/jobs?include_retried=true&per_page=${PAGE}`]);
+    if (r.code !== 0) return { pull_request: opened, ...ciPart({ why: unanswered(r).unavailable }) };
+    jobs.push(r.stdout);
+  }
+  return { pull_request: opened, ...ciPart(gitlabCiFacts(pipelines, jobs)) };
+}
+__name(gitlabReading2, "gitlabReading");
+async function captureCiRuns(ctx, forge, fw, tid) {
+  try {
+    const guard4 = await pullRequestGuard(ctx, forge, fw, tid);
+    if (guard4 === void 0) return;
+    if ("unavailable" in guard4) {
+      keepCiRuns(workspaceDir(ctx, tid), guard4);
+      return;
+    }
+    keepCiRuns(guard4.dir, guard4.kind === "github" ? await githubReading2(forge, guard4.host, guard4.prUrl) : await gitlabReading2(forge, guard4.prUrl, guard4.origin));
+  } catch (e) {
+    try {
+      keepCiRuns(workspaceDir(ctx, tid), rejected(e));
+    } catch {
+    }
+  }
+}
+__name(captureCiRuns, "captureCiRuns");
 
 // src/core/housekeeping/forgefacts.ts
 init_clock();
@@ -63384,8 +66003,8 @@ async function resolveArg(p2, pr, who, arg) {
   if (!parseUrl(pr, arg)) throw new JigError("usage", `pr ${who}: not a pull request number or URL: ${arg}`);
   const rec = `${await stateDir(p2, pr.n)}/record`;
   if (isFile(rec)) {
-    const recorded = recordGet(rec, "url");
-    if (recorded !== pr.url) throw die(`pr ${who}: pull request ${pr.n} of this clone is ${recorded}, not ${pr.url}`);
+    const recorded2 = recordGet(rec, "url");
+    if (recorded2 !== pr.url) throw die(`pr ${who}: pull request ${pr.n} of this clone is ${recorded2}, not ${pr.url}`);
   }
 }
 __name(resolveArg, "resolveArg");
@@ -63628,14 +66247,14 @@ var Reviewers = class {
   async run(call) {
     const r = await call();
     if (r.code !== 0) {
-      let why = "";
+      let why2 = "";
       for (const l of r.stderr.split("\n")) {
         if (/[^ \t]/.test(l)) {
-          why = l;
+          why2 = l;
           break;
         }
       }
-      throw new ForgeUnasked(why !== "" ? why : `jig_net exited ${r.code} with no message`);
+      throw new ForgeUnasked(why2 !== "" ? why2 : `jig_net exited ${r.code} with no message`);
     }
     return r.stdout.replace(/\n+$/, "").replace(/\r/g, "").replace(/\n+$/, "");
   }
@@ -63858,8 +66477,8 @@ __name(glabMr, "glabMr");
 async function prdoRun(call) {
   const r = await call();
   if (r.code !== 0) {
-    const why = firstLine2(r.stderr);
-    throw new ForgeFailed(why !== "" ? why : `jig_net exited ${r.code} with no message`);
+    const why2 = firstLine2(r.stderr);
+    throw new ForgeFailed(why2 !== "" ? why2 : `jig_net exited ${r.code} with no message`);
   }
   return r.stdout.replace(/\n+$/, "").replace(/\r/g, "").replace(/\n+$/, "");
 }
@@ -63871,7 +66490,7 @@ function jsonFields(keys, json2) {
 `).join("");
   const N = S.length;
   const at = /* @__PURE__ */ __name((k) => k >= 1 && k <= N ? S[k - 1] : "", "at");
-  const sub = /* @__PURE__ */ __name((a, len) => {
+  const sub2 = /* @__PURE__ */ __name((a, len) => {
     if (len <= 0) return "";
     const from = Math.max(a, 1);
     const to = a + len - 1;
@@ -63891,7 +66510,7 @@ function jsonFields(keys, json2) {
     }
     return N;
   }, "strend");
-  const unq = /* @__PURE__ */ __name((a, b) => sub(a + 1, b - a - 1).replaceAll('\\"', '"').replaceAll("\\/", "/").replaceAll("\\\\", "\\"), "unq");
+  const unq = /* @__PURE__ */ __name((a, b) => sub2(a + 1, b - a - 1).replaceAll('\\"', '"').replaceAll("\\/", "/").replaceAll("\\\\", "\\"), "unq");
   const ws = /* @__PURE__ */ __name((c) => c === " " || c === "	" || c === "\r" || c === "\n", "ws");
   const field = /* @__PURE__ */ __name((a, b, key2) => {
     let depth2 = 0;
@@ -63911,7 +66530,7 @@ function jsonFields(keys, json2) {
             if (v === "{" || v === "[") return "";
             let m = k;
             while (m <= b && !/[\],} \t\r\n]/.test(at(m))) m++;
-            const val = sub(k, m - k);
+            const val = sub2(k, m - k);
             return val === "null" ? "" : val;
           }
         }
@@ -64145,9 +66764,9 @@ var PrdoForge = class {
           const rest = bar < 0 ? out5 : out5.slice(bar + 1);
           const bar2 = rest.indexOf("|");
           const reviews = bar2 < 0 ? rest : rest.slice(0, bar2);
-          const pending2 = rest === reviews ? "" : rest.slice(bar2 + 1);
-          s = approvalGithub(dec, reviews, pending2);
-          p2 = pending2 === "" ? [] : pending2.split(",");
+          const pending3 = rest === reviews ? "" : rest.slice(bar2 + 1);
+          s = approvalGithub(dec, reviews, pending3);
+          p2 = pending3 === "" ? [] : pending3.split(",");
         }
       } else if (kind === "gitlab") {
         const iid = glabMr(url2);
@@ -64173,11 +66792,11 @@ var PrdoForge = class {
     return { state: s, pending: p2 };
   }
 };
-function approvalGithub(dec, reviews, pending2) {
+function approvalGithub(dec, reviews, pending3) {
   if (!["APPROVED", "CHANGES_REQUESTED", "REVIEW_REQUIRED", "", "null"].includes(dec)) return "unknown";
   const has = /* @__PURE__ */ __name((w) => `,${reviews},`.includes(`,${w},`), "has");
   if (dec === "CHANGES_REQUESTED" || has("CHANGES_REQUESTED")) return "changes";
-  if (pending2 !== "") return "waiting";
+  if (pending3 !== "") return "waiting";
   if (dec === "APPROVED") return "approved";
   if (dec === "REVIEW_REQUIRED") return "none";
   return has("APPROVED") ? "approved" : "none";
@@ -64294,9 +66913,9 @@ async function forgeCi(forge, fw) {
     if (dec0 !== "") {
       const dec = dec0 === "-" ? "" : dec0;
       const reviews = reviews0 === "-" ? "" : reviews0;
-      const pending2 = pendingRaw === "-" ? "" : pendingRaw;
-      rv = approvalGithub(dec, reviews, pending2);
-      if (rv === "waiting") w = pending2;
+      const pending3 = pendingRaw === "-" ? "" : pendingRaw;
+      rv = approvalGithub(dec, reviews, pending3);
+      if (rv === "waiting") w = pending3;
       else if (rv !== "approved" && rv !== "changes" && rv !== "none") rv = "-";
     }
     const d = /* @__PURE__ */ __name((x) => x === "" ? "-" : x, "d");
@@ -64360,7 +66979,7 @@ async function forgeCacheWrite(ctx, forge, fw, o = {}) {
   if (o.borrowed !== true && file2 !== paths.join(ctx.root, ".ai", "runtime", "forge-cache")) return none;
   const before2 = await readForgeCache(ctx);
   const asked = await forgeCi(forge, fw);
-  const unanswered = asked === void 0;
+  const unanswered2 = asked === void 0;
   const ci = asked ?? [];
   const reviews = await gitlabReviews(ctx, forge, fw);
   const at = nowUtc(ctx.clock);
@@ -64392,7 +67011,7 @@ async function forgeCacheWrite(ctx, forge, fw, o = {}) {
     let x = r !== "-" && rv !== void 0 && (rv[2] ?? "") !== "" ? `	${rv[2]}` : "";
     let cc = c;
     let mm = m;
-    if (unanswered && s === "open" && cf === void 0) {
+    if (unanswered2 && s === "open" && cf === void 0) {
       const was = cacheEntry(before2, h2, b);
       if (was.state === "open" && hc !== "-" && was.commit === hc) {
         if (was.ci !== "") cc = was.ci;
@@ -64439,7 +67058,7 @@ async function forgeCacheWrite(ctx, forge, fw, o = {}) {
   }
   const facts2 = /* @__PURE__ */ __name((lines7) => lines7.map((l) => l.split("	").filter((_, i) => i !== 4 && i !== 10).join("	")).join("\n"), "facts");
   if (facts2(before2) !== facts2(rows)) revisionBump(ctx.root, ctx.clock);
-  return { wrote: true, unanswered, rows: rows.length, open: rows.filter((r) => r.split("	")[2] === "open").length, at };
+  return { wrote: true, unanswered: unanswered2, rows: rows.length, open: rows.filter((r) => r.split("	")[2] === "open").length, at };
 }
 __name(forgeCacheWrite, "forgeCacheWrite");
 function prStateOf(s) {
@@ -64452,7 +67071,7 @@ function prStateOf(s) {
 __name(prStateOf, "prStateOf");
 
 // src/core/housekeeping/report.ts
-var GROUPS = ["needs", "removed", "archived", "waiting", "progress", "filed", "unknown", "expiring", "shelved", "skipped"];
+var GROUPS2 = ["needs", "removed", "archived", "waiting", "progress", "filed", "unknown", "expiring", "shelved", "skipped"];
 function width(s) {
   return Buffer.byteLength(s, "utf8");
 }
@@ -64481,13 +67100,13 @@ function printReport(rows, dry, day, ttl) {
   for (const r of rows) {
     count.set(r.group, (count.get(r.group) ?? 0) + 1);
     const key2 = `${r.group}\0${r.note}`;
-    const list3 = names4.get(key2);
-    if (list3 === void 0) {
+    const list5 = names4.get(key2);
+    if (list5 === void 0) {
       const order = notes.get(r.group) ?? [];
       order.push(r.note);
       notes.set(r.group, order);
       names4.set(key2, [r.tid]);
-    } else list3.push(r.tid);
+    } else list5.push(r.tid);
   }
   const head = {
     needs: "needs you (%d):",
@@ -64502,7 +67121,7 @@ function printReport(rows, dry, day, ttl) {
     skipped: "skipped (%d): not a valid task id, left alone"
   };
   let out5 = "";
-  for (const g of GROUPS) {
+  for (const g of GROUPS2) {
     const n = count.get(g);
     if (n === void 0) continue;
     out5 += `${head[g].replace("%d", String(n))}
@@ -64874,7 +67493,11 @@ async function run(ctx, dry, verbose, o, locked, bumpAtEnd) {
     bumpAtEnd();
     trimLog(logFile(ctx));
     try {
-      trimJournal(ctx, durationSeconds2(cfg(ctx, ctx.keys, "housekeeping.extract_ttl", "180d")));
+      trimStore(ctx, durationSeconds2(cfg(ctx, ctx.keys, "housekeeping.extract_ttl", "180d")), (t) => o.err(t));
+    } catch {
+    }
+    try {
+      await captureSpend(ctx, (t) => o.err(t));
     } catch {
     }
     await new OwnTree(ctx, (t) => o.err(t)).sweep();
@@ -64933,9 +67556,9 @@ async function run(ctx, dry, verbose, o, locked, bumpAtEnd) {
     let isStarted = true;
     let keepNote = "";
     if (st === "consolidated" && branch === "" && baseCommit === "") {
-      const why = await neverStarted(ctx, started2, tid);
-      if (why === void 0) isStarted = false;
-      else keepNote = why;
+      const why2 = await neverStarted(ctx, started2, tid);
+      if (why2 === void 0) isStarted = false;
+      else keepNote = why2;
     }
     const decision = housekeepingDecide({
       status: st,
@@ -64997,7 +67620,11 @@ async function run(ctx, dry, verbose, o, locked, bumpAtEnd) {
     let facts2 = "";
     if (action === "purge") {
       facts2 = taskFacts(ctx, tid);
-      if (!dry) await recordTask(ctx, tid);
+      if (!dry) {
+        await captureExternalReview(ctx, forge, fw, tid);
+        await captureCiRuns(ctx, forge, fw, tid);
+        await recordTask(ctx, tid, (t) => o.err(t));
+      }
       dest = dry ? trashDest(ctx.root, ctx.clock, tid) : purge(ctx, tid);
     }
     if (action === "archive" && !dry) {
@@ -65946,7 +68573,7 @@ function jsonLines(input2) {
     if (!/^[0-9a-fA-F]{4}$/.test(t)) return -1;
     return parseInt(t, 16);
   }, "hex4");
-  const str2 = /* @__PURE__ */ __name((path) => {
+  const str5 = /* @__PURE__ */ __name((path) => {
     p2++;
     let cur = "";
     let pre = `${path}	`;
@@ -66005,7 +68632,7 @@ function jsonLines(input2) {
     const c = s[p2];
     if (c === "{") return object2(path);
     if (c === "[") return array2(path);
-    if (c === '"') return str2(path);
+    if (c === '"') return str5(path);
     const a = p2;
     while (p2 < n) {
       if (",]} 	\r\n".includes(s[p2])) break;
@@ -66027,7 +68654,7 @@ function jsonLines(input2) {
     for (; ; ) {
       ws();
       if (s[p2] !== '"') return false;
-      if (!str2("")) return false;
+      if (!str5("")) return false;
       const k = sv;
       ws();
       if (s[p2] !== ":") return false;
@@ -66225,12 +68852,12 @@ function hunk(h2) {
   if (!rest.startsWith("+")) return void 0;
   const sp2 = rest.indexOf(" ");
   const nw = (sp2 < 0 ? rest : rest.slice(0, sp2)).slice(1);
-  const part = /* @__PURE__ */ __name((s) => {
+  const part2 = /* @__PURE__ */ __name((s) => {
     const c = s.indexOf(",");
     return c < 0 ? [s, "1"] : [s.slice(0, c), s.slice(c + 1)];
   }, "part");
-  const [os, oc] = part(old);
-  const [ns, nc] = part(nw);
+  const [os, oc] = part2(old);
+  const [ns, nc] = part2(nw);
   for (const v of [os, oc, ns, nc]) if (!/^[0-9]+$/.test(v)) return void 0;
   return [Number(os), Number(oc), Number(ns), Number(nc)];
 }
@@ -66582,10 +69209,10 @@ function issueCandidates(pattern, branch, title, body) {
   return lines7;
 }
 __name(issueCandidates, "issueCandidates");
-async function issueLines(p2, baseSha, branch, title, body, read4) {
+async function issueLines(p2, baseSha, branch, title, body, read5) {
   const pattern = await issuePatternAt(p2, baseSha);
   if (pattern === "") return "issue: ask (the base sets no task.issue_pattern; ask the person for the issue or where to find it)\n";
-  if (!read4) return "issue: ask (the forge gave no head branch, title and body to look in; ask the person for the issue or where to find it)\n";
+  if (!read5) return "issue: ask (the forge gave no head branch, title and body to look in; ask the person for the issue or where to find it)\n";
   let found;
   try {
     found = issueCandidates(pattern, branch, title, body);
@@ -66692,8 +69319,8 @@ async function prFetch(p2, args) {
   const dir = await stateDir(p2, pr.n);
   const rec = `${dir}/record`;
   if (isFile(rec)) {
-    const recorded = recordGet(rec, "url");
-    if (recorded !== pr.url) throw die(`pr fetch: pull request ${pr.n} of this clone is already ${recorded}; jig pr cleanup ${pr.n} first`);
+    const recorded2 = recordGet(rec, "url");
+    if (recorded2 !== pr.url) throw die(`pr fetch: pull request ${pr.n} of this clone is already ${recorded2}; jig pr cleanup ${pr.n} first`);
   }
   let wt = worktreePath(p2, pr.n);
   const kind = await worktreeKind(p2, wt);
@@ -66787,7 +69414,7 @@ async function prFetch(p2, args) {
     if (r.code !== 0) throw die(`pr fetch: could not make the worktree ${wt}`);
   }
   wt = physical2(wt);
-  const { accounts, active, tokenEnv: tokenEnv2, login, why } = pr;
+  const { accounts, active, tokenEnv: tokenEnv2, login, why: why2 } = pr;
   mkdirs(dir);
   const now = nowUtc(p2.base.clock);
   writeAtomic2(
@@ -66826,7 +69453,7 @@ fetched_at: ${now}
 `;
   out5 += `state: ${dir}
 `;
-  out5 += login === "ask" ? `login: ask (${why})
+  out5 += login === "ask" ? `login: ask (${why2})
 ` : `login: ${login}
 `;
   out5 += `diff: git -C ${project(p2)} diff ${mb} ${head}
@@ -66854,13 +69481,13 @@ function sharedIssueChecked(who, sid, roadmap, issueOf, warn4) {
   if ("conflict" in a) throw new JigError("usage", `${who}: ${at} has Issue: lines that disagree; keep one`);
   if ("invalid" in a) throw new JigError("usage", `${who}: ${at} has an Issue: line that is not \`Issue: <issue>\`: "${a.invalid}"`);
   if (a.issue === "") return "";
-  const read4 = issueOf(a.issue);
-  if (read4 === void 0) {
+  const read5 = issueOf(a.issue);
+  if (read5 === void 0) {
     warn4(`jig: warning: ${who}: task.issue_pattern is not a pattern awk can read; the Issue: line of ${at} is not checked
 `);
     return "";
   }
-  if (read4 !== a.issue) {
+  if (read5 !== a.issue) {
     throw new JigError("usage", `${who}: ${at} says Issue: ${a.issue}, which is not a whole issue by task.issue_pattern (is it set, in .ai/config.yaml?)`);
   }
   return a.issue;
@@ -66876,11 +69503,11 @@ __name(sharedIssueOrNone, "sharedIssueOrNone");
 function sharedIdRefusal(sid, issue2, tid, issueOf) {
   const own2 = issueOf(tid);
   if (own2 === issue2) return void 0;
-  const share = `the items of ${sid} share ${issue2}`;
-  if (own2 !== void 0 && own2 !== "") return `${share}, and ${tid} carries ${own2}`;
+  const share2 = `the items of ${sid} share ${issue2}`;
+  if (own2 !== void 0 && own2 !== "") return `${share2}, and ${tid} carries ${own2}`;
   const named = `${issue2}-${tid}`;
-  if (issueOf(named) !== issue2) return `${share}, and ${tid} cannot carry it: ${named} is no id by task.issue_pattern`;
-  return `${share}, and ${tid} carries none; file it as ${named}`;
+  if (issueOf(named) !== issue2) return `${share2}, and ${tid} cannot carry it: ${named} is no id by task.issue_pattern`;
+  return `${share2}, and ${tid} carries none; file it as ${named}`;
 }
 __name(sharedIdRefusal, "sharedIdRefusal");
 
@@ -67393,14 +70020,14 @@ function need(flag, left) {
   if (left < 2) throw new JigError("usage", `spec item: ${flag} requires a value`);
 }
 __name(need, "need");
-function parse5(argv, usage4) {
+function parse7(argv, usage4) {
   const all = argv.filter((a) => a !== "--json");
   if (all.length < 2) throw new JigError("usage", `spec item: missing arguments; ${usage4}`);
-  const sub = all[0];
+  const sub2 = all[0];
   const id = all[1];
   let args = all.slice(2);
   let item2 = "";
-  switch (sub) {
+  switch (sub2) {
     case "add":
       break;
     case "check":
@@ -67411,16 +70038,16 @@ function parse5(argv, usage4) {
       break;
     case "move":
     case "file":
-      if (args.length < 1) throw new JigError("usage", `spec item ${sub}: missing the item`);
+      if (args.length < 1) throw new JigError("usage", `spec item ${sub2}: missing the item`);
       item2 = args[0];
       args = args.slice(1);
-      if (item2.startsWith("-")) throw new JigError("usage", `spec item ${sub}: missing the item before ${item2}`);
+      if (item2.startsWith("-")) throw new JigError("usage", `spec item ${sub2}: missing the item before ${item2}`);
       break;
     default:
-      throw new JigError("usage", `spec item: unknown subcommand: ${sub}; ${usage4}`);
+      throw new JigError("usage", `spec item: unknown subcommand: ${sub2}; ${usage4}`);
   }
   if (!validId(id)) throw new JigError("usage", `spec item: invalid spec id: ${id}`);
-  const p2 = { sub, id, item: item2, phase: "", text: "", after: "", place: "", task: "", rev: "", merged: false, isNew: false, goalGiven: false, goal: "" };
+  const p2 = { sub: sub2, id, item: item2, phase: "", text: "", after: "", place: "", task: "", rev: "", merged: false, isNew: false, goalGiven: false, goal: "" };
   let newTask = "";
   let revGiven = false;
   let taskGiven = false;
@@ -67428,7 +70055,7 @@ function parse5(argv, usage4) {
   for (let i = 0; i < args.length; ) {
     const a = args[i];
     const left = args.length - i;
-    const unexpected = /* @__PURE__ */ __name(() => new JigError("usage", `spec item ${sub}: unexpected argument: ${a}`), "unexpected");
+    const unexpected = /* @__PURE__ */ __name(() => new JigError("usage", `spec item ${sub2}: unexpected argument: ${a}`), "unexpected");
     switch (a) {
       case "--revision":
         need(a, left);
@@ -67437,25 +70064,25 @@ function parse5(argv, usage4) {
         i += 2;
         break;
       case "--merged":
-        if (sub !== "check") throw unexpected();
+        if (sub2 !== "check") throw unexpected();
         p2.merged = true;
         i++;
         break;
       case "--phase":
-        if (sub === "file" || sub === "check") throw unexpected();
+        if (sub2 === "file" || sub2 === "check") throw unexpected();
         need(a, left);
         p2.phase = args[i + 1];
         i += 2;
         break;
       case "--text":
-        if (sub !== "add") throw unexpected();
+        if (sub2 !== "add") throw unexpected();
         need(a, left);
         p2.text = args[i + 1];
         i += 2;
         break;
       case "--after":
-        if (sub === "file" || sub === "check") throw unexpected();
-        if (p2.place !== "") throw new JigError("usage", `spec item ${sub}: give one of --after, --top, --bottom`);
+        if (sub2 === "file" || sub2 === "check") throw unexpected();
+        if (p2.place !== "") throw new JigError("usage", `spec item ${sub2}: give one of --after, --top, --bottom`);
         need(a, left);
         p2.place = "after";
         p2.after = args[i + 1];
@@ -67463,26 +70090,26 @@ function parse5(argv, usage4) {
         break;
       case "--top":
       case "--bottom":
-        if (sub === "file" || sub === "check") throw unexpected();
-        if (p2.place !== "") throw new JigError("usage", `spec item ${sub}: give one of --after, --top, --bottom`);
+        if (sub2 === "file" || sub2 === "check") throw unexpected();
+        if (p2.place !== "") throw new JigError("usage", `spec item ${sub2}: give one of --after, --top, --bottom`);
         p2.place = a === "--top" ? "top" : "bottom";
         i++;
         break;
       case "--task":
-        if (sub !== "file") throw unexpected();
+        if (sub2 !== "file") throw unexpected();
         need(a, left);
         p2.task = args[i + 1];
         taskGiven = true;
         i += 2;
         break;
       case "--new":
-        if (sub !== "file") throw unexpected();
+        if (sub2 !== "file") throw unexpected();
         need(a, left);
         newTask = args[i + 1];
         i += 2;
         break;
       case "--goal":
-        if (sub !== "file") throw unexpected();
+        if (sub2 !== "file") throw unexpected();
         need(a, left);
         p2.goal = args[i + 1];
         goalGiven = true;
@@ -67494,8 +70121,8 @@ function parse5(argv, usage4) {
   }
   if (revGiven && p2.rev === "") throw new JigError("usage", "spec item: --revision is empty");
   if (p2.rev !== "" && !REVISION.test(p2.rev)) throw new JigError("usage", `spec item: --revision is not a revision: ${p2.rev}`);
-  if (p2.phase !== "" && /[^0-9]/.test(p2.phase)) throw new JigError("usage", `spec item ${sub}: --phase is a number: ${p2.phase}`);
-  switch (sub) {
+  if (p2.phase !== "" && /[^0-9]/.test(p2.phase)) throw new JigError("usage", `spec item ${sub2}: --phase is a number: ${p2.phase}`);
+  switch (sub2) {
     case "add": {
       if (p2.phase === "") throw new JigError("usage", "spec item add: --phase is required");
       const t = bytesOf(p2.text).replace(/[\t\r\n]/g, " ").replace(RE_LEAD, "").replace(RE_TRAIL, "");
@@ -67527,7 +70154,7 @@ function parse5(argv, usage4) {
   }
   return p2;
 }
-__name(parse5, "parse");
+__name(parse7, "parse");
 function where2(m, p2, sec, skip, lines7, branch) {
   if (p2.place === "after") {
     const i = mapFind(m, p2.after, p2.id, branch);
@@ -67697,7 +70324,7 @@ function itemJson2(it, phase) {
 }
 __name(itemJson2, "itemJson");
 async function specItem(init, args, json2, out5, usage4, issueFromId2) {
-  const p2 = parse5(args, usage4);
+  const p2 = parse7(args, usage4);
   const ctx = await init();
   const merged2 = p2.sub === "check" && p2.merged ? mergedTaskIds(ctx.root) : /* @__PURE__ */ new Set();
   const ot = new OwnTree(ctx, (t) => out5.err(t));
@@ -68281,9 +70908,9 @@ async function finishByTask(ctx, step, id, epic, here2) {
   if (flow !== "staging") return "";
   const task = finishingTask(ctx, here2);
   if (task !== "" && step === "finish") return "";
-  const why = `on the staging flow ${epic} reaches ${baseBranch(ctx)} through ${cfg(ctx, ctx.keys, "git.staging_branch", "") || "the staging branch"}, as a task`;
-  if (task !== "") return `${why}; ship this branch with \`jig task ship ${task} --message-file <file>\``;
-  return `${why}. File one whose task.md has the line \`Spec: ${AI_DIR4}/specs/${id}/\`, start it with \`jig task start <id> --finish-epic\`, and on its branch run \`jig spec epic ${id} --finish\`, then \`jig task ship <id>\``;
+  const why2 = `on the staging flow ${epic} reaches ${baseBranch(ctx)} through ${cfg(ctx, ctx.keys, "git.staging_branch", "") || "the staging branch"}, as a task`;
+  if (task !== "") return `${why2}; ship this branch with \`jig task ship ${task} --message-file <file>\``;
+  return `${why2}. File one whose task.md has the line \`Spec: ${AI_DIR4}/specs/${id}/\`, start it with \`jig task start <id> --finish-epic\`, and on its branch run \`jig spec epic ${id} --finish\`, then \`jig task ship <id>\``;
 }
 __name(finishByTask, "finishByTask");
 
@@ -68386,19 +71013,19 @@ function epicWrite(ctx, roadmap, branch, release, out5) {
     if (release !== "") lines7.push(`Release: ${release}`);
   }, "declare");
   const blank = new RegExp(`^${SP2}*$`);
-  let pending2 = false;
+  let pending3 = false;
   let done = false;
   for (const l of awkLines(text0)) {
     if (release !== "" && l.startsWith("Release:")) continue;
-    if (pending2 && !done && blank.test(l)) {
+    if (pending3 && !done && blank.test(l)) {
       declare2();
       done = true;
     }
     lines7.push(l);
-    if (!pending2 && l.startsWith("Destination:")) pending2 = true;
+    if (!pending3 && l.startsWith("Destination:")) pending3 = true;
   }
   if (!done) {
-    if (!pending2) throw die(`spec epic: ${roadmap} has no Destination: line to put the Epic: line after`);
+    if (!pending3) throw die(`spec epic: ${roadmap} has no Destination: line to put the Epic: line after`);
     declare2();
   }
   if (!replaceByteString(roadmap, `${lines7.join("\n")}
@@ -68522,8 +71149,8 @@ async function reopen(ctx, id, out5) {
   const listed = await git(ctx, ctx.root, ["ls-tree", "-r", "--name-only", src, "--", `${rel}/`]);
   for (const path of text(listed.stdout).split("\n")) {
     if (path === "") continue;
-    const sub = path.startsWith(`${rel}/`) ? path.slice(rel.length + 1) : path;
-    const target = paths.join(tmp, sub);
+    const sub2 = path.startsWith(`${rel}/`) ? path.slice(rel.length + 1) : path;
+    const target = paths.join(tmp, sub2);
     const content = await showPath(ctx, src, path);
     if (!makeDirs5(paths.dirname(target)) || content === void 0 || !writeByteString(target, content)) {
       trashPartial(ctx, tmp, id);
@@ -68643,26 +71270,26 @@ async function contextGate(ctx, id, err) {
   const cls = stateGet(ctx, id, "class");
   const filedUnder = stateGet(ctx, id, "context_guard") === "required";
   const refuses = filedUnder && REFUSED.has(cls);
-  const why = !filedUnder ? `${id} was filed before this check, so this passes` : cls === "" ? "a task with no class passes" : `a ${cls} task passes`;
+  const why2 = !filedUnder ? `${id} was filed before this check, so this passes` : cls === "" ? "a task with no class passes" : `a ${cls} task passes`;
   let rows;
   try {
     rows = await diffAcknowledgements({ ...ctx, root: dir }, id, "implement", { out: /* @__PURE__ */ __name(() => void 0, "out"), err });
   } catch (e) {
     if (refuses) throw e;
-    warn(err, `task set: context check could not run (${e instanceof Error ? e.message : String(e)}); ${why}`);
+    warn(err, `task set: context check could not run (${e instanceof Error ? e.message : String(e)}); ${why2}`);
     return;
   }
   const owed = rows.filter((r) => r.ack !== "current");
   if (owed.length === 0) return;
   const head = `context: ${owed.length} of ${rows.length} document(s) the task's change binds are not acknowledged`;
-  const list3 = owed.map((r) => `  ${r.path}  (${r.reason}${r.ack === "stale" ? "; changed since it was acknowledged" : ""})
+  const list5 = owed.map((r) => `  ${r.path}  (${r.reason}${r.ack === "stale" ? "; changed since it was acknowledged" : ""})
 `).join("");
   const how = `read them, then: jig context acknowledge --task ${id} --stage implement --files <list>
 (jig context guard --task ${id} --stage implement, run in ${dir}, shows the same)`;
   if (refuses) throw die(`task set: ${head}:
-${list3}${how}`);
-  warn(err, `task set: ${head}; ${why}:
-${list3}${how}`);
+${list5}${how}`);
+  warn(err, `task set: ${head}; ${why2}:
+${list5}${how}`);
 }
 __name(contextGate, "contextGate");
 
@@ -68705,8 +71332,8 @@ function chomped(b) {
 }
 __name(chomped, "chomped");
 async function gateHooks(ctx, id, gate, cmd, err) {
-  const list3 = cfgList(ctx, ctx.keys, `hooks.${gate}`).filter((p2) => p2 !== "");
-  if (list3.length === 0) return;
+  const list5 = cfgList(ctx, ctx.keys, `hooks.${gate}`).filter((p2) => p2 !== "");
+  if (list5.length === 0) return;
   const tree = await hookTree(ctx, id);
   if (tree === "") {
     throw die(`${cmd}: hooks.${gate} cannot run: ${stateGet(ctx, id, "branch")} is not checked out in any tree of this repository; check it out, or run from its worktree`);
@@ -68728,7 +71355,7 @@ async function gateHooks(ctx, id, gate, cmd, err) {
   const before2 = await treePrint(ctx, tree);
   let refused = "";
   let timedOut = false;
-  for (const p2 of list3) {
+  for (const p2 of list5) {
     const problem = hookProblem(tree, p2);
     if (problem !== "") {
       const reason = waiverReason(ctx, id, gate, p2);
@@ -68924,10 +71551,10 @@ async function closeRefusal(ctx, forge, id, adopt) {
   }
   const pr = adopt !== void 0 ? adopt.url : stateGet(ctx, id, "pr_url");
   if (pr !== "") {
-    const { state: st, why } = await forge.prStateWhy(pr);
+    const { state: st, why: why2 } = await forge.prStateWhy(pr);
     const state = st === "" ? "unknown" : st;
-    if (state === "unknown" && why !== "") {
-      return `task set: status consolidated requires its pull request to be merged: ${pr} is unknown, the forge could not be asked (${why}); it may already be merged: run this same command again once the forge answers, and merge it first if it is not`;
+    if (state === "unknown" && why2 !== "") {
+      return `task set: status consolidated requires its pull request to be merged: ${pr} is unknown, the forge could not be asked (${why2}); it may already be merged: run this same command again once the forge answers, and merge it first if it is not`;
     }
     if (state !== "merged") return `task set: status consolidated requires its pull request to be merged: ${pr} is ${state}; merge it, then run this again`;
   }
@@ -69662,9 +72289,9 @@ async function notesGap(ctx, tip, head = "HEAD") {
   const n = c.code === 0 ? Number(text(c.stdout).trim()) : 0;
   if (!(n > 0)) return "";
   const l = await git(ctx, ctx.root, ["log", "--first-parent", "--format=  %h %s", `${through}..${tip}`]);
-  const list3 = (l.code === 0 ? text(l.stdout) : "").replace(/\n+$/, "").split("\n").slice(0, 5).join("\n");
+  const list5 = (l.code === 0 ? text(l.stdout) : "").replace(/\n+$/, "").split("\n").slice(0, 5).join("\n");
   return `${n} commit(s) reached the base after the commit the release notes describe (${await short(ctx, through)}):
-${list3}
+${list5}
 describe them in the notes, record the new tip of the base as Release-Notes-Through, and run again
 `;
 }
@@ -69720,6 +72347,16 @@ function reopenRefusal(fid, severity, current3, reason) {
   return "";
 }
 __name(reopenRefusal, "reopenRefusal");
+function runFinder(ctx, id) {
+  const journal3 = lastRun(readAutopilotJournal(ctx, id));
+  const after = journal3.length > 0 ? marksAfterRun(ctx, id) : [];
+  const run3 = journal3.length > 0 ? journal3 : readMarks(ctx, id);
+  if (run3.length === 0) return { finder: "", round: "" };
+  const stage3 = stageInProgress(after.length > 0 ? after : run3);
+  const finder = stage3 === void 0 ? "" : isReviewStage(stage3) ? "review" : stage3 === "verify" ? "verify" : "";
+  return { finder, round: String(reviewRounds(run3) + reviewRounds(after)) };
+}
+__name(runFinder, "runFinder");
 async function taskFinding(ctx, args, out5, err) {
   const action = args[0] ?? "";
   const rest = args.slice(1);
@@ -69735,6 +72372,7 @@ async function findingAdd(ctx, args, out5, err) {
   let severity;
   let where3;
   let summary3;
+  let foundBy;
   for (let i = 1; i < args.length; ) {
     const a = args[i];
     const has = args.length - i >= 2;
@@ -69748,6 +72386,9 @@ async function findingAdd(ctx, args, out5, err) {
     } else if (a === "--summary") {
       if (!has) throw die("task finding add: --summary requires a value");
       summary3 = v;
+    } else if (a === "--found-by") {
+      if (!has) throw die("task finding add: --found-by requires a value");
+      foundBy = v;
     } else throw die(`task finding add: unknown argument: ${a}`);
     i += 2;
   }
@@ -69755,13 +72396,15 @@ async function findingAdd(ctx, args, out5, err) {
   if (where3 === void 0) throw die("task finding add: --where is required");
   if (summary3 === void 0) throw die("task finding add: --summary is required");
   if (!["P0", "P1", "P2", "P3"].includes(severity)) throw die(`task finding add: invalid severity: ${severity} (expected P0|P1|P2|P3)`);
+  if (foundBy !== void 0 && !FINDERS.includes(foundBy)) throw die(`task finding add: invalid --found-by: ${foundBy} (expected ${FINDERS.join("|")})`);
   if (summary3 === "") throw die("task finding add: --summary must not be empty");
   if (!validField2(where3)) throw die("task finding add: --where must be a single line with no tab");
   if (!validField2(summary3)) throw die("task finding add: --summary must be a single line with no tab");
   const file2 = paths.join(dir, "findings");
   const text3 = isFile(file2) ? readText(file2) ?? "" : void 0;
   const fid = nextFindingId(text3);
-  const line = `${fid}	${severity}	open	${where3}	${summary3}	${today(ctx.clock)}	
+  const seen = runFinder(ctx, id);
+  const line = `${fid}	${severity}	open	${where3}	${summary3}	${today(ctx.clock)}		${foundBy ?? seen.finder}	${seen.round}
 `;
   replaceTaskFile(file2, `${text3 ?? ""}${line}`);
   recordChanged(ctx, err);
@@ -69974,6 +72617,7 @@ async function unmergedTasks(ctx, want) {
 __name(unmergedTasks, "unmergedTasks");
 
 // src/core/task/ship.ts
+init_clock();
 init_state_read();
 init_flat();
 
@@ -70293,22 +72937,22 @@ async function taskResume(ctx, args, err) {
   land2(ctx, id, tmp, err);
   const n = tree === "" ? void 0 : countLines(await gitOut5(ctx, tree, ["status", "--porcelain"]));
   const known = await resumeOverlap(ctx, id, tree, branch);
-  const overlap2 = known ?? [];
+  const overlap3 = known ?? [];
   let out5 = `resumed ${id} (paused ${days} days)
 `;
   if (n !== void 0 && n !== 0) out5 += `uncommitted: ${n} files
 `;
   if (stashLine !== "") out5 += `${stashLine}
 `;
-  if (overlap2.length > 0) {
-    out5 += `overlap: ${overlap2.length} files you changed also changed on ${taskBase(ctx, id)}
+  if (overlap3.length > 0) {
+    out5 += `overlap: ${overlap3.length} files you changed also changed on ${taskBase(ctx, id)}
 `;
-    for (const f of overlap2) out5 += `  ${f}
+    for (const f of overlap3) out5 += `  ${f}
 `;
   }
   if (parked !== void 0) out5 += `still parked (${parkedWords2(parked)}): jig task resume ${id} again to fix it
 `;
-  const record4 = `{"paused_days":${jsonIntOrNull(String(days))},"stash":${sha4 === "" ? "null" : `{"sha":${jsonQuote(sha4)},"applied":true}`},"uncommitted":${n === void 0 ? "null" : String(n)},"overlap":${known === void 0 ? "null" : `[${overlap2.map(jsonQuote).join(",")}]`},"parked":null}`;
+  const record4 = `{"paused_days":${jsonIntOrNull(String(days))},"stash":${sha4 === "" ? "null" : `{"sha":${jsonQuote(sha4)},"applied":true}`},"uncommitted":${n === void 0 ? "null" : String(n)},"overlap":${known === void 0 ? "null" : `[${overlap3.map(jsonQuote).join(",")}]`},"parked":null}`;
   return { out: out5, rc: 0, record: record4 };
 }
 __name(taskResume, "taskResume");
@@ -70471,10 +73115,10 @@ var Run = class {
    * when git sees nothing new; the staged tree is gone either way.
    */
   async place(staged2, dst, path, action) {
-    const share = action === "share";
-    const doing = share ? "sharing" : "carrying";
-    const done = share ? "shared" : "carried";
-    const again = share ? "run `jig task bootstrap`" : "carry it again";
+    const share2 = action === "share";
+    const doing = share2 ? "sharing" : "carrying";
+    const done = share2 ? "shared" : "carried";
+    const again = share2 ? "run `jig task bootstrap`" : "carry it again";
     if (lexists(dst)) {
       this.warn(`${path} appeared in the worktree while it was being ${done}; left alone`);
       this.discard(this.staging, staged2);
@@ -70482,7 +73126,7 @@ var Run = class {
     }
     const stagedInode = inodeOf(staged2);
     if (!renameOk(staged2, dst)) {
-      this.warn(`could not ${share ? "share" : "carry"} ${path} into the worktree`);
+      this.warn(`could not ${share2 ? "share" : "carry"} ${path} into the worktree`);
       this.discard(this.staging, staged2);
       return false;
     }
@@ -70725,7 +73369,7 @@ async function bootstrapWorktree(ctx, owner2, tree, verb, id, taskShares, err) {
         run3.warn(`refusing to carry ${path}: ${problem}`);
         continue;
       }
-      const over2 = overlap(path, sharedPaths);
+      const over2 = overlap2(path, sharedPaths);
       if (over2 !== void 0) {
         run3.warn(`not carrying ${path}: it overlaps ${over2}, which is shared; a copy of shared work would be a second, diverging clone`);
         continue;
@@ -70778,9 +73422,9 @@ async function bootstrapWorktree(ctx, owner2, tree, verb, id, taskShares, err) {
   }
 }
 __name(bootstrapWorktree, "bootstrapWorktree");
-function overlap(path, list3) {
+function overlap2(path, list5) {
   const p2 = lower2(path);
-  for (const s of list3) {
+  for (const s of list5) {
     if (s === "") continue;
     const l = lower2(s);
     if (`${l}/`.startsWith(`${p2}/`)) return s;
@@ -70788,7 +73432,7 @@ function overlap(path, list3) {
   }
   return void 0;
 }
-__name(overlap, "overlap");
+__name(overlap2, "overlap");
 function missingReport(run3, prof, missing) {
   for (const [source, path] of missing) {
     let install = "";
@@ -71515,8 +74159,8 @@ __name(landCommandRefusal, "landCommandRefusal");
 function requestReviewRefusal(ctx, id, prState2) {
   const pr = stateGet(ctx, id, "pr_url");
   if (pr === "") return `task request-review: ${id} has no pull request; run jig task ship ${id} first`;
-  const why = prStateRefusal("task request-review", id, pr, prState2);
-  if (why !== "") return why;
+  const why2 = prStateRefusal("task request-review", id, pr, prState2);
+  if (why2 !== "") return why2;
   return prBusyRefusal(ctx, "task request-review", id, "");
 }
 __name(requestReviewRefusal, "requestReviewRefusal");
@@ -71553,8 +74197,8 @@ async function mergePrRefusal(ctx, id, prState2, listing) {
   }
   const pr = stateGet(ctx, id, "pr_url");
   if (pr === "") return `task merge-pr: ${id} has no pull request; run jig task ship ${id} first`;
-  const why = prStateRefusal("task merge-pr", id, pr, prState2);
-  if (why !== "") return why;
+  const why2 = prStateRefusal("task merge-pr", id, pr, prState2);
+  if (why2 !== "") return why2;
   return prBusyRefusal(ctx, "task merge-pr", id, "merges");
 }
 __name(mergePrRefusal, "mergePrRefusal");
@@ -71583,7 +74227,7 @@ async function promoteCommandRefusal(ctx, id) {
   return promoteRefusal(ctx, id, listing);
 }
 __name(promoteCommandRefusal, "promoteCommandRefusal");
-function commandOf(ctx, id, action) {
+function commandOf2(ctx, id, action) {
   switch (action) {
     case "start":
       return `jig task start ${id}`;
@@ -71633,14 +74277,14 @@ function commandOf(ctx, id, action) {
       return `jig spec drop ${id} --json`;
   }
 }
-__name(commandOf, "commandOf");
+__name(commandOf2, "commandOf");
 async function actionsTable(ctx, id, pr, listing) {
   const status = stateGet(ctx, id, "status");
   let gatesMemo;
   const gates = /* @__PURE__ */ __name(() => gatesMemo ??= shipGates(ctx, id), "gates");
   const rows = [];
   for (const action of TASK_ACTIONS) {
-    let command = commandOf(ctx, id, action);
+    let command = commandOf2(ctx, id, action);
     let reason = "";
     try {
       reason = await rowReason(ctx, id, action, status, pr, listing, gates);
@@ -72027,7 +74671,7 @@ async function stagingWithin(ctx, tips, base2, staging) {
     if (staging.has(c)) continue;
     for (const p2 of ps) if (staging.has(p2)) found.set(p2, c);
   }
-  return [...found].map(([commit2, merge2]) => ({ commit: commit2, merge: merge2 }));
+  return [...found].map(([commit2, merge3]) => ({ commit: commit2, merge: merge3 }));
 }
 __name(stagingWithin, "stagingWithin");
 async function branchCarriesStaging(ctx, tipRef, baseRef3, stagingRef, heads = [], isTask = underTask, epics = []) {
@@ -72046,9 +74690,9 @@ async function branchCarriesStaging(ctx, tipRef, baseRef3, stagingRef, heads = [
   }
   const tips = /* @__PURE__ */ new Map();
   for (const l of lines4((await out3(ctx, ["for-each-ref", "--format=%(objectname) %(refname)", "refs/remotes/origin"])).text)) {
-    const [obj = "", ref = ""] = l.split(" ");
+    const [obj3 = "", ref = ""] = l.split(" ");
     if (ref === `refs/remotes/origin/${baseName2}` || ref === "refs/remotes/origin/HEAD" || isTask(strip2(ref))) continue;
-    if (obj !== "") tips.set(obj, ref);
+    if (obj3 !== "") tips.set(obj3, ref);
   }
   return judge2(ctx, { staging, base: baseName2, top: tip, sfp, tips, isTask, epics, asked: /* @__PURE__ */ new Map() }, tip, base2, stage3, 0, heads);
 }
@@ -72113,12 +74757,12 @@ async function whatIs(ctx, w, p2, base2, stage3, depth) {
   }
   if (dep !== "") {
     if (depth >= 4) return `${dep}, which itself is nested too deep to judge`;
-    const sub = await judge2(ctx, w, p2, base2, stage3, depth + 1, []);
-    if (sub.length === 0) return void 0;
-    const why = sub[0].split("	")[2] ?? "";
-    if (why.startsWith("cut from ")) return `${dep}, which itself is ${why}`;
-    if (why.endsWith(", which itself is nested too deep to judge")) return `${dep}, which itself is nested too deep to judge`;
-    return `${dep}, which itself carries ${why}`;
+    const sub2 = await judge2(ctx, w, p2, base2, stage3, depth + 1, []);
+    if (sub2.length === 0) return void 0;
+    const why2 = sub2[0].split("	")[2] ?? "";
+    if (why2.startsWith("cut from ")) return `${dep}, which itself is ${why2}`;
+    if (why2.endsWith(", which itself is nested too deep to judge")) return `${dep}, which itself is nested too deep to judge`;
+    return `${dep}, which itself carries ${why2}`;
   }
   if (await isAncestor3(ctx, w, p2, stage3)) return w.staging;
   const notTask = /* @__PURE__ */ __name((r) => !w.isTask(strip2(r)), "notTask");
@@ -72292,8 +74936,8 @@ async function taskList(ctx, args) {
 __name(taskList, "taskList");
 
 // src/core/task/json.ts
-function idsJson(list3) {
-  return `[${list3.split(",").filter((x) => x !== "").map(jsonQuote).join(",")}]`;
+function idsJson(list5) {
+  return `[${list5.split(",").filter((x) => x !== "").map(jsonQuote).join(",")}]`;
 }
 __name(idsJson, "idsJson");
 function reviewJson(review, waiting) {
@@ -72541,7 +75185,7 @@ async function taskListJson(ctx, args) {
   const rows = [];
   for (const [i, json2] of (await inOrder(sel.ids, (id) => taskJson(ctx, id, listing))).entries()) rows.push(`${sel.ids[i]}	${json2}`);
   const sorted = sortBytes(rows).map((r) => r.slice(r.indexOf("	") + 1));
-  const run3 = lastRun(ctx);
+  const run3 = lastRun2(ctx);
   const hk = run3 === void 0 ? "null" : `{"ran_at":${jsonQuote(run3.at)},"forge":${jsonStrOrNull(run3.forge === "-" ? "" : run3.forge)}}`;
   return `{"tasks":[${sorted.join(",")}],"hidden":${sel.hidden},"archived":${sel.archived},"housekeeping":${hk}}
 `;
@@ -72599,15 +75243,15 @@ function approvalVerdict(o) {
   }
   const a = o.approval ?? { state: "unknown", pending: [] };
   if (a.state === "approved") return { land: true, line: "", rc: 0, code: "", without: "", keepWord: false };
-  let why;
-  if (a.state === "changes") why = "changes requested";
-  else if (a.state === "waiting") why = a.pending.length > 0 ? `waiting for ${listWords(a.pending)}` : "waiting for more approvals";
-  else if (a.state === "none") why = "no review";
-  else why = "the forge cannot say";
+  let why2;
+  if (a.state === "changes") why2 = "changes requested";
+  else if (a.state === "waiting") why2 = a.pending.length > 0 ? `waiting for ${listWords(a.pending)}` : "waiting for more approvals";
+  else if (a.state === "none") why2 = "no review";
+  else why2 = "the forge cannot say";
   if (o.without) {
     return {
       land: true,
-      line: `${who}: landing ${pr} without an approval (${why}), at the person's word (--without-review)
+      line: `${who}: landing ${pr} without an approval (${why2}), at the person's word (--without-review)
 `,
       rc: 0,
       code: "",
@@ -72616,15 +75260,15 @@ function approvalVerdict(o) {
     };
   }
   const waits = /* @__PURE__ */ __name((line) => ({ land: false, line, rc: 0, code: "not-approved", without: "", keepWord: false }), "waits");
-  if (o.review === "require") return waits(`not landed: ${pr} is not approved (${why}) and git.staging_review is require; ${id} waits for review
+  if (o.review === "require") return waits(`not landed: ${pr} is not approved (${why2}) and git.staging_review is require; ${id} waits for review
 `);
-  if (o.nobodyAnswers) return waits(`not landed: ${pr} is not approved (${why}) and an unattended run waits; ${id} waits for review
+  if (o.nobodyAnswers) return waits(`not landed: ${pr} is not approved (${why2}) and an unattended run waits; ${id} waits for review
 `);
-  if (o.byHuman) return waits(`not landed: ${pr} is not approved (${why}); land it without review, or wait for review
+  if (o.byHuman) return waits(`not landed: ${pr} is not approved (${why2}); land it without review, or wait for review
 `);
   return {
     land: false,
-    line: `${who}: ${pr} is not approved (${why}). Ask the person: land without review \u2014 jig task land ${id} --without-review \u2014 or wait for review (the pull request stays open)
+    line: `${who}: ${pr} is not approved (${why2}). Ask the person: land without review \u2014 jig task land ${id} --without-review \u2014 or wait for review (the pull request stays open)
 `,
     rc: 3,
     code: "",
@@ -72925,7 +75569,7 @@ ${note}`;
     if (kind === "github") await this.forge.ghRequire(who);
     const prdo = new PrdoForge(ctx, this.err, this.forge);
     if (into === "") {
-      let why = "";
+      let why2 = "";
       let placed = "";
       try {
         kind = await this.forge.forgeKind();
@@ -72938,10 +75582,10 @@ ${note}`;
           placed = (await prdo.view(pr)).base;
         } catch (e) {
           if (!(e instanceof ForgeFailed)) throw e;
-          why = e.message;
+          why2 = e.message;
         }
       }
-      if (placed === "") throw this.refuse("forge-unavailable", `${who}: the forge could not say which branch ${pr} goes into${why !== "" ? ` (${why})` : ""}; nothing was merged. Run again`);
+      if (placed === "") throw this.refuse("forge-unavailable", `${who}: the forge could not say which branch ${pr} goes into${why2 !== "" ? ` (${why2})` : ""}; nothing was merged. Run again`);
       into = placed;
       if (this.byHuman) recordInto = into;
       else await rewriteState(ctx, id, who, "pr_into", into, this.err);
@@ -73164,9 +75808,9 @@ ${note}`;
     } else body += `Landed on ${staging}.
 `;
     if (this.without !== "") {
-      const why = this.without === "at the person's word" ? "Landed without an approval, at the person's word." : `Landed without an approval: ${this.without}.`;
+      const why2 = this.without === "at the person's word" ? "Landed without an approval, at the person's word." : `Landed without an approval: ${this.without}.`;
       body += `
-${why}
+${why2}
 `;
     }
     const f = tempFile2(this.ctx, "jig-land-comment", body);
@@ -73234,8 +75878,8 @@ async function cleanBranchRefusal(ctx, who, id, tip, base2, staging, refuse5 = (
   if (carried.length === 0) return epics;
   const n = carried.length;
   const [, merge0 = "", what = ""] = carried[0].split("	");
-  const merge2 = merge0 === "the merge in progress" ? "the merge in progress, not committed yet" : merge0;
-  if (merge2 === "-") {
+  const merge3 = merge0 === "the merge in progress" ? "the merge in progress, not committed yet" : merge0;
+  if (merge3 === "-") {
     throw refuse5(
       "carries-staging",
       `${who}: ${br} is ${what}, not ${base2}: ${n} commit(s) of its first-parent line are on ${staging}'s own. A task branch stays clean until it reaches ${base2}: only ${base2} and clean task branches may be merged into it. Rebuild it from its own commits on ${base2} and ship again; a conflict with ${staging} is resolved on ${staging} when the task lands`
@@ -73243,7 +75887,7 @@ async function cleanBranchRefusal(ctx, who, id, tip, base2, staging, refuse5 = (
   }
   throw refuse5(
     "carries-staging",
-    `${who}: ${br} carries ${n} commit(s) that ${base2} does not have, through a merge of ${what} into the branch (${merge2}). A task branch stays clean until it reaches ${base2}: only ${base2} and clean task branches may be merged into it. Rebuild it without that merge (its own commits on ${base2}) and ship again; a conflict with ${staging} is resolved on ${staging} when the task lands`
+    `${who}: ${br} carries ${n} commit(s) that ${base2} does not have, through a merge of ${what} into the branch (${merge3}). A task branch stays clean until it reaches ${base2}: only ${base2} and clean task branches may be merged into it. Rebuild it without that merge (its own commits on ${base2}) and ship again; a conflict with ${staging} is resolved on ${staging} when the task lands`
   );
 }
 __name(cleanBranchRefusal, "cleanBranchRefusal");
@@ -73360,16 +76004,16 @@ __name(taskLand, "taskLand");
 function humanAnswer(id, l, said) {
   if (l.outcome === "") {
     const lines7 = said.split("\n");
-    let why = "";
+    let why2 = "";
     for (const line of lines7) {
       if (line.startsWith("not landed: ")) {
-        why = line.slice("not landed: ".length);
+        why2 = line.slice("not landed: ".length);
         break;
       }
     }
-    if (why === "") why = lines7[0] ?? "";
-    if (l.code === "") return die(`task land: ${id} was not landed: ${why !== "" ? why : "no reason given"}`);
-    return new JigError(asFailureCode(l.code), `task land: ${why !== "" ? why : `${id} was not landed`}`);
+    if (why2 === "") why2 = lines7[0] ?? "";
+    if (l.code === "") return die(`task land: ${id} was not landed: ${why2 !== "" ? why2 : "no reason given"}`);
+    return new JigError(asFailureCode(l.code), `task land: ${why2 !== "" ? why2 : `${id} was not landed`}`);
   }
   if (l.without === "") return { withoutReview: "null" };
   if (l.without === "at the person's word") return { withoutReview: '"person"' };
@@ -73607,8 +76251,8 @@ In the staging flow its pull request goes into ${staging}. Close that pull reque
 }
 __name(foreignPr, "foreignPr");
 async function shipReviewers(ctx, forge, named, staging, land3, level, out5, err) {
-  const unused = /* @__PURE__ */ __name((why) => {
-    out5(`task ship: --reviewer: nobody was asked for a review: ${why}
+  const unused = /* @__PURE__ */ __name((why2) => {
+    out5(`task ship: --reviewer: nobody was asked for a review: ${why2}
 `);
     return "";
   }, "unused");
@@ -73736,6 +76380,8 @@ var Shipment = class {
   err;
   /** The forge the ship asks, as the clone's account; a test hands in its own. */
   forge;
+  /** What the ship has told the metrics store about itself so far; written once, when the ship ends after its commit. */
+  trail = { committed: false, level: "", head: "", url: "", outcome: "failed", code: "" };
   constructor(ctx, a, cwd, temps, out5, err, forge = new Forge(ctx, { at: void 0 }, err)) {
     this.ctx = ctx;
     this.a = a;
@@ -73745,8 +76391,25 @@ var Shipment = class {
     this.err = err;
     this.forge = forge;
   }
-  /** The phases of one ship; the exit status. */
+  /** The phases of one ship, and the line it leaves in the metrics store once it got past its commit; the exit status. */
   async run() {
+    const from = nowUtc(this.ctx.clock);
+    const trail = this.trail;
+    try {
+      return await this.phases();
+    } catch (e) {
+      if (trail.outcome !== "merged" && trail.outcome !== "landed") {
+        trail.outcome = "failed";
+        trail.code = "";
+      }
+      throw e;
+    } finally {
+      if (trail.committed) {
+        await recordShip(this.ctx, this.a.id, { from, level: trail.level, draft: this.a.draft, pr_url: trail.url === "" ? null : trail.url, head: trail.head === "" ? null : trail.head, outcome: trail.outcome, code: trail.code === "" ? null : trail.code });
+      }
+    }
+  }
+  async phases() {
     const lv = await this.level();
     if ("rc" in lv) return lv.rc;
     const f = await this.gates(lv);
@@ -73937,6 +76600,8 @@ Nothing was committed. Stage what belongs to the task (git add -u, git add <path
     }
     if (!draft2) await deferMinor(ctx, id, this.out, this.err);
     await shipCommit(ctx, WHO2, m.messageFile, inputs, this.out, this.err);
+    this.trail.committed = true;
+    this.trail.level = f.level;
     if (m.through !== "") {
       const from = await sha2(ctx, `refs/remotes/origin/${f.base}`) !== "" ? `refs/remotes/origin/${f.base}` : f.base;
       if (await notesThrough(ctx, from) !== m.through) {
@@ -73949,7 +76614,9 @@ Nothing was committed. Stage what belongs to the task (git add -u, git add <path
       }
     }
     if (!draft2) await rewriteState(ctx, id, WHO2, "shipped_head", await sha2(ctx, "HEAD"), this.err);
+    if (!draft2) await markEnd(ctx, id, this.err);
     await this.forge.shipRequireCommits(WHO2, f.branch, f.base, (name) => baseRef2(ctx, name));
+    this.trail.head = await sha2(ctx, "HEAD");
   }
   /**
    * What leaves the machine: the stops at `commit`, at `push` and under an external staging land, a release's notes
@@ -73964,13 +76631,16 @@ Nothing was committed. Stage what belongs to the task (git add -u, git add <path
     const forge = this.forge;
     const out5 = this.out;
     const err = this.err;
+    const trail = this.trail;
     if (level === "commit") {
+      trail.outcome = "committed";
       await resumedDone(ctx, id, draft2, staging, err);
       if (this.a.reviewers.length > 0) out5("task ship: --reviewer: nobody was asked for a review: this ship opens no pull request at this level\n");
       out5("stopped at commit: push is the human's\n");
       return { rc: 0 };
     }
     if (draft2 && staging !== "" && land3 === "external") {
+      trail.outcome = "committed";
       out5(`stopped at commit: a draft is not pushed, since git.staging_land is external and CI lands whatever is pushed to ${branch}; push it once it is finished
 `);
       return { rc: 0 };
@@ -73988,11 +76658,13 @@ The commit stays on ${branch} here; nothing was pushed.`);
     await forge.shipPush(WHO2, branch, out5);
     await resumedDone(ctx, id, draft2, staging, err);
     if (staging !== "" && land3 === "external") {
+      trail.outcome = "pushed";
       out5(`stopped at push: git.staging_land is external, so CI lands ${branch} on ${staging}; no pull request opened
 `);
       return { rc: 0 };
     }
     if (level === "push") {
+      trail.outcome = "pushed";
       out5("stopped at push: the pull request is the human's\n");
       return { rc: 0 };
     }
@@ -74031,6 +76703,8 @@ The commit stays on ${branch} here; nothing was pushed.`);
       reviewers,
       syncDraft: true
     });
+    trail.url = url2;
+    trail.outcome = url2 === "" ? "pushed" : "opened";
     if (url2.startsWith("https://")) {
       await rewriteState(ctx, id, WHO2, "pr_url", url2, err);
       await rewriteState(ctx, id, WHO2, "pr_into", prBase, err);
@@ -74056,13 +76730,16 @@ The commit stays on ${branch} here; nothing was pushed.`);
     if (staging !== "") {
       if (level === "merge" && draft2) out5("not merged: a draft pull request is never merged\n");
       else if (level === "merge" && url2 !== "") {
-        const recorded2 = shippingBegin(ctx, id, err);
+        const recorded3 = shippingBegin(ctx, id, err);
         const landing = new Landing(ctx, forge, out5, err);
         try {
           await landing.land(WHO2, id, false, false, "");
         } finally {
-          if (recorded2) shippingEnd(ctx, id, err);
+          if (recorded3) shippingEnd(ctx, id, err);
         }
+        const landed2 = landing.rc === 0 && (landing.outcome === "landed" || landing.outcome === "already-landed");
+        this.trail.outcome = landed2 ? "landed" : "not-landed";
+        this.trail.code = landed2 ? "" : landing.rc === 5 ? "conflict" : landing.rc === 3 ? "review" : landing.code !== "" ? landing.code : String(landing.rc);
         if (landing.rc !== 0) return landing.rc;
       } else if (level === "merge") out5(`${branch} is not on ${staging} yet: with no pull request to land, landing is the human's
 `);
@@ -74106,13 +76783,16 @@ The commit stays on ${branch} here; nothing was pushed.`);
       }
     }
     const head = await sha2(ctx, "HEAD");
-    const recorded = shippingBegin(ctx, id, err);
+    const recorded2 = shippingBegin(ctx, id, err);
     let merged2 = false;
     try {
       const lastCheck = raise2 !== void 0 ? async () => notesRefusal(ctx, forge, WHO2, base2) : void 0;
-      merged2 = (await forge.shipMerge(WHO2, url2, head, "any", out5, lastCheck)).merged;
+      const answer2 = await forge.shipMerge(WHO2, url2, head, "any", out5, lastCheck);
+      merged2 = answer2.merged;
+      this.trail.outcome = merged2 ? "merged" : "not-merged";
+      this.trail.code = answer2.code;
     } finally {
-      if (recorded) shippingEnd(ctx, id, err);
+      if (recorded2) shippingEnd(ctx, id, err);
     }
     if (!merged2) stillOn(ctx, id, "", out5);
     if (merged2) await forgeCacheNote(ctx, { state: "merged", head: branch, base: prBase, url: url2 });
@@ -74607,8 +77287,8 @@ async function touched(run3) {
   pageTouchLater();
 }
 __name(touched, "touched");
-async function main2(r, p2, clock, sub, args, json2, out5) {
-  switch (sub) {
+async function main2(r, p2, clock, sub2, args, json2, out5) {
+  switch (sub2) {
     // A command that changes a spec redraws the status page (`jig_status_page_touch`); `draft` redraws only when it
     // wrote (`jig_status_page_flush`).
     case "new":
@@ -74623,7 +77303,7 @@ async function main2(r, p2, clock, sub, args, json2, out5) {
       if (args.length > 0) throw new JigError("usage", `spec list: unexpected argument: ${args[0]}`);
       return listText3(await p2.repo(), out5);
     case "read":
-      return read2(p2.repo, json2 ? args.filter((a) => a !== "--json") : args, json2, out5);
+      return read3(p2.repo, json2 ? args.filter((a) => a !== "--json") : args, json2, out5);
     case "draft":
       await draft({ repo: p2.repo, init: p2.init, cwd: r.cwd, stdin: r.stdin, clock, out: out5 }, args);
       pageFlushLater();
@@ -74653,15 +77333,15 @@ async function main2(r, p2, clock, sub, args, json2, out5) {
       pageFlushLater();
       return;
     default:
-      throw die(`spec: unknown subcommand: ${sub} (${SPEC_USAGE})`);
+      throw die(`spec: unknown subcommand: ${sub2} (${SPEC_USAGE})`);
   }
 }
 __name(main2, "main");
 async function runSpec(r) {
   const { io, env } = r;
-  const sub = r.args[0] ?? "";
+  const sub2 = r.args[0] ?? "";
   const rest = r.args.slice(1);
-  const asJson = (sub === "list" || sub === "read" || sub === "item" || sub === "drop") && rest.includes("--json");
+  const asJson = (sub2 === "list" || sub2 === "read" || sub2 === "item" || sub2 === "drop") && rest.includes("--json");
   const clock = clockFor2(env);
   const out5 = { out: /* @__PURE__ */ __name((b) => io.outBytes(Buffer.from(b, "latin1")), "out"), err: /* @__PURE__ */ __name((t) => io.err(t), "err") };
   let p2;
@@ -74670,18 +77350,18 @@ async function runSpec(r) {
     const root = await projectRoot({ exec: r.exec }, r.cwd);
     p2 = project2(r, root, clock);
     if (root !== void 0 && isInitialised(root)) await recordCheckout(await p2.repo(), ["spec", ...r.args]);
-    if (sub === "help" || sub === "-h" || sub === "--help") {
+    if (sub2 === "help" || sub2 === "-h" || sub2 === "--help") {
       io.err(`${SPEC_USAGE}
 `);
       return 0;
     }
-    if (sub === "") {
+    if (sub2 === "") {
       io.err(`${SPEC_USAGE}
 `);
       return 1;
     }
     if (!asJson) {
-      await main2(r, p2, clock, sub, rest, false, out5);
+      await main2(r, p2, clock, sub2, rest, false, out5);
       return 0;
     }
   } catch (e) {
@@ -74690,10 +77370,10 @@ async function runSpec(r) {
 `);
     return 1;
   }
-  return jsonRun2(r, p2, clock, sub, rest);
+  return jsonRun2(r, p2, clock, sub2, rest);
 }
 __name(runSpec, "runSpec");
-async function jsonRun2(r, p2, clock, sub, args) {
+async function jsonRun2(r, p2, clock, sub2, args) {
   let at;
   try {
     checkJigNow(r.env);
@@ -74712,7 +77392,7 @@ async function jsonRun2(r, p2, clock, sub, args) {
   let failure2;
   try {
     checkJigNow(r.env);
-    await main2(r, p2, clock, sub, args, true, out5);
+    await main2(r, p2, clock, sub2, args, true, out5);
   } catch (e) {
     const err = asJigError(e);
     r.io.err(`jig: error: ${err.message}
@@ -74764,8 +77444,8 @@ var Decisions = class {
   }
   list = [];
   sub;
-  constructor(sub) {
-    this.sub = sub;
+  constructor(sub2) {
+    this.sub = sub2;
   }
   /** `_km_decide_add <kind> <id>`. */
   add(kind, id) {
@@ -74808,8 +77488,8 @@ var Decisions = class {
     return t;
   }
 };
-function parseDecide(sub, args) {
-  const decisions = new Decisions(sub);
+function parseDecide(sub2, args) {
+  const decisions = new Decisions(sub2);
   let date5 = "";
   let rev = "";
   let revGiven = false;
@@ -74819,40 +77499,40 @@ function parseDecide(sub, args) {
     if (a === "--json") {
       i++;
     } else if (a === "--revision") {
-      if (left < 2) throw new JigError("usage", `knowledge ${sub}: --revision requires a value`);
+      if (left < 2) throw new JigError("usage", `knowledge ${sub2}: --revision requires a value`);
       rev = args[i + 1];
       revGiven = true;
       i += 2;
     } else if (a === "--date") {
-      if (sub !== "reviewed" && sub !== "decide") throw new JigError("usage", `knowledge ${sub}: unexpected argument: ${a}`);
-      if (left < 2) throw new JigError("usage", `knowledge ${sub}: --date requires a value`);
+      if (sub2 !== "reviewed" && sub2 !== "decide") throw new JigError("usage", `knowledge ${sub2}: unexpected argument: ${a}`);
+      if (left < 2) throw new JigError("usage", `knowledge ${sub2}: --date requires a value`);
       date5 = args[i + 1];
       i += 2;
     } else if (a === "--accept" || a === "--reject" || a === "--reviewed") {
-      if (sub !== "decide") throw new JigError("usage", `knowledge ${sub}: unexpected argument: ${a}`);
+      if (sub2 !== "decide") throw new JigError("usage", `knowledge ${sub2}: unexpected argument: ${a}`);
       const v = args[i + 1];
       if (left < 2 || v === void 0 || v === "" || v.startsWith("-")) throw new JigError("usage", `knowledge decide: ${a} requires a document id`);
       decisions.add(a.slice(2), v);
       i += 2;
     } else if (a.startsWith("-")) {
-      throw new JigError("usage", `knowledge ${sub}: unexpected argument: ${a}`);
+      throw new JigError("usage", `knowledge ${sub2}: unexpected argument: ${a}`);
     } else {
-      if (sub === "decide") throw new JigError("usage", `knowledge decide: unexpected argument: ${a} (name each id with --accept, --reject or --reviewed)`);
-      decisions.add(sub, a);
+      if (sub2 === "decide") throw new JigError("usage", `knowledge decide: unexpected argument: ${a} (name each id with --accept, --reject or --reviewed)`);
+      decisions.add(sub2, a);
       i++;
     }
   }
   if (decisions.list.length < 1) {
-    if (sub === "decide") throw new JigError("usage", "knowledge decide: give at least one --accept, --reject or --reviewed <id>");
-    throw new JigError("usage", `knowledge ${sub}: give at least one document id`);
+    if (sub2 === "decide") throw new JigError("usage", "knowledge decide: give at least one --accept, --reject or --reviewed <id>");
+    throw new JigError("usage", `knowledge ${sub2}: give at least one document id`);
   }
-  if (sub === "decide" && date5 !== "" && !decisions.has("reviewed")) {
+  if (sub2 === "decide" && date5 !== "" && !decisions.has("reviewed")) {
     throw new JigError("usage", "knowledge decide: --date dates a --reviewed decision, and none was given");
   }
-  if (revGiven && rev === "") throw new JigError("usage", `knowledge ${sub}: --revision is empty`);
-  if (rev !== "" && !revisionValid2(rev)) throw new JigError("usage", `knowledge ${sub}: --revision is not a revision: ${rev}`);
+  if (revGiven && rev === "") throw new JigError("usage", `knowledge ${sub2}: --revision is empty`);
+  if (rev !== "" && !revisionValid2(rev)) throw new JigError("usage", `knowledge ${sub2}: --revision is not a revision: ${rev}`);
   if (date5 !== "" && !/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(date5)) {
-    throw new JigError("usage", `knowledge ${sub}: invalid date '${date5}' (expected YYYY-MM-DD)`);
+    throw new JigError("usage", `knowledge ${sub2}: invalid date '${date5}' (expected YYYY-MM-DD)`);
   }
   return { decisions, date: date5, rev };
 }
@@ -74873,7 +77553,7 @@ async function hereFacts(ctx, decisions) {
   return out5;
 }
 __name(hereFacts, "hereFacts");
-async function refuseWhatIsOnlyHere(tree, ot, sub, decisions, here2) {
+async function refuseWhatIsOnlyHere(tree, ot, sub2, decisions, here2) {
   const rows = [];
   const ids = [];
   for (const h2 of here2) {
@@ -74896,7 +77576,7 @@ async function refuseWhatIsOnlyHere(tree, ot, sub, decisions, here2) {
   if (refused !== "") {
     throw new JigError(
       "not-on-base",
-      `knowledge ${sub}: ${refused}, as this checkout has it, is not on ${ot.base} as ${refName(ot.baseRef)} has it, and the decision is judged there; commit and push it, then decide`
+      `knowledge ${sub2}: ${refused}, as this checkout has it, is not on ${ot.base} as ${refName(ot.baseRef)} has it, and the decision is judged there; commit and push it, then decide`
     );
   }
   if (behind.length === 0) return "";
@@ -74904,14 +77584,14 @@ async function refuseWhatIsOnlyHere(tree, ot, sub, decisions, here2) {
     const files = joined(ot.conflicts.split("\n"));
     throw new JigError(
       "not-on-branch",
-      `knowledge ${sub}: ${behind.join(", ")}, as this checkout has it, reached ${ot.base} after ${ot.branch} was cut, and taking ${ot.base} in conflicts on ${files}; merge or close the decisions waiting there, then decide`
+      `knowledge ${sub2}: ${behind.join(", ")}, as this checkout has it, reached ${ot.base} after ${ot.branch} was cut, and taking ${ot.base} in conflicts on ${files}; merge or close the decisions waiting there, then decide`
     );
   }
   return behind.join(", ");
 }
 __name(refuseWhatIsOnlyHere, "refuseWhatIsOnlyHere");
-async function decideInTree(tree, ot, sub, p2, here2, err) {
-  const tookIn = await refuseWhatIsOnlyHere(tree, ot, sub, p2.decisions, here2);
+async function decideInTree(tree, ot, sub2, p2, here2, err) {
+  const tookIn = await refuseWhatIsOnlyHere(tree, ot, sub2, p2.decisions, here2);
   const acc = p2.decisions.idsOf("accept");
   const rej = p2.decisions.idsOf("reject");
   const rev = p2.decisions.idsOf("reviewed");
@@ -74933,17 +77613,17 @@ async function decideInTree(tree, ot, sub, p2, here2, err) {
   return { rows: rows.join(","), tookIn };
 }
 __name(decideInTree, "decideInTree");
-async function knowledgeDecide(ctx, sub, p2, json2, err) {
+async function knowledgeDecide(ctx, sub2, p2, json2, err) {
   const here2 = await hereFacts(ctx, p2.decisions);
   const ot = new OwnTree(ctx, err);
   try {
-    await ot.begin(`knowledge ${sub}`, "knowledge", p2.rev);
+    await ot.begin(`knowledge ${sub2}`, "knowledge", p2.rev);
     const def = cfg(ctx, ctx.keys, "git.base_branch", "main");
     await ot.fetch(def);
     await ot.open("knowledge/decisions", def);
     const msg = ot.tempFile("jig-knowledge-msg");
     const tree = { ...ctx, root: ot.tree };
-    const { rows, tookIn } = await decideInTree(tree, ot, sub, p2, here2, err);
+    const { rows, tookIn } = await decideInTree(tree, ot, sub2, p2, here2, err);
     let text3 = p2.decisions.message();
     if (ot.tookIn !== "") {
       text3 += `
@@ -74959,7 +77639,7 @@ Takes in ${refName(ot.baseRef)} at ${ot.tookIn}: ${tookIn} reached it after ${ot
     if (json2) return `{"decisions":[${rows}],"write":${ot.answerJson()}}
 `;
     let arg;
-    if (sub === "decide") {
+    if (sub2 === "decide") {
       const parts = [];
       for (const k of KINDS) {
         const ids = joined(p2.decisions.idsOf(k));
@@ -74967,9 +77647,9 @@ Takes in ${refName(ot.baseRef)} at ${ot.tookIn}: ${tookIn} reached it after ${ot
       }
       arg = parts.join("; ");
     } else {
-      arg = joined(p2.decisions.idsOf(sub));
+      arg = joined(p2.decisions.idsOf(sub2));
     }
-    return `knowledge ${sub}: ${arg}
+    return `knowledge ${sub2}: ${arg}
 ${ot.answerText()}`;
   } finally {
     await ot.close();
@@ -74977,9 +77657,9 @@ ${ot.answerText()}`;
 }
 __name(knowledgeDecide, "knowledgeDecide");
 function decidesInOwnTree(args) {
-  const sub = args[0] ?? "";
-  if (sub === "decide") return true;
-  if (sub !== "accept" && sub !== "reject" && sub !== "reviewed") return false;
+  const sub2 = args[0] ?? "";
+  if (sub2 === "decide") return true;
+  if (sub2 !== "accept" && sub2 !== "reject" && sub2 !== "reviewed") return false;
   return args.slice(1).some((a) => a === "--json" || a === "--revision");
 }
 __name(decidesInOwnTree, "decidesInOwnTree");
@@ -75342,10 +78022,10 @@ __name(hostEnv, "hostEnv");
 async function moduleStandsIn(ctx, input2) {
   if (!isFile4(`${input2.dir}/verify.sh`)) return true;
   const rel = `.ai/profiles/${input2.name}/verify.sh`;
-  const recorded = manifestHashOf(ctx.root, rel);
-  if (recorded === "" || !isFile4(`${ctx.root}/${rel}`)) return false;
+  const recorded2 = manifestHashOf(ctx.root, rel);
+  if (recorded2 === "" || !isFile4(`${ctx.root}/${rel}`)) return false;
   try {
-    return (await hashList(ctx, ctx.root, [rel]))[0] === recorded;
+    return (await hashList(ctx, ctx.root, [rel]))[0] === recorded2;
   } catch {
     return false;
   }
@@ -75386,7 +78066,7 @@ function parsePlan(output2) {
   return lines7;
 }
 __name(parsePlan, "parsePlan");
-var no = /* @__PURE__ */ __name((why) => ({ inert: false, scoped: [], why }), "no");
+var no = /* @__PURE__ */ __name((why2) => ({ inert: false, scoped: [], why: why2 }), "no");
 function classifyInert(narrowed, unnarrowed) {
   if (narrowed.code !== 0) return no("the narrowed plan is not complete");
   if (unnarrowed.code !== 0) return no("the full plan is not complete");
@@ -75426,13 +78106,13 @@ function shCode(src) {
   const code = [];
   let quote = "";
   let continued = false;
-  const pending2 = [];
+  const pending3 = [];
   let doc;
   for (let i = 0; i < lines7.length; i++) {
     const line = lines7[i];
     if (doc !== void 0) {
       code.push(line);
-      if ((doc.strip ? line.replace(/^\t+/, "") : line) === doc.delim) doc = pending2.shift();
+      if ((doc.strip ? line.replace(/^\t+/, "") : line) === doc.delim) doc = pending3.shift();
       continue;
     }
     if (quote === "" && !continued) {
@@ -75477,13 +78157,13 @@ function shCode(src) {
         }
         const m = /^<<(-?)[ \t]*(?:'([^']*)'|"([^"]*)"|\\?([A-Za-z0-9_]+))/.exec(line.slice(j));
         if (m === null) return void 0;
-        pending2.push({ delim: m[2] ?? m[3] ?? m[4], strip: m[1] === "-" });
+        pending3.push({ delim: m[2] ?? m[3] ?? m[4], strip: m[1] === "-" });
         j += m[0].length - 1;
       }
     }
-    if (quote === "" && pending2.length > 0) doc = pending2.shift();
+    if (quote === "" && pending3.length > 0) doc = pending3.shift();
   }
-  if (quote !== "" || doc !== void 0 || pending2.length > 0 || continued) return void 0;
+  if (quote !== "" || doc !== void 0 || pending3.length > 0 || continued) return void 0;
   return code;
 }
 __name(shCode, "shCode");
@@ -76000,10 +78680,10 @@ async function cmdVerify(r) {
     scope = true;
     header2 = `verify: scope changed since ${base2} (--base)`;
   }
-  const pending2 = await (r.pending ?? (() => upgradePending(ctx)))();
-  if (pending2.code === 0 && pending2.lines.length > 0) {
-    for (const line of pending2.lines) say(line);
-    const n = pending2.lines.length;
+  const pending3 = await (r.pending ?? (() => upgradePending(ctx)))();
+  if (pending3.code === 0 && pending3.lines.length > 0) {
+    for (const line of pending3.lines) say(line);
+    const n = pending3.lines.length;
     say(`FAIL framework: ${n} framework ${n === 1 ? "file" : "files"} not installed (run jig upgrade)`);
     return 1;
   }
@@ -76112,7 +78792,9 @@ async function cmdVerify(r) {
         if ((ctx.env["JIG_QUIET"] ?? "") === "") out5.err(`jig: ${m}
 `);
       }, "info");
+      const asked = ctx.clock.epoch();
       inherited = await busyAcquire(busyIo, ctx, { say, info: info3 }, sharedKey(env.exec), held2);
+      r.onClone?.(ctx.clock.epoch() - asked);
       if (carrying && tree !== "") {
         tree = await snapshotTree(ctx, tmpDir);
         key2 = await carryKey(ctx, p2, installed, args.filter((a) => a !== "--rerun"), fullRun, profilesWords, scope ? base2 : "", env.where);
@@ -76247,12 +78929,12 @@ async function carryKey(ctx, p2, installed, args, fullRun, profiles, base2, wher
 }
 __name(carryKey, "carryKey");
 async function profileLoop(r, p2, l) {
-  const tally = { pass: 0, failn: 0, incomplete: 0 };
-  const code = await profileLoopCode(r, p2, l, tally);
-  return { code, green: code === 0 && tally.pass > 0 && tally.failn === 0 && tally.incomplete === 0 };
+  const tally2 = { pass: 0, failn: 0, incomplete: 0 };
+  const code = await profileLoopCode(r, p2, l, tally2);
+  return { code, green: code === 0 && tally2.pass > 0 && tally2.failn === 0 && tally2.incomplete === 0 };
 }
 __name(profileLoop, "profileLoop");
-async function profileLoopCode(r, p2, l, tally) {
+async function profileLoopCode(r, p2, l, tally2) {
   const { ctx, out: out5 } = r;
   const say = /* @__PURE__ */ __name((t) => out5.out(`${t}
 `), "say");
@@ -76501,9 +79183,9 @@ async function profileLoopCode(r, p2, l, tally) {
         }
     }
   }
-  tally.pass = pass;
-  tally.failn = failn;
-  tally.incomplete = incomplete;
+  tally2.pass = pass;
+  tally2.failn = failn;
+  tally2.incomplete = incomplete;
   if (explain) {
     say(`verify: ${explained} profiles explained, ${unknown2} unknown, ${failn} error; no checks ran`);
     if (failn > 0 || total === 0) return 1;
@@ -76551,8 +79233,8 @@ async function profileLoopCode(r, p2, l, tally) {
 __name(profileLoopCode, "profileLoopCode");
 
 // src/cli/verify.ts
-async function runVerify(ctx, args, stdin, io) {
-  return cmdVerify({ ctx, args, stdin, out: { out: /* @__PURE__ */ __name((t) => io.out(t), "out"), err: /* @__PURE__ */ __name((t) => io.err(t), "err") } });
+async function runVerify(ctx, args, stdin, io, onClone) {
+  return cmdVerify({ ctx, args, stdin, out: { out: /* @__PURE__ */ __name((t) => io.out(t), "out"), err: /* @__PURE__ */ __name((t) => io.err(t), "err") }, onClone });
 }
 __name(runVerify, "runVerify");
 
@@ -76900,23 +79582,23 @@ function glReadbackOne(c, me, login, body, nid, haspos, npath, nold, nnew, ni, d
   }
   c.glSeen.add(nid);
   if (mk.part === "" || /[^0-9]/.test(mk.part)) return;
-  const part = Number(mk.part);
-  if (part > c.np) return;
-  if (part > c.nc) {
-    if (ni !== "0" && d === c.rThread[part]) {
-      c.landed.add(part);
-      c.landedAt[part] = `thread ${d}`;
+  const part2 = Number(mk.part);
+  if (part2 > c.np) return;
+  if (part2 > c.nc) {
+    if (ni !== "0" && d === c.rThread[part2]) {
+      c.landed.add(part2);
+      c.landedAt[part2] = `thread ${d}`;
     } else {
-      c.misplaced.add(part);
-      c.misplacedAt[part] = `thread ${d === "" ? "none" : d}`;
+      c.misplaced.add(part2);
+      c.misplacedAt[part2] = `thread ${d === "" ? "none" : d}`;
     }
     return;
   }
   if (ni !== "0") return;
-  const want = c.cWant[part] ?? "";
+  const want = c.cWant[part2] ?? "";
   let at = "no line";
   if (haspos) at = want.startsWith("L") ? `L${nold} ${npath}` : `R${nnew} ${npath}`;
-  if (part === 0) {
+  if (part2 === 0) {
     if (!haspos) {
       c.landed.add(0);
       c.reviewUrl = url2;
@@ -76927,11 +79609,11 @@ function glReadbackOne(c, me, login, body, nid, haspos, npath, nold, nnew, ni, d
     return;
   }
   if (haspos && at === want) {
-    c.landed.add(part);
-    c.landedAt[part] = at;
+    c.landed.add(part2);
+    c.landedAt[part2] = at;
   } else {
-    c.misplaced.add(part);
-    c.misplacedAt[part] = at;
+    c.misplaced.add(part2);
+    c.misplacedAt[part2] = at;
   }
 }
 __name(glReadbackOne, "glReadbackOne");
@@ -77301,8 +79983,8 @@ __name(prDraft, "prDraft");
 // src/core/pr/comments.ts
 var MARK = ["\u{1F534}", "\u{1F7E0}", "\u{1F7E1}", "\u{1F7E2}"];
 async function prComments(p2, args) {
-  const [sub = "", ...rest] = args;
-  switch (sub) {
+  const [sub2 = "", ...rest] = args;
+  switch (sub2) {
     case "check":
       return check3(p2, rest);
     case "post":
@@ -77310,7 +79992,7 @@ async function prComments(p2, args) {
     case "":
       throw new JigError("usage", `pr comments: check or post is required; ${PR_USAGE}`);
     default:
-      throw new JigError("usage", `pr comments: unknown subcommand: ${sub}; ${PR_USAGE}`);
+      throw new JigError("usage", `pr comments: unknown subcommand: ${sub2}; ${PR_USAGE}`);
   }
 }
 __name(prComments, "prComments");
@@ -77527,22 +80209,22 @@ function levels(c) {
 ${legend}`;
   let num2 = 0;
   for (let l = 0; l < 4; l++) {
-    let list3 = "";
+    let list5 = "";
     for (let i = 1; i < n; i++) {
       if (d.kind[i] === "comment" && d.level[i] === `P${l}`) {
         num2++;
         c.levelNum.set(i, num2);
-        list3 += `
+        list5 += `
 ${num2}. ${beforeFirst4(d.body[i] ?? "", "\n")}`;
       }
     }
-    if (list3 === "") continue;
+    if (list5 === "") continue;
     const t = textOf2[l];
     const word = t.includes(" \u2014 ") ? t.slice(0, t.indexOf(" \u2014 ")) : t;
     c.levelIndex += `
 
 **${MARK[l]} ${word}**
-${list3}`;
+${list5}`;
   }
 }
 __name(levels, "levels");
@@ -77674,14 +80356,14 @@ ${body}
 ---
 ${trimNl(moved2)}`;
   if (c.unshown !== "") {
-    let list3 = "";
+    let list5 = "";
     for (const line of c.unshown.split("\n")) {
       if (line === "") continue;
-      list3 += `${list3 !== "" ? ", " : ""}\`${line}\``;
+      list5 += `${list5 !== "" ? ", " : ""}\`${line}\``;
     }
     sbody += `
 
-Not in ${pr.forgeName}'s diff, so not commented on: ${list3}.`;
+Not in ${pr.forgeName}'s diff, so not commented on: ${list5}.`;
   }
   const canon = render2(c, sbody, cbody);
   let hr;
@@ -77836,21 +80518,21 @@ async function readback(c) {
     }
     c.ghSeen.add(beforeFirst4(line, "	"));
     if (m.part === "" || m.part === "0" || /[^0-9]/.test(m.part)) continue;
-    const part = Number(m.part);
-    if (part > c.np) continue;
-    if (part > c.nc) {
-      if (lirt === c.rThread[part]) {
-        c.landed.add(part);
-        c.landedAt[part] = `thread ${lirt}`;
+    const part2 = Number(m.part);
+    if (part2 > c.np) continue;
+    if (part2 > c.nc) {
+      if (lirt === c.rThread[part2]) {
+        c.landed.add(part2);
+        c.landedAt[part2] = `thread ${lirt}`;
       } else {
-        c.misplaced.add(part);
-        c.misplacedAt[part] = `thread ${lirt}`;
+        c.misplaced.add(part2);
+        c.misplacedAt[part2] = `thread ${lirt}`;
       }
       continue;
     }
-    c.landed.add(part);
+    c.landed.add(part2);
     const w = lstart !== "null" && lstart !== "" ? `${lstart}-${lline}` : lline;
-    c.landedAt[part] = `${lside} ${w} ${lpath}`;
+    c.landedAt[part2] = `${lside} ${w} ${lpath}`;
   }
 }
 __name(readback, "readback");
@@ -77936,11 +80618,11 @@ async function post2(p2, args) {
   const c = newCm(p2, newPr());
   const { pr } = c;
   await resolveArg(p2, pr, "comments post", arg);
-  let recorded = "";
+  let recorded2 = "";
   const prev = `${await stateDir(p2, pr.n)}/shown`;
-  if (isFile(prev)) recorded = recordGet(prev, "hash");
-  if (recorded === "") throw die(`pr comments post: nothing was shown for pull request ${pr.n}; jig pr comments check ${pr.n}, and show what it prints`);
-  if (shown4 !== recorded) throw die(`pr comments post: ${shown4} is not the version shown last (${recorded}); show the latest jig pr comments check and ask again`);
+  if (isFile(prev)) recorded2 = recordGet(prev, "hash");
+  if (recorded2 === "") throw die(`pr comments post: nothing was shown for pull request ${pr.n}; jig pr comments check ${pr.n}, and show what it prints`);
+  if (shown4 !== recorded2) throw die(`pr comments post: ${shown4} is not the version shown last (${recorded2}); show the latest jig pr comments check and ask again`);
   await prepare(c, "post", arg);
   await build(c);
   if (c.h !== shown4) throw die(`pr comments post: what would be posted now (${c.h}) is not what was shown (${shown4}); run jig pr comments check ${pr.n} and show it again \u2014 nothing was posted`);
@@ -78406,8 +81088,8 @@ __name(prFollowup, "prFollowup");
 
 // src/cli/pr.ts
 async function runPr(args, project3, io) {
-  const [sub = "", ...rest] = args;
-  if (sub === "reviewers") return prReviewers(project3, rest, io);
+  const [sub2 = "", ...rest] = args;
+  if (sub2 === "reviewers") return prReviewers(project3, rest, io);
   if (project3.root === void 0) throw new JigError("not-a-repository", "not inside a git repository");
   const p2 = {
     base: { ...project3.base, root: project3.root },
@@ -78418,7 +81100,7 @@ async function runPr(args, project3, io) {
     err: /* @__PURE__ */ __name((t) => io.err(t), "err")
   };
   refuseInsideReviewTree(p2);
-  switch (sub) {
+  switch (sub2) {
     case "fetch":
       return prFetch(p2, rest);
     case "followup":
@@ -78440,7 +81122,7 @@ async function runPr(args, project3, io) {
     case "":
       throw new JigError("usage", `pr: a subcommand is required; ${PR_USAGE}`);
     default:
-      throw new JigError("usage", `pr: unknown subcommand: ${sub}; ${PR_USAGE}`);
+      throw new JigError("usage", `pr: unknown subcommand: ${sub2}; ${PR_USAGE}`);
   }
 }
 __name(runPr, "runPr");
@@ -78456,8 +81138,8 @@ function requireRepo(project3) {
 }
 __name(requireRepo, "requireRepo");
 async function runNotify(args, project3, io, terminal, askSeconds = ASK_SECONDS) {
-  const [sub = "", ...rest] = args;
-  switch (sub) {
+  const [sub2 = "", ...rest] = args;
+  switch (sub2) {
     case "setup":
       return await setup2(rest, project3, io, terminal, askSeconds);
     case "test":
@@ -78473,7 +81155,7 @@ async function runNotify(args, project3, io, terminal, askSeconds = ASK_SECONDS)
     case "":
       throw die("notify: missing subcommand (usage: jig notify setup|test)");
     default:
-      throw die(`notify: unknown subcommand: ${sub} (usage: jig notify setup|test)`);
+      throw die(`notify: unknown subcommand: ${sub2} (usage: jig notify setup|test)`);
   }
 }
 __name(runNotify, "runNotify");
@@ -78508,16 +81190,16 @@ async function testSend(label2, project3, root, io) {
   return 0;
 }
 __name(testSend, "testSend");
-async function ask(terminal, hidden, seconds2, io) {
-  const a = await terminal.readLine(hidden, seconds2);
+async function ask(terminal, hidden, seconds3, io) {
+  const a = await terminal.readLine(hidden, seconds3);
   if (a.kind === "timeout") {
     io.err("\n");
-    throw die(`notify setup: nothing typed for ${seconds2} s; run it yourself in your own terminal: .ai/scripts/jig notify setup`);
+    throw die(`notify setup: nothing typed for ${seconds3} s; run it yourself in your own terminal: .ai/scripts/jig notify setup`);
   }
   return a.text;
 }
 __name(ask, "ask");
-async function setup2(args, project3, io, terminal, seconds2) {
+async function setup2(args, project3, io, terminal, seconds3) {
   if (args.length > 0) throw die("notify setup: takes no arguments; it asks for the token itself, without showing it (usage: jig notify setup)");
   if (terminal === void 0) {
     throw die("notify setup: asks for the bot token without showing it, so it needs your terminal; run it yourself there: .ai/scripts/jig notify setup");
@@ -78534,7 +81216,7 @@ async function setup2(args, project3, io, terminal, seconds2) {
   const oldChat = cfg(ctx, project3.keys, "notify.telegram.chat_id");
   io.err("The bot token comes from @BotFather in Telegram (/newbot). It is not shown as you type.\n");
   io.err(oldToken === "" ? "Bot token: " : "Bot token (Enter keeps the one set): ");
-  let token = trim3(await ask(terminal, true, seconds2, io));
+  let token = trim3(await ask(terminal, true, seconds3, io));
   io.err("\n");
   if (token === "") token = oldToken;
   if (token === "") throw die("notify setup: no token entered; nothing written");
@@ -78542,7 +81224,7 @@ async function setup2(args, project3, io, terminal, seconds2) {
   io.err("Your chat id: send your bot any message, then open\n");
   io.err('https://api.telegram.org/bot<token>/getUpdates and take "chat":{"id": ...}.\n');
   io.err(oldChat === "" ? "Chat id: " : `Chat id [${oldChat}]: `);
-  let chat = trim3(await ask(terminal, false, seconds2, io));
+  let chat = trim3(await ask(terminal, false, seconds3, io));
   if (chat === "") chat = oldChat;
   if (chat === "") throw die("notify setup: no chat id entered; nothing written");
   if (!chatId(chat)) throw die("notify setup: not a chat id: digits (a group starts with -), or @name; nothing written");
@@ -78879,10 +81561,10 @@ __name(writesShip, "writesShip");
 // src/cli/writes.ts
 async function writesMain(project3, args, json2, io) {
   const words9 = args.filter((a) => a !== "--json");
-  const sub = words9[0] ?? "list";
+  const sub2 = words9[0] ?? "list";
   const rest = words9.slice(1);
   const err = /* @__PURE__ */ __name((t) => io.err(t), "err");
-  switch (sub) {
+  switch (sub2) {
     case "list":
       return writesList(project3, rest, json2, err);
     case "ship":
@@ -78893,7 +81575,7 @@ async function writesMain(project3, args, json2, io) {
       return `${WRITES_USAGE}
 `;
     default:
-      throw new JigError("usage", `writes: unknown subcommand: ${sub}; ${WRITES_USAGE}`);
+      throw new JigError("usage", `writes: unknown subcommand: ${sub2}; ${WRITES_USAGE}`);
   }
 }
 __name(writesMain, "writesMain");
@@ -79072,20 +81754,20 @@ var Land = class {
     this.l.url = url2;
     let stay = cur !== base2 && cur !== head;
     if (cur === head && !paths.same(cloneRoot(this.ctx.root), this.ctx.root)) stay = true;
-    const reasons = [];
+    const reasons2 = [];
     if (!stay) {
       const st = await this.git(["status", "--porcelain"]);
       if (st.out.split("\n").some((l) => l !== "" && !l.startsWith("??"))) {
-        reasons.push("the working tree has uncommitted changes; commit them or finish the task they belong to, then run `jig upgrade --land` again");
+        reasons2.push("the working tree has uncommitted changes; commit them or finish the task they belong to, then run `jig upgrade --land` again");
       }
     }
     if (cur !== base2 && await checkedOut(this.ctx, base2)) {
-      reasons.push(`${base2} is checked out in another worktree; run \`jig upgrade --land\` there`);
+      reasons2.push(`${base2} is checked out in another worktree; run \`jig upgrade --land\` there`);
     }
     if (!await this.ok(["rev-parse", "--verify", "--quiet", `refs/remotes/origin/${base2}`])) {
-      reasons.push(`origin/${base2} is not known here (the fetch failed, or origin has no ${base2}); check the remote, then run \`jig upgrade --land\` again`);
+      reasons2.push(`origin/${base2} is not known here (the fetch failed, or origin has no ${base2}); check the remote, then run \`jig upgrade --land\` again`);
     } else if (await this.ok(["rev-parse", "--verify", "--quiet", `refs/heads/${base2}`]) && !await this.ok(["merge-base", "--is-ancestor", `refs/heads/${base2}`, `refs/remotes/origin/${base2}`])) {
-      reasons.push(`${base2} here has commits origin/${base2} does not have, so it cannot be fast-forwarded; push or reconcile them, then run \`jig upgrade --land\` again`);
+      reasons2.push(`${base2} here has commits origin/${base2} does not have, so it cannot be fast-forwarded; push or reconcile them, then run \`jig upgrade --land\` again`);
     } else {
       const to = branchVersion(head);
       if (to !== "") {
@@ -79093,14 +81775,14 @@ var Land = class {
         const label2 = await this.label(head, sha4);
         const rebuilds = label2 !== "" && a !== "" && label2 !== a && versionCore(label2) === versionCore(a);
         if (a === "" || versionNewer(to, a) || rebuilds && !(sha4 !== "" && await this.ok(["merge-base", "--is-ancestor", sha4, `refs/remotes/origin/${base2}`]))) {
-          reasons.push(
+          reasons2.push(
             `origin/${base2} here does not record Jig ${label2 !== "" ? label2 : to} yet (the fetch failed, or the merge has not reached it); check the remote, then run \`jig upgrade --land\` again`
           );
         }
       }
     }
-    if (reasons.length > 0) throw new JigError("upgrade-blocked", `upgrade --land: nothing was changed:
-${reasons.map((r) => `  - ${r}`).join("\n")}`);
+    if (reasons2.length > 0) throw new JigError("upgrade-blocked", `upgrade --land: nothing was changed:
+${reasons2.map((r) => `  - ${r}`).join("\n")}`);
     this.l.from = have;
     if (stay) {
       await this.stay(base2, head, sha4, url2, cur);
@@ -79599,8 +82281,8 @@ async function cmdSelfUpdate(o) {
   const linkDir2 = globalJigLinkDir(o.env);
   const installDir = samePlace(root, defaultRoot) ? void 0 : root;
   const binDir = linkDir2 === void 0 || samePlace(linkDir2, defaultBin) ? void 0 : linkDir2;
-  const elsewhere = windowsElsewhere(hostPlatform(), g, installDir, binDir);
-  if (elsewhere !== void 0) throw new JigError("failed", elsewhere);
+  const elsewhere2 = windowsElsewhere(hostPlatform(), g, installDir, binDir);
+  if (elsewhere2 !== void 0) throw new JigError("failed", elsewhere2);
   const branch = await gitText2(ctx, g, ["symbolic-ref", "-q", "--short", "HEAD"]);
   const atHead = branch === void 0 || branch === "" ? newestRelease2(nonEmptyLines3(await gitText2(ctx, g, ["tag", "--points-at", "HEAD"]) ?? "")) : void 0;
   let current3;
@@ -79860,11 +82542,11 @@ async function itemJson3(ctx, it, listing) {
     o += `,"staging":{"branch":${jsonQuote(b)},"days":${days}}`;
   } else if (it.kind === "staging-unowned") {
     const [count, ...rest] = it.extra.split("	");
-    const list3 = rest.filter((x) => x !== "").map((x) => {
+    const list5 = rest.filter((x) => x !== "").map((x) => {
       const [sha4, date5, ...subject] = x.split("");
       return `{"sha":${jsonQuote(sha4 ?? "")},"subject":${jsonQuote(subject.join(""))},"date":${jsonQuote(date5 ?? "")}}`;
     });
-    o += `,"staging":{"commits":${count ?? ""},"list":[${list3.join(",")}],"ack":"jig staging ack --expect ${count ?? ""}"}`;
+    o += `,"staging":{"commits":${count ?? ""},"list":[${list5.join(",")}],"ack":"jig staging ack --expect ${count ?? ""}"}`;
   }
   return `${o}}`;
 }
@@ -79886,11 +82568,11 @@ async function statusJson(ctx) {
   const live3 = await collectLive(m, true);
   const items = await attention(m, live3, counts, await stagingView(m, live3));
   const prIds = items.filter((it) => isPrItem(it.kind)).map((it) => it.sid).filter(validTaskId);
-  let read4;
-  const listing = /* @__PURE__ */ __name(() => read4 ??= listingRead(m, prIds), "listing");
+  let read5;
+  const listing = /* @__PURE__ */ __name(() => read5 ??= listingRead(m, prIds), "listing");
   const objs = await inOrder(items, (it) => itemJson3(m, it, listing));
   let hk = "null";
-  const run3 = lastRun(m);
+  const run3 = lastRun2(m);
   if (run3 !== void 0) hk = `{"ran_at":${jsonQuote(run3.at)},"forge":${jsonStrOrNull(run3.forge)},"stale":${hkStale(m, run3.at, run3.forge)}}`;
   return `{"attention":[${objs.join(",")}],"housekeeping":${hk},"knowledge_counts_at":${jsonStrOrNull(counts.at)},"origin":${await originJson(m)}}`;
 }
@@ -79984,8 +82666,8 @@ function measureNum(textIn, prefix, n) {
   return v === void 0 ? 0 : Number(v);
 }
 __name(measureNum, "measureNum");
-function floorDays(seconds2) {
-  return Math.floor(seconds2 / 86400);
+function floorDays(seconds3) {
+  return Math.floor(seconds3 / 86400);
 }
 __name(floorDays, "floorDays");
 async function captured(err, run3) {
@@ -80003,10 +82685,10 @@ async function captured(err, run3) {
 __name(captured, "captured");
 async function knowledgeLines(ctx, err) {
   const check4 = await captured(err, (o) => knowledgeCheck(ctx, [], o));
-  const stale = await captured(err, (o) => knowledgeStale(ctx, false, o));
+  const stale2 = await captured(err, (o) => knowledgeStale(ctx, false, o));
   const paths3 = await captured(err, (o) => knowledgePaths(ctx, { task: "", filesArg: "", haveFiles: false, filesStdin: false }, () => Promise.resolve(""), o));
   const c = /* @__PURE__ */ __name((i) => measureNum(check4, "knowledge check: ", i), "c");
-  const s = /* @__PURE__ */ __name((i) => measureNum(stale, "knowledge stale: ", i), "s");
+  const s = /* @__PURE__ */ __name((i) => measureNum(stale2, "knowledge stale: ", i), "s");
   const p2 = /* @__PURE__ */ __name((i) => measureNum(paths3, "knowledge paths: ", i), "p");
   const proposals = await proposedCount(ctx);
   return [
@@ -80081,11 +82763,11 @@ async function changeLines(ctx, total) {
   }
   const out5 = [`change:     measurable for ${sizes.length} of ${total} tasks (needs base_commit and a live branch)`];
   for (const cls of ["T0", "T1", "T2", "T3", "T4", "unclassified"]) {
-    const sub = sizes.filter((s) => s.cls === cls);
-    if (sub.length === 0) continue;
-    const m = /* @__PURE__ */ __name((f) => lowerMedian(sub.map(f)), "m");
+    const sub2 = sizes.filter((s) => s.cls === cls);
+    if (sub2.length === 0) continue;
+    const m = /* @__PURE__ */ __name((f) => lowerMedian(sub2.map(f)), "m");
     out5.push(
-      `            ${cls}: ${sub.length} task(s), median ${m((s) => s.commits)} commits, ${m((s) => s.files)} files, ${m((s) => s.lines)} lines, ${m((s) => s.days)}d fork to tip`
+      `            ${cls}: ${sub2.length} task(s), median ${m((s) => s.commits)} commits, ${m((s) => s.files)} files, ${m((s) => s.lines)} lines, ${m((s) => s.days)}d fork to tip`
     );
   }
   return out5;
@@ -80096,7 +82778,7 @@ async function measure(ctx, err) {
   const rows = collectTasks(ctx);
   lines7.push(...processLines(rows));
   lines7.push(...await changeLines(ctx, rows.length));
-  lines7.push("blind spots: session count and time spent outside autopilot runs are recorded nowhere; stage timing and token cost are in jig metrics, for autopilot runs in Claude Code only");
+  lines7.push("blind spots: stage timing, sessions and token cost are in jig metrics, in Claude Code only (tokens also for autopilot runs in Codex, unpriced); outside an autopilot run, plan and design have no stage mark of their own and count in the stage before them");
   return `${lines7.join("\n")}
 `;
 }
@@ -80119,59 +82801,65 @@ init_errors();
 init_paths();
 init_revision();
 
-// src/core/metrics/prices.ts
-var PRICES_AS_OF = "2026-11-03";
-var COST_BASIS = "anthropic-api-list-price";
-function p(input2, output2, cacheRead2, note) {
-  return { input: input2, output: output2, cacheRead: cacheRead2 ?? input2 / 10, ...note === void 0 ? {} : { note } };
+// src/core/metrics/verify-runs.ts
+var resultOf = /* @__PURE__ */ __name((code) => code === 0 ? "pass" : code === 1 ? "fail" : code === 3 ? "incomplete" : "other", "resultOf");
+function scopeOf(args) {
+  if (args.includes("--files")) return "files";
+  if (args.includes("--full")) return "full";
+  return args.includes("--changed") || args.includes("--base") ? "changed" : "default";
 }
-__name(p, "p");
-var TABLE = {
-  "fable-5-2": p(8, 40, 0.2),
-  "mythos-5-2": p(8, 40, 0.2),
-  "fable-5-1": p(10, 50, 0.25),
-  "mythos-5-1": p(10, 50, 0.25),
-  "fable-5": p(10, 50, 1),
-  "opus-5-5": p(4, 20, 0.2),
-  "opus-5": p(5, 25),
-  "opus-4-8": p(5, 25),
-  "opus-4-7": p(5, 25),
-  "opus-4-6": p(5, 25),
-  "sonnet-5-5": p(2, 10, 0.1),
-  "sonnet-5": p(2, 10),
-  "sonnet-4-6": p(3, 15),
-  // Up to 100K tokens a request; above it 0.50/2.50. The tokens of a request are not kept apart, so the lower step is used.
-  "haiku-5-5": p(0.1, 0.5, void 0, "haiku-5-5 is priced at its first step (up to 100K tokens a request)"),
-  "haiku-4-5": p(1, 5)
-};
-var WRITE_5M = 1.25;
-var WRITE_1H = 2;
-function priceOf(model) {
-  const name = model.replace(/^claude-/, "").replace(/-[0-9]{8}$/, "");
-  return TABLE[name];
-}
-__name(priceOf, "priceOf");
-function costOf(rows) {
-  if (rows === null) return { cost_usd: null, cost_note: null, cost_missing: "no token data" };
-  let usd = 0;
-  const notes = /* @__PURE__ */ new Set();
-  for (const r of rows) {
-    if (r.speed !== "standard") return { cost_usd: null, cost_note: null, cost_missing: `speed ${r.speed} of ${r.model} is not priced` };
-    const price = priceOf(r.model);
-    if (price === void 0) return { cost_usd: null, cost_note: null, cost_missing: `unknown model ${r.model}` };
-    if (price.note !== void 0) notes.add(price.note);
-    usd += (r.input * price.input + r.output * price.output + r.cache_read * price.cacheRead + r.cache_write_5m * price.input * WRITE_5M + r.cache_write_1h * price.input * WRITE_1H) / 1e6;
+__name(scopeOf, "scopeOf");
+async function recordVerifyRun(ctx, run3) {
+  try {
+    if (run3.args.includes("--list") || run3.args.includes("--explain")) return;
+    if (taskIdsWithState(ctx).length === 0) return;
+    const t = await currentTask(ctx);
+    if (t.kind !== "one") return;
+    recordLines2(ctx, [
+      {
+        kind: "verify_run",
+        fields: {
+          task: t.id,
+          result: resultOf(run3.code),
+          code: run3.code,
+          // The wall time of the run, the wait for the clone included.
+          seconds: Math.max(0, run3.to - run3.from),
+          seconds_waiting: run3.waited ?? null,
+          // The clone was taken, so checks ran: a carried green run, an inert pass or a refusal before the run never take it.
+          checked: run3.waited !== void 0,
+          scope: scopeOf(run3.args)
+        }
+      }
+    ]);
+  } catch {
   }
-  return { cost_usd: Math.round(usd * 1e6) / 1e6, cost_note: notes.size === 0 ? null : [...notes].join("; "), cost_missing: null };
 }
-__name(costOf, "costOf");
+__name(recordVerifyRun, "recordVerifyRun");
+function verifyOf(ctx) {
+  const by = /* @__PURE__ */ new Map();
+  for (const e of readEvents(ctx, "verify_run")) {
+    if (e.task === null) continue;
+    const before2 = by.get(e.task) ?? { runs: 0, red: 0, incomplete: 0, seconds: 0, seconds_waiting: null };
+    const seconds3 = typeof e.data["seconds"] === "number" ? e.data["seconds"] : 0;
+    const waiting = typeof e.data["seconds_waiting"] === "number" ? e.data["seconds_waiting"] : null;
+    by.set(e.task, {
+      runs: before2.runs + 1,
+      red: before2.red + (e.data["result"] === "fail" ? 1 : 0),
+      incomplete: before2.incomplete + (e.data["result"] === "incomplete" ? 1 : 0),
+      seconds: before2.seconds + seconds3,
+      seconds_waiting: waiting === null ? before2.seconds_waiting : (before2.seconds_waiting ?? 0) + waiting
+    });
+  }
+  return by;
+}
+__name(verifyOf, "verifyOf");
 
 // src/core/metrics/report.ts
-var round = /* @__PURE__ */ __name((n) => Math.round(n * 1e6) / 1e6, "round");
+var round3 = /* @__PURE__ */ __name((n) => Math.round(n * 1e6) / 1e6, "round");
 function summarise(values) {
   if (values.length === 0) return { n: 0, mean: null, median: null, p90: null };
   const mean = values.reduce((a, b) => a + b, 0) / values.length;
-  return { n: values.length, mean: round(mean), median: round(lowerMedian(values)), p90: round(nearestRank(values, 0.9)) };
+  return { n: values.length, mean: round3(mean), median: round3(lowerMedian(values)), p90: round3(nearestRank(values, 0.9)) };
 }
 __name(summarise, "summarise");
 function isoWeek(day) {
@@ -80191,32 +82879,114 @@ function lineFields(line) {
   return rest;
 }
 __name(lineFields, "lineFields");
+var ACTIVITY = ["source", "session", "subagents", "tool_calls", "tool_errors", "edits", "agent_seconds", "person_seconds", "ci_seconds", "split_source", "effort", "effort_source"];
 function stageOut(lines7) {
-  return lines7.map((l) => ({ stage: l["stage"] ?? null, from: l["from"] ?? null, to: l["to"] ?? null, seconds: l["seconds"] ?? null, tokens: l["tokens"] ?? null, tokens_source: l["tokens_source"] ?? null }));
+  return lines7.map((l) => ({
+    stage: l["stage"] ?? null,
+    from: l["from"] ?? null,
+    to: l["to"] ?? null,
+    seconds: l["seconds"] ?? null,
+    tokens: l["tokens"] ?? null,
+    tokens_source: l["tokens_source"] ?? null,
+    ...Object.fromEntries(ACTIVITY.map((k) => [k, l[k] ?? null]))
+  }));
 }
 __name(stageOut, "stageOut");
+var why = /* @__PURE__ */ __name((l, key2) => key2 in l && typeof l["tokens_source"] === "string" ? l["tokens_source"] : "not recorded", "why");
+function sessionsOf2(lines7) {
+  if (lines7.length === 0) return { value: null, why: "no stage was captured" };
+  const named = [...new Set(lines7.map((l) => l["session"]).filter((x) => typeof x === "string"))].sort();
+  return named.length > 0 ? { value: named, why: null } : { value: null, why: why(lines7[0], "session") };
+}
+__name(sessionsOf2, "sessionsOf");
+function subagentsOf(lines7) {
+  if (lines7.length === 0) return { value: null, why: "no stage was captured" };
+  let total = 0;
+  for (const l of lines7) {
+    const n = l["subagents"];
+    if (typeof n !== "number") return { value: null, why: why(l, "subagents") };
+    total += n;
+  }
+  return { value: total, why: null };
+}
+__name(subagentsOf, "subagentsOf");
+function callsOf(lines7) {
+  if (lines7.length === 0) return { value: null, why: "no stage was captured" };
+  const total = {};
+  for (const l of lines7) {
+    const calls = l["tool_calls"];
+    if (typeof calls !== "object" || calls === null || Array.isArray(calls)) return { value: null, why: why(l, "tool_calls") };
+    for (const [name, n] of Object.entries(calls)) total[name] = (total[name] ?? 0) + (typeof n === "number" ? n : 0);
+  }
+  return { value: Object.fromEntries(Object.entries(total).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)), why: null };
+}
+__name(callsOf, "callsOf");
+function refusalsByTask(ctx) {
+  const out5 = /* @__PURE__ */ new Map();
+  for (const e of readEvents(ctx, "refusal")) {
+    if (e.task === null) continue;
+    const mine = out5.get(e.task) ?? {};
+    const code = typeof e.data["code"] === "string" ? e.data["code"] : "unknown";
+    mine[code] = (mine[code] ?? 0) + 1;
+    out5.set(e.task, mine);
+  }
+  return out5;
+}
+__name(refusalsByTask, "refusalsByTask");
+var findingNumber = /* @__PURE__ */ __name((id) => Number(String(id).replace(/^F/, "")) || 0, "findingNumber");
+function findingsOut(group, rows) {
+  const sorted = [...rows].sort((a, b) => findingNumber(a["finding"]) - findingNumber(b["finding"]));
+  const reason = /* @__PURE__ */ __name((source) => typeof source === "string" && source !== "" ? source : "not recorded", "reason");
+  const byFinder = Object.fromEntries([...FINDERS, "unknown"].map((k) => [k, 0]));
+  const items = sorted.map((r) => {
+    const finder = typeof r["finder"] === "string" && r["finder"] !== "" ? r["finder"] : null;
+    const round4 = typeof r["round"] === "number" ? r["round"] : null;
+    const key2 = finder !== null && FINDERS.includes(finder) ? finder : "unknown";
+    byFinder[key2] = (byFinder[key2] ?? 0) + 1;
+    return {
+      finding: r["finding"],
+      severity: r["severity"] ?? null,
+      status: r["status"] ?? null,
+      finder,
+      round: round4,
+      missing: { ...finder === null ? { finder: reason(r["finder_source"]) } : {}, ...round4 === null ? { round: reason(r["round_source"]) } : {} }
+    };
+  });
+  return { ...asObj(group), by_finder: byFinder, items };
+}
+__name(findingsOut, "findingsOut");
 async function collect2(ctx, opts) {
-  const journal3 = readJournal(ctx);
-  const closed = lastTaskLines(journal3);
+  const closed = readTaskLines(ctx);
+  const storedFindings = readFindingLines(ctx);
+  const stageRows = readStageLines(ctx);
+  const verifyRuns = verifyOf(ctx);
+  const refusals = refusalsByTask(ctx);
+  const shipLines = readEventLines(ctx, "ship");
+  const shipsOf = /* @__PURE__ */ __name((id) => shipLines.filter((l) => l["task"] === id), "shipsOf");
   const live3 = taskIdsWithState(ctx);
   const rows = [];
   for (const id of live3) {
     if (opts.task !== void 0 && id !== opts.task) continue;
-    const stages = stageLines(journal3, id);
-    const sum2 = sumStageTokens(stages);
-    rows.push({ fields: await deriveTask(ctx, id), live: true, closed: null, tokens: sum2.tokens, tokensWhy: sum2.why, stages });
+    const stages = stageRows.get(id) ?? [];
+    const sum3 = sumStageTokens(stages);
+    const ledger = readLedger(ctx, id).map((l) => ({ finding: l.id, severity: l.severity, status: l.status, ...finderFields(l, roundSource(ctx, id)) }));
+    rows.push({ fields: await deriveTask(ctx, id), live: true, closed: null, tokens: sum3.tokens, tokensWhy: sum3.why, stages, ships: shipsOf(id), findings: ledger, refusals: refusals.get(id) ?? {}, verify: verifyRuns.get(id) ?? null });
   }
   for (const [id, line] of closed) {
     if (live3.includes(id) || opts.task !== void 0 && id !== opts.task) continue;
-    const stored = line["tokens"];
+    const stored2 = line["tokens"];
     const missing = asObj(line["missing"]);
     rows.push({
       fields: lineFields(line),
       live: false,
       closed: line.at.slice(0, 10),
-      tokens: Array.isArray(stored) ? stored : null,
+      tokens: Array.isArray(stored2) ? stored2 : null,
       tokensWhy: typeof missing["tokens"] === "string" ? missing["tokens"] : "no token data was kept",
-      stages: stageLines(journal3, id)
+      stages: stageRows.get(id) ?? [],
+      ships: shipsOf(id),
+      findings: storedFindings.filter((l) => l["task"] === id),
+      refusals: refusals.get(id) ?? {},
+      verify: verifyRuns.get(id) ?? null
     });
   }
   if (opts.task !== void 0 && rows.length === 0) throw new JigError("not-found", `metrics: unknown task: ${opts.task}`);
@@ -80225,6 +82995,111 @@ async function collect2(ctx, opts) {
   return kept.sort((a, b) => String(a.fields["task"]) < String(b.fields["task"]) ? -1 : 1);
 }
 __name(collect2, "collect");
+function externalOf(v) {
+  const e = asObj(v);
+  if (typeof e["reviews"] !== "number" || typeof e["rounds"] !== "number" || typeof e["comments"] !== "number") return null;
+  return { reviews: e["reviews"], rounds: e["rounds"], comments: e["comments"], firstSeconds: typeof e["first_review_seconds"] === "number" ? e["first_review_seconds"] : null };
+}
+__name(externalOf, "externalOf");
+function ciOut(v) {
+  const c = asObj(v);
+  const n = /* @__PURE__ */ __name((k) => typeof c[k] === "number" ? c[k] : null, "n");
+  const [runs, reruns, runSeconds, runnerWait] = [n("runs"), n("reruns"), n("run_seconds"), n("runner_wait_seconds")];
+  return runs === null || reruns === null || runSeconds === null || runnerWait === null ? null : { runs, reruns, runSeconds, runnerWait };
+}
+__name(ciOut, "ciOut");
+var elsewhere = /* @__PURE__ */ __name((t) => t.runtime !== void 0, "elsewhere");
+var EDITS_ELSEWHERE = "edits are read from Claude Code's transcripts only, and this model's tokens came from Codex's session logs";
+var editsIn = /* @__PURE__ */ __name((v) => typeof v === "object" && v !== null && !Array.isArray(v) ? v : null, "editsIn");
+function implementModel(lines7) {
+  const reviews = lines7.filter((l) => isReviewStage(String(l["stage"]))).map((l) => String(l["from"])).sort();
+  const reviewed = reviews[0];
+  const implement = lines7.filter((l) => l["stage"] === "implement");
+  const before2 = reviewed === void 0 ? implement : implement.filter((l) => String(l["from"]) < reviewed);
+  const none = /* @__PURE__ */ __name((why2) => ({ value: null, why: why2 }), "none");
+  if (before2.length === 0) return none(implement.length === 0 ? "no implement stretch was captured" : "no implement stretch was captured before the first review");
+  const calls = /* @__PURE__ */ new Map();
+  for (const l of before2) {
+    if (Array.isArray(l["tokens"]) && l["tokens"].some(elsewhere)) return none("an implement stretch ran in Codex, whose edits Jig does not count");
+    const edits = editsIn(l["edits"]);
+    if (edits === null) return none("edits" in l && typeof l["tokens_source"] === "string" ? l["tokens_source"] : "an implement stretch was captured before Jig counted edits");
+    for (const [model, e] of Object.entries(edits)) calls.set(model, (calls.get(model) ?? 0) + e.calls);
+  }
+  const most = Math.max(0, ...calls.values());
+  if (most === 0) return none("no edit was made in implement");
+  const top = [...calls.entries()].filter(([, n]) => n === most);
+  return top.length > 1 ? none("the edits of implement are split evenly between models") : { value: top[0][0], why: null };
+}
+__name(implementModel, "implementModel");
+function firstReviewFindings(rounds, lines7, items) {
+  const none = /* @__PURE__ */ __name((why2) => ({ value: null, why: why2 }), "none");
+  if (typeof rounds !== "number") return none("the task's review rounds are not known");
+  if (rounds === 0) return none("the task had no review round");
+  if (!lines7.some((l) => isReviewStage(String(l["stage"])))) return none("no ended review stretch was captured");
+  let count = 0;
+  for (const f of items) {
+    if (!["P0", "P1", "P2"].includes(String(f["severity"])) || f["status"] === "dismissed") continue;
+    const finder = f["finder"] ?? null;
+    const round4 = f["round"] ?? null;
+    if (finder !== null && finder !== "review" || round4 !== null && round4 !== 1) continue;
+    if (finder === null || round4 === null) return none("a finding's finder or review round is not known");
+    count += 1;
+  }
+  return { value: count, why: null };
+}
+__name(firstReviewFindings, "firstReviewFindings");
+function byStageModel(stages) {
+  const groups = /* @__PURE__ */ new Map();
+  for (const s of stages) {
+    const models = /* @__PURE__ */ new Set([...(s.tokens ?? []).map((t) => t.model), ...Object.keys(s.edits ?? {})]);
+    for (const model of models) {
+      const mine = groups.get(s.stage) ?? /* @__PURE__ */ new Map();
+      mine.set(model, [...mine.get(model) ?? [], s]);
+      groups.set(s.stage, mine);
+    }
+  }
+  const sorted = /* @__PURE__ */ __name((m) => [...m.entries()].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0), "sorted");
+  return Object.fromEntries(
+    sorted(groups).map(([stage3, byModel2]) => [
+      stage3,
+      Object.fromEntries(
+        sorted(byModel2).map(([model, rows]) => {
+          const used = rows.map((r) => (r.tokens ?? []).filter((t) => t.model === model)).filter((mine) => mine.length > 0);
+          const away = /* @__PURE__ */ __name((r) => {
+            const mine = (r.tokens ?? []).filter((t) => t.model === model);
+            return !(r.edits !== null && model in r.edits) && mine.length > 0 && mine.every(elsewhere);
+          }, "away");
+          const recorded2 = rows.flatMap((r) => r.edits === null || away(r) ? [] : [r.edits[model] ?? { calls: 0, repeated: 0 }]);
+          const calls = recorded2.length === 0 ? null : recorded2.reduce((n, e) => n + e.calls, 0);
+          const repeated = recorded2.length === 0 ? null : recorded2.reduce((n, e) => n + e.repeated, 0);
+          return [
+            model,
+            {
+              stages: rows.length,
+              tokens: summarise(used.map(totalTokens)),
+              cost_usd: summarise(present(used.map((mine) => costOf(mine).cost_usd))),
+              edit_calls: calls,
+              repeated_edits: repeated,
+              repeated_edit_share: calls === null || calls === 0 ? null : round3(repeated / calls),
+              missing: calls !== null ? {} : Object.fromEntries(["edit_calls", "repeated_edits"].map((k) => [k, rows.some(away) ? EDITS_ELSEWHERE : "no stretch of it recorded edits"]))
+            }
+          ];
+        })
+      )
+    ])
+  );
+}
+__name(byStageModel, "byStageModel");
+function byImplementModel(tasks2) {
+  const known = tasks2.filter((t) => t.model !== null && t.findings !== null);
+  return Object.fromEntries(
+    Object.entries(groupBy(known, (t) => t.model)).map(([model, v]) => [
+      model,
+      { tasks: v.length, first_review_findings: summarise(v.map((t) => t.findings)), first_review_clean_share: round3(v.filter((t) => t.findings === 0).length / v.length) }
+    ])
+  );
+}
+__name(byImplementModel, "byImplementModel");
 function shape2(r) {
   const f = r.fields;
   const cost = costOf(r.tokens);
@@ -80232,6 +83107,11 @@ function shape2(r) {
   if (r.tokens === null && r.tokensWhy !== null) missing["tokens"] = r.tokensWhy;
   else delete missing["tokens"];
   if (cost.cost_usd === null && cost.cost_missing !== null && r.tokens !== null) missing["cost_usd"] = cost.cost_missing;
+  if (!("external_review" in f)) missing["external_review"] = "recorded before Jig read external reviews";
+  if (!("ci" in f)) {
+    missing["ci"] = "recorded before Jig read CI runs";
+    missing["pull_request"] = "recorded before Jig read CI runs";
+  }
   const starts = r.stages.filter((l) => l["stage"] === "start" && "context_start" in l);
   const startLine = starts[starts.length - 1];
   const contextStart = typeof startLine?.["context_start"] === "number" ? startLine["context_start"] : null;
@@ -80244,7 +83124,23 @@ function shape2(r) {
     autopilot = { ...autopilot, runner: null, pickups: "pickups" in autopilot ? autopilot["pickups"] : 0 };
     missing["autopilot.runner"] = "the line was written before runs recorded their runner";
   }
+  if (r.verify === null) missing["verify"] = "no jig verify run was recorded for the task";
+  else if (r.verify.seconds_waiting === null) missing["verify.seconds_waiting"] = "no run of the task took the clone, so none started its checks";
   const run3 = asObj(autopilot);
+  const sessions = sessionsOf2(r.stages);
+  const subagents = subagentsOf(r.stages);
+  const calls = callsOf(r.stages);
+  for (const [key2, got] of [["sessions", sessions], ["subagents", subagents], ["tool_calls", calls]]) if (got.value === null && got.why !== null) missing[key2] = got.why;
+  const stagesSource = f["stages_source"] ?? null;
+  if (stagesSource === null && !("stages_source" in missing)) missing["stages_source"] = "the line was written before Jig kept where the stages came from";
+  const ships = shipsOut(r.ships);
+  const after = afterPr(r.stages, r.ships, typeof run3["started"] === "string" ? run3["started"] : null, cost.cost_usd);
+  Object.assign(missing, after.missing);
+  const findings = findingsOut(f["findings"], r.findings);
+  const implement = implementModel(r.stages);
+  const firstRound = firstReviewFindings(f["review_rounds"], r.stages, findings["items"]);
+  if (implement.why !== null) missing["implement_model"] = implement.why;
+  if (firstRound.why !== null) missing["first_review_findings"] = firstRound.why;
   const date5 = r.closed ?? (typeof f["created"] === "string" ? f["created"] : null);
   const week = isoWeek(date5);
   const secs = asObj(f["seconds"]);
@@ -80259,10 +83155,16 @@ function shape2(r) {
     closed: r.closed,
     week,
     autopilot,
+    stages_source: stagesSource,
     stages: f["stages"] ?? [],
-    seconds: { total: secs["total"] ?? null, waiting_person: secs["waiting_person"] ?? null, waiting_ci: null, waiting_ci_source: "not recorded" },
+    seconds: { total: secs["total"] ?? null, waiting_person: secs["waiting_person"] ?? null, waiting_ci: secs["waiting_ci"] ?? null, waiting_ci_source: secs["waiting_ci_source"] ?? "not recorded" },
     review_rounds: f["review_rounds"] ?? null,
-    findings: f["findings"] ?? null,
+    external_review: f["external_review"] ?? null,
+    ci: f["ci"] ?? null,
+    pull_request: f["pull_request"] ?? null,
+    findings,
+    implement_model: implement.value,
+    first_review_findings: firstRound.value,
     gate: f["gate"] ?? null,
     change: f["change"] ?? null,
     pr_url: f["pr_url"] ?? null,
@@ -80270,8 +83172,15 @@ function shape2(r) {
     tokens_total: r.tokens === null ? null : totalTokens(r.tokens),
     context_start: contextStart,
     stages_tokens: stageOut(r.stages),
+    verify: r.verify,
+    sessions: sessions.value,
+    subagents: subagents.value,
+    tool_calls: calls.value,
+    refusals: r.refusals,
     cost_usd: cost.cost_usd,
     cost_note: cost.cost_note,
+    ships,
+    after_pr: after.value,
     missing
   };
   return {
@@ -80284,14 +83193,28 @@ function shape2(r) {
     tokenTotal: r.tokens === null ? null : totalTokens(r.tokens),
     cost: cost.cost_usd,
     review: typeof f["review_rounds"] === "number" ? f["review_rounds"] : null,
+    external: externalOf(f["external_review"]),
+    ci: ciOut(f["ci"]),
+    toMerge: typeof asObj(f["pull_request"])["seconds_to_merge"] === "number" ? asObj(f["pull_request"])["seconds_to_merge"] : null,
     hasRun,
     runner: typeof run3["runner"] === "string" ? run3["runner"] : null,
     pickups: typeof run3["pickups"] === "number" ? run3["pickups"] : 0,
+    verify: r.verify,
     contextStart,
+    implementModel: implement.value,
+    firstFindings: firstRound.value,
+    afterCost: typeof after.value?.["cost_usd"] === "number" ? after.value["cost_usd"] : null,
+    shipCount: r.ships.length,
+    shipsRepeated: ships["repeated"],
+    shipCauses: ships["by_cause"],
     stages: r.stages.map((l) => ({
       stage: String(l["stage"]),
+      edits: editsIn(l["edits"]),
       seconds: typeof l["seconds"] === "number" ? l["seconds"] : null,
-      tokens: Array.isArray(l["tokens"]) ? l["tokens"] : null
+      tokens: Array.isArray(l["tokens"]) ? l["tokens"] : null,
+      agent: typeof l["agent_seconds"] === "number" ? l["agent_seconds"] : null,
+      person: typeof l["person_seconds"] === "number" ? l["person_seconds"] : null,
+      ci: typeof l["ci_seconds"] === "number" ? l["ci_seconds"] : null
     }))
   };
 }
@@ -80303,7 +83226,20 @@ function taskGroup(rows) {
     seconds: summarise(present(rows.map((r) => r.seconds))),
     tokens: summarise(present(rows.map((r) => r.tokenTotal))),
     cost_usd: summarise(present(rows.map((r) => r.cost))),
-    review_rounds: summarise(present(rows.map((r) => r.review)))
+    review_rounds: summarise(present(rows.map((r) => r.review))),
+    external_reviews: summarise(present(rows.map((r) => r.external?.reviews ?? null))),
+    external_review_rounds: summarise(present(rows.map((r) => r.external?.rounds ?? null))),
+    external_review_comments: summarise(present(rows.map((r) => r.external?.comments ?? null))),
+    first_review_seconds: summarise(present(rows.map((r) => r.external?.firstSeconds ?? null))),
+    // A task with no run is absent from these, not a zero.
+    verify_runs: summarise(present(rows.map((r) => r.verify?.runs ?? null))),
+    verify_red: summarise(present(rows.map((r) => r.verify?.red ?? null))),
+    verify_seconds: summarise(present(rows.map((r) => r.verify?.seconds ?? null))),
+    ci_runs: summarise(present(rows.map((r) => r.ci?.runs ?? null))),
+    ci_reruns: summarise(present(rows.map((r) => r.ci?.reruns ?? null))),
+    ci_run_seconds: summarise(present(rows.map((r) => r.ci?.runSeconds ?? null))),
+    ci_runner_wait_seconds: summarise(present(rows.map((r) => r.ci?.runnerWait ?? null))),
+    seconds_to_merge: summarise(present(rows.map((r) => r.toMerge)))
   };
 }
 __name(taskGroup, "taskGroup");
@@ -80320,23 +83256,38 @@ __name(groupBy, "groupBy");
 function waitingShare(rows) {
   const both2 = rows.filter((r) => r.seconds !== null && r.waiting !== null);
   const total = both2.reduce((n, r) => n + r.seconds, 0);
-  return total > 0 ? round(both2.reduce((n, r) => n + r.waiting, 0) / total) : null;
+  return total > 0 ? round3(both2.reduce((n, r) => n + r.waiting, 0) / total) : null;
 }
 __name(waitingShare, "waitingShare");
+function afterShare(rows) {
+  const both2 = rows.filter((r) => r.afterCost !== null && r.cost !== null);
+  const total = both2.reduce((n, r) => n + r.cost, 0);
+  return total > 0 ? round3(both2.reduce((n, r) => n + r.afterCost, 0) / total) : null;
+}
+__name(afterShare, "afterShare");
+function shipGroup(rows) {
+  return {
+    after_pr_cost_usd: summarise(present(rows.map((r) => r.afterCost))),
+    after_pr_share: afterShare(rows),
+    ships_repeated: summarise(rows.filter((r) => r.shipCount > 0).map((r) => r.shipsRepeated)),
+    ships_by_cause: Object.fromEntries(CAUSES.map((c) => [c, rows.reduce((n, r) => n + (r.shipCauses[c] ?? 0), 0)]))
+  };
+}
+__name(shipGroup, "shipGroup");
 var RUNNER_ORDER = [...RUNNERS, "none"];
 var CLASS_ORDER = ["T0", "T1", "T2", "T3", "T4", "unclassified"];
 var byOrder = /* @__PURE__ */ __name((order) => (a, b) => (order.indexOf(a) + 1 || 99) - (order.indexOf(b) + 1 || 99) || (a < b ? -1 : 1), "byOrder");
 var medianOf = /* @__PURE__ */ __name((group, key2) => asObj(group[key2])["median"] ?? null, "medianOf");
 function summary2(rows) {
   const byClass = groupBy(rows, (r) => r.cls, byOrder(CLASS_ORDER));
-  const byModel = /* @__PURE__ */ new Map();
+  const byModel2 = /* @__PURE__ */ new Map();
   for (const r of rows) {
     for (const model of new Set((r.tokens ?? []).map((t) => t.model))) {
       const mine = (r.tokens ?? []).filter((t) => t.model === model);
-      const m = byModel.get(model) ?? { tokens: [], cost: [] };
+      const m = byModel2.get(model) ?? { tokens: [], cost: [] };
       m.tokens.push(totalTokens(mine));
       m.cost.push(costOf(mine).cost_usd);
-      byModel.set(model, m);
+      byModel2.set(model, m);
     }
   }
   const byRunner = groupBy(
@@ -80347,7 +83298,7 @@ function summary2(rows) {
   const stages = rows.flatMap((r) => r.stages);
   const byStage = groupBy(stages, (s) => s.stage);
   return {
-    by_class: Object.fromEntries(Object.entries(byClass).map(([k, v]) => [k, { ...taskGroup(v), waiting_share: waitingShare(v) }])),
+    by_class: Object.fromEntries(Object.entries(byClass).map(([k, v]) => [k, { ...taskGroup(v), waiting_share: waitingShare(v), ...shipGroup(v) }])),
     by_week: Object.fromEntries(Object.entries(groupBy(rows, (r) => r.week)).map(([k, v]) => [k, taskGroup(v)])),
     by_runner: Object.fromEntries(
       Object.entries(byRunner).map(([k, v]) => [
@@ -80361,8 +83312,8 @@ function summary2(rows) {
       ])
     ),
     by_model: Object.fromEntries(
-      [...byModel.keys()].sort().map((k) => {
-        const m = byModel.get(k);
+      [...byModel2.keys()].sort().map((k) => {
+        const m = byModel2.get(k);
         return [k, { tasks: m.tokens.length, tokens: summarise(m.tokens), cost_usd: summarise(present(m.cost)) }];
       })
     ),
@@ -80373,23 +83324,37 @@ function summary2(rows) {
           stages: v.length,
           seconds: summarise(present(v.map((s) => s.seconds))),
           tokens: summarise(present(v.map((s) => s.tokens === null ? null : totalTokens(s.tokens)))),
-          cost_usd: summarise(present(v.map((s) => s.tokens === null ? null : costOf(s.tokens).cost_usd)))
+          cost_usd: summarise(present(v.map((s) => s.tokens === null ? null : costOf(s.tokens).cost_usd))),
+          agent_seconds: summarise(present(v.map((s) => s.agent))),
+          person_seconds: summarise(present(v.map((s) => s.person))),
+          ci_seconds: summarise(present(v.map((s) => s.ci)))
         }
       ])
-    )
+    ),
+    by_stage_model: byStageModel(stages),
+    by_implement_model: byImplementModel(rows.map((r) => ({ model: r.implementModel, findings: r.firstFindings })))
   };
 }
 __name(summary2, "summary");
 async function metricsData(ctx, opts) {
+  await ensureClone(ctx);
+  const info3 = storeInfo(ctx);
+  if (info3.version !== null && info3.version > SCHEMA_VERSION) {
+    throw new JigError("failed", `metrics: ${STORE_REL} has schema ${info3.version}; this Jig reads up to ${SCHEMA_VERSION}: update Jig`);
+  }
   const out5 = (await collect2(ctx, opts)).map(shape2);
   return {
-    journal: JOURNAL_REL,
-    journal_version: JOURNAL_VERSION,
+    journal: STORE_REL,
+    journal_version: SCHEMA_VERSION,
+    project_id: info3.project_id,
+    unplaced_lines: info3.unplaced,
     prices_as_of: PRICES_AS_OF,
     cost_basis: COST_BASIS,
     project: paths.basename(cloneRoot(ctx.root)),
     tasks: out5.map((o) => o.task),
-    summary: summary2(out5)
+    summary: summary2(out5),
+    // The project's own spend, not the tasks': `--task` does not narrow it.
+    spend: spendData(ctx, opts.since)
   };
 }
 __name(metricsData, "metricsData");
@@ -80412,8 +83377,13 @@ function metricsText(data) {
     const secs = asObj(t["seconds"]);
     const findings = asObj(asObj(t["findings"])["by_severity"]);
     const blocking2 = ["P0", "P1", "P2"].reduce((n, s) => n + (typeof findings[s] === "number" ? findings[s] : 0), 0);
+    const after = t["after_pr"] === null || t["after_pr"] === void 0 ? null : asObj(t["after_pr"]);
+    const repeated = typeof asObj(t["ships"])["repeated"] === "number" ? asObj(t["ships"])["repeated"] : 0;
     const run3 = t["autopilot"] === null || t["autopilot"] === void 0 ? void 0 : asObj(t["autopilot"]);
     const pickups = typeof run3?.["pickups"] === "number" ? run3["pickups"] : 0;
+    const external = asObj(t["external_review"]);
+    const verify = t["verify"] === null || t["verify"] === void 0 ? void 0 : asObj(t["verify"]);
+    const ci = asObj(t["ci"]);
     lines7.push(
       [
         `${t["task"]}${t["live"] === true ? "" : " (closed)"}`,
@@ -80422,8 +83392,13 @@ function metricsText(data) {
         `waiting ${dash2(secs["waiting_person"], hours)}`,
         `tokens ${dash2(t["tokens_total"], tok)}`,
         `$${dash2(t["cost_usd"], (n) => n.toFixed(2))}`,
+        ...typeof after?.["cost_usd"] !== "number" ? [] : [`after PR $${after["cost_usd"].toFixed(2)}${typeof after["cost_share"] === "number" ? ` (${Math.round(after["cost_share"] * 100)}%)` : ""}`],
+        ...repeated > 0 ? [`reships ${repeated}`] : [],
         `review rounds ${dash2(t["review_rounds"], String)}`,
+        typeof external["reviews"] === "number" ? `external reviews ${external["reviews"]} (${external["rounds"]} rounds)` : "external reviews -",
+        typeof ci["runs"] === "number" ? `ci ${ci["runs"]} runs, ${ci["reruns"]} reruns, ${ci["red_runs"]} red` : "ci -",
         `findings P0-P2 ${blocking2}`,
+        verify === void 0 ? "verify -" : `verify ${verify["runs"]} (red ${verify["red"]}, ${hours(verify["seconds"])})`,
         ...run3 === void 0 ? [] : [`runner ${typeof run3["runner"] === "string" ? run3["runner"] : "-"}`],
         ...pickups > 0 ? [`picked up ${pickups}`] : []
       ].join("  ")
@@ -80434,7 +83409,7 @@ function metricsText(data) {
     const group = asObj(g);
     const med = /* @__PURE__ */ __name((k) => medianOf(group, k), "med");
     lines7.push(
-      `${cls}: ${group["tasks"]} task(s), median time ${dash2(med("seconds"), hours)}, tokens ${dash2(med("tokens"), tok)}, $${dash2(med("cost_usd"), (n) => n.toFixed(2))}, waiting share ${dash2(group["waiting_share"], (n) => `${Math.round(n * 100)}%`)}`
+      `${cls}: ${group["tasks"]} task(s), median time ${dash2(med("seconds"), hours)}, tokens ${dash2(med("tokens"), tok)}, $${dash2(med("cost_usd"), (n) => n.toFixed(2))}, waiting share ${dash2(group["waiting_share"], (n) => `${Math.round(n * 100)}%`)}, after PR share ${dash2(group["after_pr_share"], (n) => `${Math.round(n * 100)}%`)}, external review rounds ${dash2(med("external_review_rounds"), String)}, verify runs ${dash2(med("verify_runs"), String)}, verify time ${dash2(med("verify_seconds"), hours)}`
     );
   }
   const byRunner = asObj(asObj(data["summary"])["by_runner"]);
@@ -80445,6 +83420,28 @@ function metricsText(data) {
       `runner ${runner}: ${group["tasks"]} task(s), median time ${dash2(med("seconds"), hours)}, tokens ${dash2(med("tokens"), tok)}, context at start ${dash2(med("context_start"), tok)}, picked up ${group["picked_up"]}`
     );
   }
+  for (const [model, g] of Object.entries(asObj(asObj(data["summary"])["by_implement_model"]))) {
+    const group = asObj(g);
+    lines7.push(
+      `implement on ${model}: ${group["tasks"]} task(s), first review P0-P2 median ${dash2(medianOf(group, "first_review_findings"), String)}, without any ${Math.round(group["first_review_clean_share"] * 100)}%`
+    );
+  }
+  const spend = asObj(data["spend"]);
+  if (typeof spend["days"] === "number" && spend["days"] > 0) {
+    const usd = /* @__PURE__ */ __name((v) => typeof v === "number" ? `$${v.toFixed(2)}` : "-", "usd");
+    const share2 = typeof spend["unattributed_share"] === "number" ? ` (${Math.round(spend["unattributed_share"] * 100)}%)` : "";
+    lines7.push(
+      `spend: ${usd(spend["cost_usd"])} over ${spend["days"]} day(s) ${spend["from"]}..${spend["to"]}, tasks ${usd(spend["tasks_cost_usd"])}, outside tasks ${usd(spend["unattributed_cost_usd"])}${share2}`
+    );
+  } else {
+    const why2 = asObj(spend["missing"])["tokens"];
+    const said = typeof why2 === "string" ? why2.replace(/^no day was recorded: /, "") : "";
+    lines7.push(said === "" || said === "housekeeping records the project's spend once a day" ? "spend: not recorded yet (housekeeping records it once a day)" : `spend: not recorded yet: ${said}`);
+  }
+  const capture2 = asObj(spend["missing"])["capture"];
+  if (typeof capture2 === "string" && typeof spend["days"] === "number" && spend["days"] > 0) lines7.push(`spend: the last capture read nothing: ${capture2}`);
+  const unplaced = data["unplaced_lines"];
+  if (typeof unplaced === "number" && unplaced > 0) lines7.push(`${unplaced} line(s) of .ai/runtime/extract.jsonl could not be placed in ${data["journal"]}; they are kept as events of kind unplaced`);
   return `${lines7.join("\n")}
 `;
 }
@@ -80487,10 +83484,10 @@ init_state_read();
 init_dirty();
 var STAGING_USAGE = "usage: jig staging ack [--dry-run] [--expect <n>]";
 function parseStaging(args) {
-  const sub = args[0] ?? "";
-  if (sub === "-h" || sub === "--help") return { help: true };
-  if (sub === "") throw new JigError("usage", `staging: a subcommand is needed; ${STAGING_USAGE}`);
-  if (sub !== "ack") throw new JigError("usage", `staging: unknown subcommand: ${sub}; ${STAGING_USAGE}`);
+  const sub2 = args[0] ?? "";
+  if (sub2 === "-h" || sub2 === "--help") return { help: true };
+  if (sub2 === "") throw new JigError("usage", `staging: a subcommand is needed; ${STAGING_USAGE}`);
+  if (sub2 !== "ack") throw new JigError("usage", `staging: unknown subcommand: ${sub2}; ${STAGING_USAGE}`);
   let dry = false;
   let expect = "";
   for (let i = 1; i < args.length; i++) {
@@ -80604,8 +83601,8 @@ function utcEpoch2(v) {
   return Number.isNaN(t) ? void 0 : Math.floor(t / 1e3);
 }
 __name(utcEpoch2, "utcEpoch");
-function commaWords2(list3) {
-  return list3.split(/[,\s]+/).filter((w) => w !== "");
+function commaWords2(list5) {
+  return list5.split(/[,\s]+/).filter((w) => w !== "");
 }
 __name(commaWords2, "commaWords");
 async function prStatus(ctx, args, warn4) {
@@ -80629,7 +83626,7 @@ async function prStatus(ctx, args, warn4) {
   let passes = 0;
   let reds = 0;
   let waits = 0;
-  const list3 = [];
+  const list5 = [];
   for (const [name = "", bucket = "", link0 = "", started0 = "", completed0 = ""] of await f.checks(url2, v.pipeline)) {
     if (name === "") continue;
     const link2 = link0 === "-" ? "" : link0;
@@ -80658,7 +83655,7 @@ async function prStatus(ctx, args, warn4) {
       else if (st === "pending") e = now;
       if (s !== void 0 && e !== void 0) dur = String(Math.max(e - s, 0));
     }
-    list3.push(`{"name":${jsonQuote(name)},"state":${jsonQuote(st)},"url":${jsonStrOrNull(link2)},"started_at":${jsonStrOrNull(started2)},"completed_at":${jsonStrOrNull(completed)},"duration_s":${dur}}`);
+    list5.push(`{"name":${jsonQuote(name)},"state":${jsonQuote(st)},"url":${jsonStrOrNull(link2)},"started_at":${jsonStrOrNull(started2)},"completed_at":${jsonStrOrNull(completed)},"duration_s":${dur}}`);
   }
   let checks;
   if (reds > 0) checks = "red";
@@ -80684,7 +83681,7 @@ async function prStatus(ctx, args, warn4) {
     else if (checks === "none") blockers.push('"ci-none"');
     if (review.state === "changes" || review.state === "waiting") blockers.push('"not-approved"');
   }
-  return `{"task_id":${jsonQuote(id)},"pull_request":{"url":${jsonQuote(url2)},"state":${jsonQuote(v.state)},"draft":${v.draft},"base":${jsonStrOrNull(v.base)},"head":${jsonStrOrNull(v.head)},"mergeable":${jsonQuote(v.mergeable)},"checks":{"state":${jsonQuote(checks)},"list":[${list3.join(",")}]},"review":{"state":${jsonQuote(review.state)},"waiting_for":[${waiting.join(",")}]},"protection":{"merge_state":${jsonStrOrNull(v.mstate)},"required_approvals":${reqA},"required_checks":${reqC}},"blockers":[${blockers.join(",")}]}}
+  return `{"task_id":${jsonQuote(id)},"pull_request":{"url":${jsonQuote(url2)},"state":${jsonQuote(v.state)},"draft":${v.draft},"base":${jsonStrOrNull(v.base)},"head":${jsonStrOrNull(v.head)},"mergeable":${jsonQuote(v.mergeable)},"checks":{"state":${jsonQuote(checks)},"list":[${list5.join(",")}]},"review":{"state":${jsonQuote(review.state)},"waiting_for":[${waiting.join(",")}]},"protection":{"merge_state":${jsonStrOrNull(v.mstate)},"required_approvals":${reqA},"required_checks":${reqC}},"blockers":[${blockers.join(",")}]}}
 `;
 }
 __name(prStatus, "prStatus");
@@ -80838,7 +83835,7 @@ async function taskChanges(ctx, args, stdin, err) {
   const rows = await changeRows(ctx, base2, head);
   const path = /* @__PURE__ */ __name((row3) => row3.slice(0, row3.indexOf("	")), "path");
   const selected = rows.filter((row3) => !hasFiles || hasLine2(path(row3), files));
-  const unique = /* @__PURE__ */ __name((list3) => [...new Set(sortBytes(list3.map(path)))], "unique");
+  const unique = /* @__PURE__ */ __name((list5) => [...new Set(sortBytes(list5.map(path)))], "unique");
   if (format === "paths") return unique(selected).map((p2) => `${p2}
 `).join("");
   const candidates2 = unique(rows).length;
@@ -80913,6 +83910,8 @@ function taskFindings(ctx, args, err) {
     for (const line of records3(file2)) {
       const f = line.split("	");
       let l = [0, 1, 2, 3, 4, 5].map((i) => f[i] ?? "").join(" ");
+      if ((f[7] ?? "") !== "") l += ` found_by=${f[7]}`;
+      if ((f[8] ?? "") !== "") l += ` round=${f[8]}`;
       if ((f[6] ?? "") !== "") l += ` reason=${f[6]}`;
       out5 += `${l}
 `;
@@ -80937,8 +83936,8 @@ function chomp11(s) {
   return s.replace(/\n+$/, "");
 }
 __name(chomp11, "chomp");
-function usage2(sub) {
-  return chomp11(taskUsage(sub));
+function usage2(sub2) {
+  return chomp11(taskUsage(sub2));
 }
 __name(usage2, "usage");
 function revisionValid3(who, rev) {
@@ -80960,9 +83959,9 @@ async function gitLevel2(ctx, who, id, human, scope, levels2) {
   throw new JigError("git-level", `${who}: this needs ${g.key}: ${levels2.join(" or ")} (git level ${g.level} (${g.key})); the person does it, not the agent`);
 }
 __name(gitLevel2, "gitLevel");
-function parse6(ctx, sub, args) {
-  const who = `task ${sub}`;
-  if (args.length < 1) throw new JigError("usage", usage2(sub));
+function parse8(ctx, sub2, args) {
+  const who = `task ${sub2}`;
+  if (args.length < 1) throw new JigError("usage", usage2(sub2));
   const id = args[0];
   let human = false;
   let rev = "";
@@ -80976,7 +83975,7 @@ function parse6(ctx, sub, args) {
       i += 2;
       return v;
     }, "value");
-    if (a === "--reviewer" && sub === "request-review") reviewers.push(value());
+    if (a === "--reviewer" && sub2 === "request-review") reviewers.push(value());
     else if (a === "--by") {
       const v = value();
       if (v !== "human") throw new JigError("usage", `${who}: --by takes human, not ${v}`);
@@ -80984,19 +83983,19 @@ function parse6(ctx, sub, args) {
     } else if (a === "--revision") {
       rev = value();
       revGiven = true;
-    } else throw new JigError("usage", `${who}: unknown argument: ${a} (${usage2(sub)})`);
+    } else throw new JigError("usage", `${who}: unknown argument: ${a} (${usage2(sub2)})`);
   }
-  if (sub === "request-review" && reviewers.length === 0) throw new JigError("usage", `${who}: --reviewer is required: ${usage2(sub)}`);
+  if (sub2 === "request-review" && reviewers.length === 0) throw new JigError("usage", `${who}: --reviewer is required: ${usage2(sub2)}`);
   if (revGiven) revisionValid3(who, rev);
   const expected = rev !== "" ? rev : String(revisionRead(ctx.root));
   if (!validTaskId(id)) throw new JigError("usage", `invalid task id: ${id}`);
   if (!hasState(ctx, id)) throw new JigError("not-found", `${who}: unknown task: ${id}`);
   return { id, human, expected, reviewers };
 }
-__name(parse6, "parse");
+__name(parse8, "parse");
 async function taskRequestReview(ctx, args0, asJson, say, err) {
   const who = "task request-review";
-  const p2 = parse6(ctx, "request-review", args0.filter((a) => a !== "--json"));
+  const p2 = parse8(ctx, "request-review", args0.filter((a) => a !== "--json"));
   const { id } = p2;
   await guard2(ctx, id, who);
   await gitLevel2(ctx, who, id, p2.human, "task", ["pr", "merge"]);
@@ -81005,9 +84004,9 @@ async function taskRequestReview(ctx, args0, asJson, say, err) {
   const url2 = stateGet(ctx, id, "pr_url");
   const prdo = new PrdoForge(ctx, err);
   await prdo.prepare(who);
-  const { state, why } = await prdo.forge.prStateWhy(url2);
+  const { state, why: why2 } = await prdo.forge.prStateWhy(url2);
   if (state === "merged" || state === "closed") throw new JigError("pull-request-closed", `${who}: the pull request of ${id} is ${state} (${url2}); nobody is asked to review it`);
-  if (state !== "open") throw new JigError("forge-unavailable", `${who}: the forge could not say whether ${url2} is open: ${why !== "" ? why : "no answer"}`);
+  if (state !== "open") throw new JigError("forge-unavailable", `${who}: the forge could not say whether ${url2} is open: ${why2 !== "" ? why2 : "no answer"}`);
   const rv = new Reviewers(ctx, ctx.root, err, prdo.forge);
   let self;
   try {
@@ -81051,14 +84050,14 @@ async function taskRequestReview(ctx, args0, asJson, say, err) {
 `);
   if (!asJson) return "";
   const task = await taskJsonOne(ctx, id);
-  const list3 = requested.map((r) => jsonQuote(r)).join(",");
-  return `{"task":${task},"review_request":{"pull_request":${jsonQuote(url2)},"requested":[${list3}],"author_left_out":${leftOut2}}}
+  const list5 = requested.map((r) => jsonQuote(r)).join(",");
+  return `{"task":${task},"review_request":{"pull_request":${jsonQuote(url2)},"requested":[${list5}],"author_left_out":${leftOut2}}}
 `;
 }
 __name(taskRequestReview, "taskRequestReview");
 async function taskMergePr(ctx, args0, asJson, say, err) {
   const who = "task merge-pr";
-  const p2 = parse6(ctx, "merge-pr", args0.filter((a) => a !== "--json"));
+  const p2 = parse8(ctx, "merge-pr", args0.filter((a) => a !== "--json"));
   const { id } = p2;
   await guard2(ctx, id, who);
   await gitLevel2(ctx, who, id, p2.human, "base", ["merge"]);
@@ -81129,8 +84128,8 @@ async function mergeChecks(ctx, prdo, who, id, url2, sha4, v) {
   const a = await prdo.approval(url2);
   if (a.state === "changes") throw new JigError("not-approved", `${who}: ${url2} is not approved: changes requested`);
   if (a.state === "waiting") {
-    const why2 = a.pending.length > 0 ? `waiting for ${listWords(a.pending)}` : "waiting for more approvals";
-    throw new JigError("not-approved", `${who}: ${url2} is not approved: ${why2}`);
+    const why3 = a.pending.length > 0 ? `waiting for ${listWords(a.pending)}` : "waiting for more approvals";
+    throw new JigError("not-approved", `${who}: ${url2} is not approved: ${why3}`);
   }
   if (a.state === "unknown") throw new JigError("forge-unavailable", `${who}: the forge could not say whether ${url2} is approved`);
   const state = prdo.kind === "github" ? await prdo.forge.ciOnce("github", url2, sha4) : await prdo.forge.ciOnce("gitlab", glabMr(url2), sha4);
@@ -81152,8 +84151,8 @@ async function mergeChecks(ctx, prdo, who, id, url2, sha4, v) {
   }
   if (await releaseRaise(ctx, baseBranch2, sha4) === void 0) return void 0;
   const check4 = /* @__PURE__ */ __name(() => notesRefusal(ctx, prdo.forge, who, baseBranch2, sha4), "check");
-  const why = chomp11(await check4());
-  if (why !== "") throw new JigError("notes-stale", `${who}: ${url2} raises the version, and ${why}`);
+  const why2 = chomp11(await check4());
+  if (why2 !== "") throw new JigError("notes-stale", `${who}: ${url2} raises the version, and ${why2}`);
   return check4;
 }
 __name(mergeChecks, "mergeChecks");
@@ -81167,15 +84166,15 @@ async function mergeSend(prdo, who, url2, sha4, lastCheck) {
   }, lastCheck);
   if (answer2.merged) return;
   const lines7 = chomp11(said).split("\n");
-  let why = "";
+  let why2 = "";
   for (const line of lines7) {
     if (line.startsWith("not merged: ")) {
-      why = line.slice("not merged: ".length);
+      why2 = line.slice("not merged: ".length);
       break;
     }
   }
-  if (why === "") why = lines7[0] ?? "";
-  throw new JigError(asFailureCode(answer2.code !== "" ? answer2.code : "forge-refused"), `${who}: ${url2} was not merged: ${why !== "" ? why : "no reason given"}`);
+  if (why2 === "") why2 = lines7[0] ?? "";
+  throw new JigError(asFailureCode(answer2.code !== "" ? answer2.code : "forge-refused"), `${who}: ${url2} was not merged: ${why2 !== "" ? why2 : "no reason given"}`);
 }
 __name(mergeSend, "mergeSend");
 
@@ -81215,10 +84214,10 @@ async function short2(ctx, ref) {
   return chomp12(r.text);
 }
 __name(short2, "short");
-function fits(name, prefix, suffix) {
+function fits2(name, prefix, suffix) {
   return name.length >= prefix.length + suffix.length && name.startsWith(prefix) && name.endsWith(suffix);
 }
-__name(fits, "fits");
+__name(fits2, "fits");
 function onCiRunner(env) {
   const v = env["CI"] ?? "";
   return !["", "0", "false", "False", "FALSE"].includes(v);
@@ -81255,7 +84254,7 @@ async function stagingBranchProblems(ctx, branch, tip, base2, staging, depth = 0
   if (depth > 0) {
     for (const l of lines5((await out4(ctx, ["for-each-ref", "--format=%(refname:strip=3)	%(objectname)", "refs/remotes/origin"])).text)) {
       const [name = "", one = ""] = l.split("	");
-      if (name === "HEAD" || name === base2 || name === staging || fits(name, prefix, suffix)) continue;
+      if (name === "HEAD" || name === base2 || name === staging || fits2(name, prefix, suffix)) continue;
       r.set(one, name);
     }
   }
@@ -81264,7 +84263,7 @@ async function stagingBranchProblems(ctx, branch, tip, base2, staging, depth = 0
     if (name.startsWith("refs/heads/")) name = name.slice(11);
     else if (name.startsWith("refs/remotes/origin/")) name = name.slice(20);
     else continue;
-    if (name === branch || !fits(name, prefix, suffix) || one === tip) continue;
+    if (name === branch || !fits2(name, prefix, suffix) || one === tip) continue;
     if (!tk.has(one)) tk.set(one, name);
   }
   const found = [];
@@ -81287,7 +84286,7 @@ async function stagingBranchProblems(ctx, branch, tip, base2, staging, depth = 0
       found.push(["task", tn, c]);
     }
   }
-  const bads = /* @__PURE__ */ __name((sub) => sub.filter((s) => s.split("	")[0] === "bad"), "bads");
+  const bads = /* @__PURE__ */ __name((sub2) => sub2.filter((s) => s.split("	")[0] === "bad"), "bads");
   for (const [one, c, p2] of found) {
     if (one === "task" && await ofEpic(p2)) continue;
     if (one === "staging") res.push(`bad	${branch} is cut from ${staging} (${await short2(ctx, c)})`);
@@ -81297,11 +84296,11 @@ async function stagingBranchProblems(ctx, branch, tip, base2, staging, depth = 0
         res.push(`bad	${branch} is cut from ${c}, whose own line goes deeper than can be judged`);
         continue;
       }
-      const sub = await stagingBranchProblems(ctx, c, p2, base2, staging, depth + 1, via !== "" ? via : p2);
-      if (bads(sub).length > 0) {
-        res.push(...bads(sub), `bad	${branch} is cut from ${c}, which carries the above`);
+      const sub2 = await stagingBranchProblems(ctx, c, p2, base2, staging, depth + 1, via !== "" ? via : p2);
+      if (bads(sub2).length > 0) {
+        res.push(...bads(sub2), `bad	${branch} is cut from ${c}, which carries the above`);
       } else {
-        res.push(...sub, `dep	${c}	${via !== "" ? via : p2}`);
+        res.push(...sub2, `dep	${c}	${via !== "" ? via : p2}`);
       }
     }
   }
@@ -81322,7 +84321,7 @@ async function stagingBranchProblems(ctx, branch, tip, base2, staging, depth = 0
         if (ref.startsWith("refs/heads/")) depName = ref.slice(11);
         else if (ref.startsWith("refs/remotes/origin/")) depName = ref.slice(20);
         else continue;
-        if (depName === branch || !fits(depName, prefix, suffix)) continue;
+        if (depName === branch || !fits2(depName, prefix, suffix)) continue;
         let one = depName.slice(prefix.length);
         if (suffix !== "" && one.endsWith(suffix)) one = one.slice(0, one.length - suffix.length);
         if (!validTaskId(one)) continue;
@@ -81343,11 +84342,11 @@ async function stagingBranchProblems(ctx, branch, tip, base2, staging, depth = 0
         res.push(`bad	a merge of ${dep} into ${branch} (${sh}), whose own merges go deeper than can be judged`);
         continue;
       }
-      const sub = await stagingBranchProblems(ctx, dep, p2, base2, staging, depth + 1, c);
-      if (bads(sub).length > 0) {
-        res.push(...bads(sub), `bad	a merge of ${dep} into ${branch} (${sh}), which carries the above`);
+      const sub2 = await stagingBranchProblems(ctx, dep, p2, base2, staging, depth + 1, c);
+      if (bads(sub2).length > 0) {
+        res.push(...bads(sub2), `bad	a merge of ${dep} into ${branch} (${sh}), which carries the above`);
       } else {
-        res.push(...sub, `dep	${dep}	${c}`);
+        res.push(...sub2, `dep	${dep}	${c}`);
       }
     }
   }
@@ -81428,15 +84427,15 @@ function githubRows(out5) {
 }
 __name(githubRows, "githubRows");
 function gitlabRows(out5) {
-  let list3;
+  let list5;
   try {
-    list3 = JSON.parse(out5.trim() === "" ? "[]" : out5);
+    list5 = JSON.parse(out5.trim() === "" ? "[]" : out5);
   } catch {
     return void 0;
   }
-  if (!Array.isArray(list3)) return void 0;
+  if (!Array.isArray(list5)) return void 0;
   const word = /* @__PURE__ */ __name((v) => typeof v === "string" ? v : "", "word");
-  return list3.map((o) => ({
+  return list5.map((o) => ({
     head: word(o?.["source_branch"]),
     commit: word(o?.["sha"]),
     url: word(o?.["web_url"]),
@@ -81446,11 +84445,11 @@ function gitlabRows(out5) {
 __name(gitlabRows, "gitlabRows");
 async function mergedIntoBase(ctx, forge, base2, baseSha, branches) {
   const urls = /* @__PURE__ */ new Map();
-  const unanswered = [];
-  const answer2 = { urls, unanswered };
+  const unanswered2 = [];
+  const answer2 = { urls, unanswered: unanswered2 };
   if (branches.length === 0) return answer2;
-  const silent = /* @__PURE__ */ __name((why) => {
-    unanswered.push(`could not ask the forge which pull requests into ${base2} are merged (${why}); a task merged there by a squash or a rebase may be promoted again`);
+  const silent = /* @__PURE__ */ __name((why2) => {
+    unanswered2.push(`could not ask the forge which pull requests into ${base2} are merged (${why2}); a task merged there by a squash or a rebase may be promoted again`);
     return answer2;
   }, "silent");
   let kind;
@@ -81469,7 +84468,7 @@ async function mergedIntoBase(ctx, forge, base2, baseSha, branches) {
       const one = await ask2(forge, kind, base2, b.name);
       if ("why" in one) {
         byName = false;
-        unanswered.push(`could not ask the forge whether a pull request from ${b.name} into ${base2} is merged (${one.why}); it, and any other branch not among the newest merged, may be promoted again`);
+        unanswered2.push(`could not ask the forge whether a pull request from ${b.name} into ${base2} is merged (${one.why}); it, and any other branch not among the newest merged, may be promoted again`);
         continue;
       }
       rows = one.rows.filter((r) => r.head === b.name);
@@ -81485,7 +84484,7 @@ async function mergedIntoBase(ctx, forge, base2, baseSha, branches) {
       urls.set(b.id, r.url);
       break;
     }
-    if (missing !== "" && !urls.has(b.id)) unanswered.push(missing);
+    if (missing !== "" && !urls.has(b.id)) unanswered2.push(missing);
   }
   return answer2;
 }
@@ -81696,10 +84695,10 @@ Auto-merge on ${this.switchedOff} was switched off: it would have merged this in
     }
     const kind = await this.kindOnce();
     if (release !== void 0) {
-      const why = `this promotion is a release (${release.file} ${release.old} -> ${release.now})`;
-      await this.autoOff(url2, why);
+      const why2 = `this promotion is a release (${release.file} ${release.old} -> ${release.now})`;
+      await this.autoOff(url2, why2);
       if (draft2) await this.makeDraft(url2);
-      this.notOn(why);
+      this.notOn(why2);
       return;
     }
     if (!may) {
@@ -81711,11 +84710,11 @@ Auto-merge on ${this.switchedOff} was switched off: it would have merged this in
     else this.notOn("no forge available");
   }
   /** `_promote_not_on <why>`. */
-  notOn(why) {
-    this.out(`auto-merge not switched on: ${why}; the merge is the person's
+  notOn(why2) {
+    this.out(`auto-merge not switched on: ${why2}; the merge is the person's
 `);
     this.mergeOutcome = "not-switched-on";
-    this.mergeReason = why;
+    this.mergeReason = why2;
   }
   /** `_promote_auto_state <url>`: what the forge says of the pull request; anything unread stays `unknown`. */
   async autoState(url2) {
@@ -81827,9 +84826,9 @@ Auto-merge on ${this.switchedOff} was switched off: it would have merged this in
       return false;
     }
     if (this.prHead !== "" && this.prHead !== tip) {
-      const why = `the pull request is at ${this.prHead}, not at the promoted ${tip}`;
-      if (this.prAuto === "on") await this.autoOff(url2, why);
-      this.notOn(why);
+      const why2 = `the pull request is at ${this.prHead}, not at the promoted ${tip}`;
+      if (this.prAuto === "on") await this.autoOff(url2, why2);
+      this.notOn(why2);
       return false;
     }
     if (this.prAuto === "on") {
@@ -81884,7 +84883,7 @@ Auto-merge on ${this.switchedOff} was switched off: it would have merged this in
     await this.autoSettled(url2, "the target branch");
   }
   /** `_promote_auto_off <url> <why>`: switch auto-merge off where the forge says it is on; a failure is a warning. */
-  async autoOff(url2, why) {
+  async autoOff(url2, why2) {
     const kind = await this.kindOnce();
     await this.autoState(url2);
     if (this.prState !== "open" || this.prAuto !== "on") return;
@@ -81893,11 +84892,11 @@ Auto-merge on ${this.switchedOff} was switched off: it would have merged this in
     else if (kind === "gitlab") r = await this.forge.glab(["api", "-X", "POST", `projects/:id/merge_requests/${glabIid(url2)}/cancel_merge_when_pipeline_succeeds`]);
     else return;
     if (r.code !== 0) {
-      warn(this.err, `${WHO4}: could not switch auto-merge off on ${url2} (${why}): ${firstLine2(chomp13(`${r.stdout}${r.stderr}`))}; switch it off by hand`);
+      warn(this.err, `${WHO4}: could not switch auto-merge off on ${url2} (${why2}): ${firstLine2(chomp13(`${r.stdout}${r.stderr}`))}; switch it off by hand`);
       return;
     }
     this.switchedOff = url2;
-    this.out(`auto-merge switched off on ${url2}: ${why}
+    this.out(`auto-merge switched off on ${url2}: ${why2}
 `);
   }
   /** `_promote_make_draft <url>`: a major release found on a promotion opened before becomes a draft. */
@@ -82039,8 +85038,8 @@ async function judgePromotion(run3, m, j) {
   if (unfinished !== void 0) {
     return m.refuseUntested(unfinished.how === "moved" ? "behind-staging" : "wrong-flow", `${who}: ${unfinishedText(branch, unfinished, base2, staging)}`, branch, base2);
   }
-  const recorded = haveWs && stateGet(ctx, id, "base_branch") !== "";
-  if (!recorded && epics.length === 0 && !run3.noEpic.has(id) && open2.some((e) => e.spec)) {
+  const recorded2 = haveWs && stateGet(ctx, id, "base_branch") !== "";
+  if (!recorded2 && epics.length === 0 && !run3.noEpic.has(id) && open2.some((e) => e.spec)) {
     const into = await epicByPullRequest(forge, branch);
     if (into === void 0) {
       throw refuse4("forge-unavailable", `${who}: origin has an open epic, and the forge could not say whether ${branch} belongs to it. Nothing was pushed and no pull request opened; run again, or run it in the checkout the task was started in.`);
@@ -82100,17 +85099,17 @@ It reaches ${base2} only after it was tested on ${staging}: land it there (jig t
     }
   }
   if (state === "behind") {
-    let list3 = "";
+    let list5 = "";
     for (const s of own2) {
       let note = "";
       if (push && (osha === "" || !await ancestor3(ctx, s, osha))) note = " (not pushed)";
-      list3 += `
+      list5 += `
   ${chomp13((await gitOut7(ctx, ["log", "-1", "--format=%h %s", s])).text)}${note}`;
     }
     const openUrl = await m.openUrl(branch, base2);
     return m.refuseUntested(
       "behind-staging",
-      `${who}: ${branch} has commit(s) of its own that the tested commit ${sh} does not have:${list3}
+      `${who}: ${branch} has commit(s) of its own that the tested commit ${sh} does not have:${list5}
 A fix made after the test must be tested before it reaches ${base2}: ship it to ${staging} and run again after the test.` + (openUrl !== "" ? `
 The open pull request ${openUrl} already carries them: it must not be merged before they are tested.
 Close it first: it comes from this same branch, so jig task ship refuses while it is open, and every push reaches it. Then ship the fix to ${staging}, and run jig task promote again after the test.` : ""),
@@ -82397,14 +85396,14 @@ ${heads}`);
 __name(branchIds, "branchIds");
 async function leaveToEpics(run3, base2, baseSha, staging, taken) {
   const { ctx } = run3;
-  const why = /* @__PURE__ */ new Map();
+  const why2 = /* @__PURE__ */ new Map();
   const heldBy = /* @__PURE__ */ __name((e) => `it carries work of ${e}, which reaches ${base2} with that branch`, "heldBy");
   const here2 = /* @__PURE__ */ new Set();
   for (const c of taken) {
     if (!isFile(paths.join(workspaceDir(ctx, c.id), "state"))) continue;
     if (stateGet(ctx, c.id, "base_branch") !== "") here2.add(c.id);
     const tbase = taskBase(ctx, c.id);
-    if (tbase !== base2) why.set(c.id, heldBy(tbase));
+    if (tbase !== base2) why2.set(c.id, heldBy(tbase));
   }
   const finishing = /* @__PURE__ */ new Set();
   if (taken.length > 0) {
@@ -82419,31 +85418,31 @@ ${failed}`
     const open2 = await openEpics(ctx, baseSha);
     if (open2.length > 0) {
       for (const c of taken) {
-        if (why.has(c.id)) continue;
+        if (why2.has(c.id)) continue;
         const carried = await epicsCarried(ctx, [c.sha], baseSha, void 0, open2);
         const bad = carried.find((e) => e.how !== "finishes");
-        if (bad?.how === "moved") why.set(c.id, unfinishedText(c.name, bad, base2, staging));
-        else if (bad !== void 0) why.set(c.id, heldBy(bad.name));
+        if (bad?.how === "moved") why2.set(c.id, unfinishedText(c.name, bad, base2, staging));
+        else if (bad !== void 0) why2.set(c.id, heldBy(bad.name));
         else if (carried.length > 0) finishing.add(c.id);
       }
     }
     if (open2.some((e) => e.spec)) {
       for (const c of taken) {
-        if (why.has(c.id) || finishing.has(c.id) || here2.has(c.id)) continue;
+        if (why2.has(c.id) || finishing.has(c.id) || here2.has(c.id)) continue;
         const into = await epicByPullRequest(run3.forge, c.name);
         if (into === "") run3.noEpic.add(c.id);
-        else if (into !== void 0) why.set(c.id, `its pull request goes into ${into}, which reaches ${base2} with its finishing task`);
+        else if (into !== void 0) why2.set(c.id, `its pull request goes into ${into}, which reaches ${base2} with its finishing task`);
       }
     }
     for (const e of open2) {
-      const rows = taken.filter((c) => !why.has(c.id) && !finishing.has(c.id)).map((c) => ({ id: c.id, branch: c.name, base: base2, tip: c.sha }));
+      const rows = taken.filter((c) => !why2.has(c.id) && !finishing.has(c.id)).map((c) => ({ id: c.id, branch: c.name, base: base2, tip: c.sha }));
       const walk2 = await stagingWalk(ctx, e.tip, rows, false, true);
-      for (const r of rows) if (walk2.merged.has(r.id) || walk2.covered.get(r.id)?.has(r.tip) === true) why.set(r.id, `${heldBy(e.name)}; name the task to promote it alone${e.spec ? "" : `, if ${base2} does not have it already`}`);
+      for (const r of rows) if (walk2.merged.has(r.id) || walk2.covered.get(r.id)?.has(r.tip) === true) why2.set(r.id, `${heldBy(e.name)}; name the task to promote it alone${e.spec ? "" : `, if ${base2} does not have it already`}`);
     }
   }
   const left = [];
   for (const c of taken) {
-    const w = why.get(c.id);
+    const w = why2.get(c.id);
     if (w === void 0) left.push(c);
     else run3.out(`${WHO4}: skipped ${c.id}: ${w}
 `);
@@ -82506,8 +85505,8 @@ async function promoteMany(run3, commit2, all, ids0) {
 }
 __name(promoteMany, "promoteMany");
 function promoteData(task, p2) {
-  const merge2 = p2.mergeOutcome !== "" ? `{"outcome":${jsonQuote(p2.mergeOutcome)},"reason":${jsonStrOrNull(p2.mergeReason)}}` : "null";
-  const promote = `{"pull_request":${jsonStrOrNull(p2.url)},"already_open":${p2.alreadyOpen},"pushed":${p2.pushed},"tested_commit":${jsonStrOrNull(p2.tested)},"in_base":${p2.inBase},"merge":${merge2}}`;
+  const merge3 = p2.mergeOutcome !== "" ? `{"outcome":${jsonQuote(p2.mergeOutcome)},"reason":${jsonStrOrNull(p2.mergeReason)}}` : "null";
+  const promote = `{"pull_request":${jsonStrOrNull(p2.url)},"already_open":${p2.alreadyOpen},"pushed":${p2.pushed},"tested_commit":${jsonStrOrNull(p2.tested)},"in_base":${p2.inBase},"merge":${merge3}}`;
   return `{"task":${task},"promote":${promote}}
 `;
 }
@@ -82543,10 +85542,10 @@ init_paths();
 import { Buffer as Buffer2 } from "node:buffer";
 init_revision();
 init_state_read();
-function listAdd(list3, id) {
-  if (`,${list3},`.includes(`,${id},`)) return list3;
-  if (list3 === "") return id;
-  return `${list3},${id}`;
+function listAdd(list5, id) {
+  if (`,${list5},`.includes(`,${id},`)) return list5;
+  if (list5 === "") return id;
+  return `${list5},${id}`;
 }
 __name(listAdd, "listAdd");
 function queueAbsorb(ctx, from, into, err) {
@@ -82575,9 +85574,9 @@ function absorbedTree(root) {
   const walk2 = /* @__PURE__ */ __name((rel) => {
     out5.push(rel);
     for (const e of dirEntries2(paths.join(root, rel)) ?? []) {
-      const sub = `${rel}/${e.name}`;
-      if (e.kind === "dir") walk2(sub);
-      else if (e.kind === "file") out5.push(sub);
+      const sub2 = `${rel}/${e.name}`;
+      if (e.kind === "dir") walk2(sub2);
+      else if (e.kind === "file") out5.push(sub2);
     }
   }, "walk");
   walk2("absorbed");
@@ -82663,13 +85662,13 @@ __name(taskMerge, "taskMerge");
 
 // src/cli/task.ts
 var WRITES2 = ["new", "set", "abandon", "archive", "unarchive", "pause", "resume", "gate"];
-async function writeJson(sub, args, project3, stdin, warn4) {
+async function writeJson(sub2, args, project3, stdin, warn4) {
   const rest = args.filter((a) => a !== "--json");
-  if (sub === "set" && rest.length < 3) throw new JigError("usage", taskUsage("set").replace(/\n+$/, ""));
+  if (sub2 === "set" && rest.length < 3) throw new JigError("usage", taskUsage("set").replace(/\n+$/, ""));
   const ctx = await project3();
   const id = rest[0] ?? "";
   const quiet = /* @__PURE__ */ __name(() => void 0, "quiet");
-  switch (sub) {
+  switch (sub2) {
     case "new":
       return `{"task":${await taskJsonFiled(ctx, await taskNew(ctx, rest, stdin, warn4, quiet, true))}}
 `;
@@ -82684,7 +85683,7 @@ async function writeJson(sub, args, project3, stdin, warn4) {
     }
     case "archive":
     case "unarchive":
-      await taskArchiveMove(ctx, sub, rest, warn4);
+      await taskArchiveMove(ctx, sub2, rest, warn4);
       return `{"task":${await taskJsonOne(ctx, id)}}
 `;
     case "pause": {
@@ -82755,24 +85754,24 @@ async function runTask(...a) {
 }
 __name(runTask, "runTask");
 async function runTaskSub(args, env, revision, project3, io, stdin = () => Promise.resolve(""), cwd = ".", stdinBytes = async () => Buffer.from(await stdin(), "utf8")) {
-  const sub = args[0] ?? "";
+  const sub2 = args[0] ?? "";
   const rest = args.slice(1);
-  if (sub === "help" || sub === "-h" || sub === "--help") {
+  if (sub2 === "help" || sub2 === "-h" || sub2 === "--help") {
     io.out(taskUsage());
     return 0;
   }
-  if ((rest[0] === "-h" || rest[0] === "--help") && taskUsage(sub) !== void 0) {
-    io.out(taskUsage(sub));
+  if ((rest[0] === "-h" || rest[0] === "--help") && taskUsage(sub2) !== void 0) {
+    io.out(taskUsage(sub2));
     return 0;
   }
   const err = /* @__PURE__ */ __name((t) => io.err(t), "err");
-  if (WRITES2.includes(sub) && rest.includes("--json")) {
-    const rc = await jsonRun3(env, revision, io, (warn4) => writeJson(sub, rest, project3, stdin, warn4));
+  if (WRITES2.includes(sub2) && rest.includes("--json")) {
+    const rc = await jsonRun3(env, revision, io, (warn4) => writeJson(sub2, rest, project3, stdin, warn4));
     pageFlushLater();
     return rc;
   }
   const outBytes = /* @__PURE__ */ __name((b) => io.outBytes !== void 0 ? io.outBytes(Buffer.from(b, "latin1")) : io.out(Buffer.from(b, "latin1").toString("utf8")), "outBytes");
-  switch (sub) {
+  switch (sub2) {
     case "new":
       await taskNew(await project3(), rest, stdin, err, (t) => io.out(t));
       pageFlushLater();
@@ -82823,7 +85822,7 @@ async function runTaskSub(args, env, revision, project3, io, stdin = () => Promi
     }
     case "request-review":
     case "merge-pr": {
-      const act = sub === "request-review" ? taskRequestReview : taskMergePr;
+      const act = sub2 === "request-review" ? taskRequestReview : taskMergePr;
       if (rest.includes("--json")) {
         const rc = await jsonRun3(env, revision, io, async (warn4) => act(await project3(), rest, true, warn4, warn4));
         pageFlushLater();
@@ -82854,12 +85853,12 @@ async function runTaskSub(args, env, revision, project3, io, stdin = () => Promi
       return 0;
     case "archive":
     case "unarchive":
-      await taskArchiveMove(await project3(), sub, rest, err);
+      await taskArchiveMove(await project3(), sub2, rest, err);
       pageFlushLater();
       return 0;
     case "pause":
     case "resume": {
-      const r = await (sub === "pause" ? taskPause : taskResume)(await project3(), rest, err);
+      const r = await (sub2 === "pause" ? taskPause : taskResume)(await project3(), rest, err);
       io.out(r.out);
       pageFlushLater();
       return r.rc;
@@ -83194,14 +86193,14 @@ async function knowledgeJson(opts, revision, args) {
 }
 __name(knowledgeJson, "knowledgeJson");
 async function decideRun(opts, revision, args, json2) {
-  const sub = args[0];
+  const sub2 = args[0];
   pageTouchLater(true);
   const project3 = await lateProject(opts, ["knowledge", ...args]);
   const err = /* @__PURE__ */ __name((t) => opts.io.err(t), "err");
   const produce = /* @__PURE__ */ __name(async () => {
-    const p2 = parseDecide(sub, args.slice(1));
+    const p2 = parseDecide(sub2, args.slice(1));
     const ctx = await project3();
-    return knowledgeDecide(ctx, sub, p2, json2, err);
+    return knowledgeDecide(ctx, sub2, p2, json2, err);
   }, "produce");
   if (!json2) {
     opts.io.out(await produce());
@@ -83276,22 +86275,6 @@ async function run2(given) {
   return rc;
 }
 __name(run2, "run");
-var REFUSAL_WATCHED = { ship: 1, set: 1, gate: 1, land: 1, receipt: 1, finding: 2, artifact: 2 };
-async function recordRefusal(project3, rest, code, message, err) {
-  try {
-    if (project3 === void 0) return;
-    const verb = rest[0] ?? "";
-    const at = REFUSAL_WATCHED[verb];
-    if (at === void 0) return;
-    if (verb === "receipt" && (rest.includes("--check") || rest.includes("--since-review"))) return;
-    if (verb === "artifact" && rest[1] === "read") return;
-    const id = rest[at] ?? "";
-    if (!validTaskId(id)) return;
-    await noteRefusal(await project3(), id, verb, code, message, err);
-  } catch {
-  }
-}
-__name(recordRefusal, "recordRefusal");
 function refusalLine(said) {
   const lines7 = said.split("\n").filter((l) => l !== "");
   const named = [...lines7].reverse().find((l) => l.startsWith("jig: error: "));
@@ -83334,9 +86317,15 @@ async function runCommand(opts) {
           io.err(t);
         }, "err")
       };
-      const rc = await runVerify(ctx, rest, opts.stdin ?? (() => Promise.resolve("")), seen);
+      const from = ctx.clock.epoch();
+      let waited;
+      const rc = await runVerify(ctx, rest, opts.stdin ?? (() => Promise.resolve("")), seen, (s) => {
+        waited = s;
+      });
+      const to = ctx.clock.epoch();
       if (rc !== 0) await recordRed(ctx, said);
       await noteVerify(ctx, rest, rc, said);
+      await recordVerifyRun(ctx, { args: rest, code: rc, from, to, waited });
       return rc;
     } catch (e) {
       const err = e instanceof JigError ? e : new JigError("failed", e instanceof Error ? e.message : String(e));
@@ -83545,10 +86534,10 @@ init_generation();
 import tty from "node:tty";
 function stdinTerminal() {
   if (!tty.isatty(0)) return void 0;
-  return { readLine: /* @__PURE__ */ __name((hidden, seconds2) => readFromStdin(hidden, seconds2).finally(moved), "readLine") };
+  return { readLine: /* @__PURE__ */ __name((hidden, seconds3) => readFromStdin(hidden, seconds3).finally(moved), "readLine") };
 }
 __name(stdinTerminal, "stdinTerminal");
-function readFromStdin(hidden, seconds2) {
+function readFromStdin(hidden, seconds3) {
   const input2 = process.stdin;
   return new Promise((resolve2) => {
     let buf = "";
@@ -83586,7 +86575,7 @@ function readFromStdin(hidden, seconds2) {
       }
     }, "onData");
     const onEnd = /* @__PURE__ */ __name(() => finish2({ kind: "end", text: buf }), "onEnd");
-    const timer = setTimeout(() => finish2({ kind: "timeout" }), seconds2 * 1e3);
+    const timer = setTimeout(() => finish2({ kind: "timeout" }), seconds3 * 1e3);
     if (raw) input2.setRawMode(true);
     input2.setEncoding("utf8");
     input2.on("data", onData);
@@ -83597,7 +86586,7 @@ function readFromStdin(hidden, seconds2) {
 __name(readFromStdin, "readFromStdin");
 
 // src/cli/main.ts
-var baked = true ? "1.4.0" : void 0;
+var baked = true ? "1.5.0" : void 0;
 async function readStdinBytes() {
   const chunks = [];
   for await (const chunk of process.stdin) chunks.push(chunk);

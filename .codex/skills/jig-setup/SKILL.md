@@ -58,7 +58,8 @@ their own file is answered by `config unset` too — say that the key then answe
 
 1. **Git** (`agent.git`). "When the agent finishes a task, how far should it take the change?"
    `none` — it leaves the change for you to commit (default); `commit`; `push`; `pr` — it
-   commits, pushes and opens the pull request, and you review and merge there; `merge` — see
+   commits, pushes and opens the pull request, and you review and merge there (on the staging flow
+   it also lands the task on the staging branch when you say so); `merge` — see
    below. Recommend `pr` when `gh` or `glab` is installed and signed in, else `commit`.
    **1a. Upgrades** (`upgrade.merge`), asked right after it. "When Jig upgrades this project's Jig,
    may it merge its own pull request once CI is green, whatever you chose above?" `agent` — it
@@ -78,6 +79,8 @@ their own file is answered by `config unset` too — say that the key then answe
 4. **Landing on the staging branch** (`agent.git_staging`) — only when the project is on the
    staging flow (`git.flow: staging` in `jig config show`). "When a task is ready, may the agent
    land it on the staging branch itself, even where it merges nothing into the main branch?"
+   `pr` — it stops at the pull request and lands it when they say so, a conflict it resolves
+   included, after showing how; `merge` — it lands by itself.
    Default: the same level as question 1 — say so, and write nothing. `merge` here needs the same
    explanation and explicit yes as question 2, about the staging branch: the agent lands its own
    pull request there once CI passed and the review rule allows; everything into the main branch
@@ -192,10 +195,11 @@ their own file is answered by `config unset` too — say that the key then answe
     answer that is the login it printed, nothing needs writing; say so. Otherwise write the
     login they name. Never run `gh auth switch`, and never ask them to.
 
-Two timings are left out of the questions: how long a record of work in a checkout counts as a
-live session (`checkout.busy_ttl`, 12h) and how long a running `jig verify` holds the clone
-(`verify.busy_ttl`, 30m). Set one only when the person brings it up — a test suite that runs
-longer than half an hour is the usual reason to raise `verify.busy_ttl`.
+Three settings are left out of the questions: how long a record of work in a checkout counts as a
+live session (`checkout.busy_ttl`, 12h), how long a running `jig verify` holds the clone
+(`verify.busy_ttl`, 30m) and how many last steps `jig monitor` shows (`monitor.steps`, 10). Set one
+only when the person brings it up — a test suite that runs longer than half an hour is the usual
+reason to raise `verify.busy_ttl`.
 
 Ask about no other personal key. If `jig config set` refuses a key as not local, this version of Jig
 does not have it: drop the question.

@@ -99,6 +99,9 @@ entered. End the session there — say the task is paused at their request and h
   refuses, the refusal is the process working: go back to the stage it names. A refusal that
   says `the route of <id> is missing:` names a stage of the route that left no record — the
   gate, a review receipt, verify's `status ready` — and the command that records it.
+  The `--fixes pull-request` step a stale receipt's refusal may name is only for small fixes a
+  colleague asked for on the pull request ([findings](../jig-review/references/findings.md)): after your
+  own fix, a repair or a red CI, re-review.
   A refusal by the project's `hooks.<gate>` is a gate too: when it names something the task's
   work left undone, doing it is a repair. A hook stopped at `hooks.timeout` is a refusal the task's
   work cannot satisfy: a stop (§3, §5), never a repair or a retry. Never run `jig task waive`: a waiver is a person's, and
@@ -225,7 +228,11 @@ outside the scope** section with them. At the run's level `merge`, `task ship` m
 `not merged: <why>` — both are a finished run; say which. After `merged`, close the task
 (`jig-consolidate` §6) without asking, then `end`. On the staging flow the ship lands on the
 staging branch instead: exit 5 is a conflict you resolve as `jig-consolidate` §5 says, attended or
-not; exit 3 on review is a stop when attended, and an unattended run is told to wait. After
+not; exit 3 on review is a stop when attended, and an unattended run is told to wait. At the level
+`pr` the ship stops at the pull request, and so does the run: it lands only at the person's word
+(`jig task land <id> --asked "<their words>"`; what counts as one is in `jig-consolidate` §5), never in
+an unattended run. While an attended run is on, whether to send a conflict's resolution is an ordinary
+`stop`: show it, `resume` with their answer, then pass the same words to `--resolved --asked`. After
 `landed …` or `not landed: …`, `end --reason "<that line>"` and do not close the task: it is
 **parked** — waiting for review or for "prepare for prod" — and the run is over. Never land it
 `--without-review` unless the person said so — inside the unattended run, on or stopped, it is
